@@ -112,30 +112,28 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
 11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-12. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
-    string; `RegistrationId` refusing an empty value; the publishable key
-13. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+12. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-14. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+13. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-15. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+14. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-16. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+15. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-17. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+16. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-18. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+17. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
 
-19. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+18. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
     2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
     - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
       back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
@@ -158,7 +156,7 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
       list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
       section always shown; a row and its *Erase*; the unreadable state
     - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-20. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
+19. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
     answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
     from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
