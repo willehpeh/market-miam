@@ -1,5 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Instant, None, Option, Some } from '@market-miam/common';
+import { Instant, Option } from '@market-miam/common';
 import { DayClosedByHand, DayReopened, OrderEvent, OrderPlaced, OrderNotPlaced, UnmatchedCodeEntered, WrongCodeAlarmTripped } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
@@ -192,8 +192,7 @@ export class OrderBook extends Aggregate {
   }
 
   orderForCustomer(orderId: OrderId, at: Instant): Option<OrderForCustomer> {
-    const order = this._checkedOutOrders.get(orderId.value());
-    return order ? new Some(order.forCustomerAt(at)) : new None();
+    return Option.of(this._checkedOutOrders.get(orderId.value())?.forCustomerAt(at));
   }
 
   streamId(): string {

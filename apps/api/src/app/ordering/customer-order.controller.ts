@@ -26,9 +26,7 @@ export class CustomerOrderController {
     @Param(shapeOf(CustomerOrderPath)) { subdomain, marketId, date, orderId }: z.infer<typeof CustomerOrderPath>,
   ): Promise<OrderForCustomer> {
     const order = await this.queries.execute(new FindOrderForCustomer(subdomain, marketId, date, orderId));
-    return order.orElse(() => {
-      throw new NotFoundException();
-    });
+    return order.orElse(() => { throw new NotFoundException(); });
   }
 
   @Post('cancel')

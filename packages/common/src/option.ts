@@ -15,3 +15,9 @@ export class None implements Option<never> {
     return alternative();
   }
 }
+
+export const Option = {
+  of<T>(value: T | undefined): Option<T> {
+    return value === undefined ? new None() : new Some(value);
+  },
+};
