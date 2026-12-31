@@ -4,5 +4,6 @@ export type ItemMarkedAsSoldOut = DomainEvent<'ItemMarkedAsSoldOut', {
   itemId: string,
   marketId: string,
   date: string,
-  time: string
+  time: string,
+  soldOutAt?: string
 }>
