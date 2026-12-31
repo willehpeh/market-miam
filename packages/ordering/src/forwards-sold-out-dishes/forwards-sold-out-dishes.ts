@@ -8,11 +8,6 @@ import { RefuseOrdersForSoldOutDish } from '../refuse-orders-for-sold-out-dish';
 
 type Forwarded = ItemMarkedAsSoldOut | VariantMarkedAsSoldOut;
 
-const SOLD_OUT: { [Type in Forwarded['type']]: (payload: Extract<Forwarded, { type: Type }>['payload']) => SoldOut } = {
-  ItemMarkedAsSoldOut: ({ itemId }) => new SoldOutDish(new DishId(itemId)),
-  VariantMarkedAsSoldOut: ({ itemId, variantId }) => new SoldOutVariant(new DishId(itemId), new VariantId(variantId)),
-};
-
 @CheckpointedProcessor('forwards-sold-out-dishes')
 export class ForwardsSoldOutDishes implements Processor {
   process(event: StoredEvent<Forwarded>): Promise<Command<unknown>[]> {
@@ -20,22 +15,22 @@ export class ForwardsSoldOutDishes implements Processor {
     return Promise.resolve([
       new RefuseOrdersForSoldOutDish(
         VendorMarketDay.from({ vendorId: vendorIdFrom(event), marketId, date }),
-        this.soldOutIn(event),
+        this.soldOutIn(event.payload),
         this.instantOf(event.payload),
       ),
     ]);
   }
 
   eventTypes(): string[] {
-    return Object.keys(SOLD_OUT);
+    return ['ItemMarkedAsSoldOut', 'VariantMarkedAsSoldOut'];
   }
 
   private instantOf({ soldOutAt, date, time }: Forwarded['payload']): Instant {
     return soldOutAt === undefined ? Instant.fromParis(new LocalDateTime(new LocalDate(date), new LocalTime(time))) : new Instant(soldOutAt);
   }
 
-  private soldOutIn(event: Forwarded): SoldOut {
-    const named = SOLD_OUT[event.type] as (payload: Forwarded['payload']) => SoldOut;
-    return named(event.payload);
+  private soldOutIn({ itemId, ...format }: { itemId: string; variantId?: string }): SoldOut {
+    const dish = new DishId(itemId);
+    return format.variantId === undefined ? new SoldOutDish(dish) : new SoldOutVariant(dish, new VariantId(format.variantId));
   }
 }

@@ -46,12 +46,12 @@ export class OrderLine {
     return this.line.isOf(choice);
   }
 
-  format(): SoldOutSnapshot {
+  soldOutFormat(): SoldOutSnapshot {
     const { dishId, variantId } = this.line.snapshot();
     return { dishId, variantId, name: this.name, variant: this.variant };
   }
 
-  dish(): SoldOutSnapshot {
+  soldOutDish(): SoldOutSnapshot {
     return { dishId: this.line.snapshot().dishId, name: this.name };
   }
 
