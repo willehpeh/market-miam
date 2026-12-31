@@ -113,7 +113,7 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
 11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
 12. a missing view answered as an outcome, neither `null` nor a thrown refusal (decided 2026-12-31): the query
-    answers an `Option` of its view, in `common`, with `orElse` alone until more is needed, and the controller unwraps
+    answers an `Option` of its view, `Some` or `None`, in `common`, with `orElse` alone until more is needed, and the controller unwraps
     it into its 404 with no check of its own, in the `market-day`, `legal-identity`, `public-storefront` and
     `storefront` controllers, each when it is next touched, item 14 first. ADR 0045 amended when it lands: a missing
     view is an outcome, a broken rule a thrown refusal. Rejected: a refusal and a `@Catch` filter, which leaves an
