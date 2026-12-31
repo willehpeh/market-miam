@@ -1,3 +1,4 @@
+import { VendorId } from '@market-miam/shared-kernel';
 import { MerchantView, RegistrationStatus, unregisteredMerchant } from './merchant-view';
 import { MerchantViews } from './merchant-views';
 import { MerchantViewStore } from './merchant-view.store';
@@ -5,8 +6,8 @@ import { MerchantViewStore } from './merchant-view.store';
 export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   private readonly merchants = new Map<string, MerchantView>();
 
-  async findByVendor(vendorId: string): Promise<MerchantView | undefined> {
-    return this.merchants.get(vendorId);
+  async findByVendor(vendorId: VendorId): Promise<MerchantView | undefined> {
+    return this.merchants.get(vendorId.value());
   }
 
   async startRegistration(vendorId: string): Promise<void> {

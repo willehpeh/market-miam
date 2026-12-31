@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { MerchantViews, MerchantViewStore } from '@market-miam/ordering';
+import { VendorId } from '@market-miam/shared-kernel';
 
 type Store = MerchantViews & MerchantViewStore;
 
@@ -17,13 +18,13 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     };
 
     it('has no view of an unknown vendor', async () => {
-      expect(await store.findByVendor('nobody')).toBeUndefined();
+      expect(await store.findByVendor(new VendorId('nobody'))).toBeUndefined();
     });
 
     it('says a merchant who started a registration cannot take payments yet', async () => {
       await store.startRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
     });
 
     it('says a merchant whose registration failed cannot take payments', async () => {
@@ -31,7 +32,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.failRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
     });
 
     it('says a merchant who retries a failed registration has started again', async () => {
@@ -40,7 +41,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.startRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
     });
 
     it('says a merchant whose registration is confirmed cannot take payments yet', async () => {
@@ -48,7 +49,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.confirmRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says an enabled merchant can take payments and keeps their confirmed registration', async () => {
@@ -56,7 +57,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.enable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says a disabled merchant cannot take payments and keeps their confirmed registration', async () => {
@@ -65,7 +66,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.disable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says a merchant enabled again can take payments', async () => {
@@ -75,7 +76,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.enable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says nothing awaits a merchant once they have provided their details', async () => {
@@ -83,7 +84,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.provideDetails('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
     });
 
     it('says a merchant awaits details again once Stripe asks for more', async () => {
@@ -92,7 +93,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.awaitDetails('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('keeps each merchant apart', async () => {
@@ -103,8 +104,8 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.disable('v2');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
-      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v1'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor(new VendorId('v2'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('clear forgets every merchant', async () => {
@@ -114,8 +115,8 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.clear();
 
-      expect(await store.findByVendor('v1')).toBeUndefined();
-      expect(await store.findByVendor('v2')).toBeUndefined();
+      expect(await store.findByVendor(new VendorId('v1'))).toBeUndefined();
+      expect(await store.findByVendor(new VendorId('v2'))).toBeUndefined();
     });
   });
 }
