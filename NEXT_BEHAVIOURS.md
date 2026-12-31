@@ -169,12 +169,12 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
-23. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
-    variables, so a rebuilt service names what it lacks; where its copy is kept outside Render written in the restore
-    procedure, with the warning that a new key reads none of the old data. Losing it loses every vendor's and every
-    open market day's personal data, as an erasure of all would (found 2026-12-30; which shape production uses, one
-    key or a ring, not read)
-
+23. the master key, kept in a Secret File on Render's api service (`/etc/secrets/.env`, read off disk and never an
+    environment variable): where a copy of that file is kept outside Render, written down with the warning that a
+    new key reads none of the old data; a first restore of it tried. Losing it loses every vendor's and every open
+    market day's personal data, as an erasure of all would. A blueprint cannot declare a Secret File, so
+    `render.yaml` says in a comment that the api needs one (found 2026-12-30, corrected 2026-12-31: it was first
+    taken for an environment variable; which shape production uses, one key or a ring, not read)
 ## Nice to have
 
 **Vendor app**
