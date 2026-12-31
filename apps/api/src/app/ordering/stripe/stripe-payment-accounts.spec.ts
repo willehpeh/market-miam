@@ -15,14 +15,13 @@ import { FakeStripe } from '../../testing/fake-stripe';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
+import { AccountClosedAtStripeError } from './account-closed-at-stripe.error';
 import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
-
-class AccountClosedAtStripeError extends Error {}
 
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;

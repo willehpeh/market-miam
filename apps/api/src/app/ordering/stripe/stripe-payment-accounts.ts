@@ -20,6 +20,7 @@ import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
 import { StripeRefusal } from './stripe-refusal';
+import { AccountClosedAtStripeError } from './account-closed-at-stripe.error';
 import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
@@ -32,7 +33,10 @@ type StripeInvalidFields = { error: { invalid_fields?: { field: string }[] } };
 
 type StripeAccountPage = { data: { metadata: { registrationId?: string } }[]; next_page_url: string | null };
 
+type ClosedStripeAccount = { closed: true };
+
 type StripeAccount = {
+  closed: false;
   metadata: { vendorId: string; registrationId: string };
   configuration: { merchant: { capabilities: { card_payments: { status: string } } } };
   requirements: {
@@ -94,7 +98,11 @@ export class StripePaymentAccounts implements PaymentAccounts {
       }
       throw new AccountReadRefusedByStripeError(response.status, answer);
     }
-    const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
+    const account = (await response.json()) as StripeAccount | ClosedStripeAccount;
+    if (account.closed) {
+      throw new AccountClosedAtStripeError(accountId);
+    }
+    const { metadata, configuration, requirements } = account;
     const dueBy = requirements.summary?.minimum_deadline?.time;
     return new PaymentAccount(
       new VendorId(metadata.vendorId),
