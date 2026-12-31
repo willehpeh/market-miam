@@ -61,4 +61,17 @@ describe('Forwards sold-out dishes', () => {
       }),
     ]);
   });
+
+  it('refuses at the instant the mark records, whenever the event was stored', async () => {
+    vi.useRealTimers();
+    store.seedWith(orderBookStream(), [orderPlaced()], { vendorId: 'vendor-id' });
+    const soldOut = itemMarkedAsSoldOut('dish-id');
+    store.seedWith(marketDayStream, [{ ...soldOut, payload: { ...soldOut.payload, soldOutAt: '2026-11-21T11:44:10.500Z' } }], { vendorId: 'vendor-id' });
+
+    await subscription.poll();
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefusedForSoldOutDish({ refusedAt: '2026-11-21T11:44:10.500Z' }) }),
+    ]);
+  });
 });
