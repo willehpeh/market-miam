@@ -1,5 +1,6 @@
 import { ROOT_CONTEXT, SpanKind, context, trace } from '@opentelemetry/api';
 import { RPCType, setRPCMetadata } from '@opentelemetry/core';
+import { Option } from '@market-miam/common';
 import { FakeClock } from '../testing/fake-clock';
 import { registerSpanCapture } from '../testing/span-capture';
 import { FakeStorefronts } from './fake-storefronts';
@@ -60,6 +61,14 @@ describe('StorefrontCache', () => {
     storefronts.shows('chez-rose', published('Chez Rose'));
 
     expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+  });
+
+  it('answers an unknown subdomain as no storefront, beside one that shows a storefront', async () => {
+    storefronts.shows('chez-leon', published('Chez Léon'));
+
+    const answer = cache.at('chez-rose').then((storefront) => (storefront as unknown as Option<unknown>).orElse(() => 'no storefront'));
+
+    await expect(answer).resolves.toBe('no storefront');
   });
 
   it('does not cache an unknown subdomain', async () => {
