@@ -87,20 +87,7 @@ No account takes live payments before the vendor's CGV page and the customers' p
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
 6. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-7. *Run again* after a repaired refusal gets the old refusal back for 24 hours: Stripe keeps a v1 call's first
-   answer under its idempotency key once the call has started, errors included. Verified on the sandbox
-   (2026-12-30): a refund refused before its capture, and a capture refused before its confirmation, each came back
-   `Idempotent-Replayed: true` under the same key after the cause was repaired, and passed under a new key.
-   `account_invalid` is refused before the call starts and is not kept. To decide: the key *Run again* sends, the
-   adapter's being fixed per payment (`capture-`, `release-`, `refund-` and the payment's ID). A new key for each
-   try is safe by the payment's state (sandbox, 2026-12-30): a second capture, release or refund under a new key is
-   refused and nothing is done twice. The second refund answers `charge_already_refunded`; the second capture and the
-   second release both answer `payment_intent_unexpected_state`, the code of a capture on a released payment too, so
-   "already done" is told by reading the payment's status, not by the code. Six captures at once under six keys, six
-   refunds and six releases the same, three payments: one passed each time and five were refused, one capture and one
-   refund made. Decided 2026-12-30: a new key for each try, the payment's ID then a random part. Before the first
-   live account; in progress, `docs/RETRY-KEYS-SPECS.md`
-8. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
+7. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
     permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
@@ -112,56 +99,52 @@ No account takes live payments before the vendor's CGV page and the customers' p
     code, not run); a checkout, a capture and the v1 read answer `403 account_invalid`, as for an account the key
     cannot reach. Not seen: an account closed by Stripe or by its holder, or taken from the platform, and a key that
     may not read accounts
-9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+8. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-10. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+9. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-11. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+10. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-12. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-13. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+12. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-14. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+13. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-15. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+14. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-16. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+15. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-17. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+16. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-18. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+17. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-19. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe's documentation
-    says a v1 key returns its saved answer, "including `500` errors", for 24 hours (read 2026-12-30), and a 5xx is
-    waited out as an outage with that key, every vendor behind it. A 500 cannot be caused on the sandbox; a 400 was
-    seen replayed there. To decide with *Run again*'s key, the same question: what a retry sends after a 5xx
-20. a payment account's creation answered 409: not reproduced. On the sandbox (2026-12-30), 19 creations under
+18. a payment account's creation answered 409: not reproduced. On the sandbox (2026-12-30), 19 creations under
     four keys, up to six at once, each answered 200 with the same account, one account per key; v2 retries a key's
     unfinished work for 30 days where v1 replays an answer. Stripe's error page still lists 409 for a request that
     conflicts with another under its key, and `StripePaymentAccounts` records any other refusal than a spent token
     as a registration failed. Left: nothing, unless a 409 is seen
-21. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+19. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-22. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+20. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-23. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+21. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
 
-24. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+22. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
     2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
     - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
       back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
@@ -183,13 +166,13 @@ No account takes live payments before the vendor's CGV page and the customers' p
       list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
       section always shown; a row and its *Erase*; the unreadable state
     - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-25. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
+23. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
     answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
     from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
-26. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
+24. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
     variables, so a rebuilt service names what it lacks; where its copy is kept outside Render written in the restore
     procedure, with the warning that a new key reads none of the old data. Losing it loses every vendor's and every
     open market day's personal data, as an erasure of all would (found 2026-12-30; which shape production uses, one
