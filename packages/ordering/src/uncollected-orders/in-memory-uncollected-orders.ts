@@ -1,4 +1,4 @@
-import { VendorMarketDaySnapshot } from '../order';
+import { VendorMarketDaySnapshot, OrderId } from '../order';
 import { UncollectedOrder } from './uncollected-order';
 import { UncollectedOrders } from './uncollected-orders';
 import { UncollectedOrdersStore } from './uncollected-orders.store';
@@ -10,8 +10,8 @@ export class InMemoryUncollectedOrders implements UncollectedOrders, Uncollected
     this.orders.push(order);
   }
 
-  async remove(orderId: string): Promise<void> {
-    this.orders = this.orders.filter((order) => order.orderId !== orderId);
+  async remove(orderId: OrderId): Promise<void> {
+    this.orders = this.orders.filter((order) => order.orderId !== orderId.value());
   }
 
   async days(): Promise<VendorMarketDaySnapshot[]> {

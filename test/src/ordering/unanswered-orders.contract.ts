@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Instant } from '@market-miam/common';
-import { UnansweredOrder, UnansweredOrders, UnansweredOrdersStore } from '@market-miam/ordering';
+import { OrderId, UnansweredOrder, UnansweredOrders, UnansweredOrdersStore } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 
 type Store = UnansweredOrders & UnansweredOrdersStore & { awaitingAnswerFrom(vendorId: VendorId): Promise<UnansweredOrder[]> };
@@ -31,7 +31,7 @@ export function unansweredOrdersContract(name: string, create: () => Store): voi
     it('no longer finds an order removed', async () => {
       await orders.add(unanswered('order-1', '2026-11-21T11:52:00.000Z'));
 
-      await orders.remove('order-1');
+      await orders.remove(new OrderId('order-1'));
 
       expect(await orders.pastAnswerBy(new Instant('2026-11-21T11:53:00.000Z'))).toEqual([]);
     });

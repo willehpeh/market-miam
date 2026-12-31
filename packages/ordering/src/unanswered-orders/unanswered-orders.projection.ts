@@ -1,6 +1,6 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderExpired, OrderPlaced, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn } from '../order';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderExpired, OrderPlaced, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, OrderId } from '../order';
 import { UnansweredOrdersStore } from './unanswered-orders.store';
 
 @CheckpointedProjection('unanswered-orders')
@@ -20,14 +20,14 @@ export class UnansweredOrdersProjection implements Projection {
       const { marketId, date, orderId, answerBy } = event.payload;
       return this.store.add({ vendorId: vendorIdFrom(event), marketId, date, orderId, answerBy });
     },
-    OrderAccepted: ({ payload }) => this.store.remove(payload.orderId),
-    OrderRefusedByClosing: ({ payload }) => this.store.remove(payload.orderId),
-    OrderRefusedForSoldOutDish: ({ payload }) => this.store.remove(payload.orderId),
-    OrderCancelled: ({ payload }) => this.store.remove(payload.orderId),
-    OrderExpired: ({ payload }) => this.store.remove(payload.orderId),
-    OrderWithdrawn: ({ payload }) => this.store.remove(payload.orderId),
-    OrderReleased: ({ payload }) => this.store.remove(payload.orderId),
-    OrderCapturedByHand: ({ payload }) => this.store.remove(payload.orderId),
+    OrderAccepted: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderRefusedByClosing: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderRefusedForSoldOutDish: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderCancelled: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderExpired: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderWithdrawn: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderReleased: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
+    OrderCapturedByHand: ({ payload }) => this.store.remove(new OrderId(payload.orderId)),
   });
 
   constructor(private readonly store: UnansweredOrdersStore) {}
