@@ -272,8 +272,11 @@
       <ul>
         <li>le prénom du client, s'il le donne, son adresse mail, le contenu et le montant de sa commande, son code de
           retrait ;</li>
-        <li>des destinataires : le traiteur, qui voit le prénom et la commande ; Stripe pour le paiement, qui reçoit
-          aussi le prénom, joint au paiement ; Brevo pour l'envoi des mails ;</li>
+        <li>des destinataires : le traiteur, qui voit le prénom et la commande, et, dans son espace Stripe, le nom
+          du titulaire de la carte et l'adresse mail de chaque paiement (constaté le 31 décembre 2026 sur un compte
+          de test français), alors que la politique dit seulement que cet espace « peut » lui montrer l'adresse mail
+          et ne mentionne pas le nom du titulaire ; Stripe pour le paiement, qui reçoit aussi le prénom, joint au
+          paiement ; Brevo pour l'envoi des mails ;</li>
         <li>une conservation en deux temps : le prénom, le mail et le code sont rendus illisibles à minuit le jour du
           marché, mais subsistent dans les sauvegardes jusqu'à leur expiration, et l'adresse mail 30 jours dans les
           journaux du prestataire d'envoi ; la commande et les identifiants Stripe restent, sous une forme pseudonyme
