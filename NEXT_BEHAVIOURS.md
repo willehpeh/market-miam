@@ -153,7 +153,8 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
     - listed: every vendor whose account the log says was opened, not erased, with no Auth0 account, from a new view
       of vendor IDs. Rejected: only vendors holding a subdomain, which misses one erased before it had a storefront
     - Auth0 not answering: the section says it could not be read and shows no rows
-    - a short `docs/RESTORE-PROCEDURE.md` for the erasures only, naming what it leaves out: orders and payments made
+    - a short `docs/RESTORE-PROCEDURE.md` for the erasures and for the master key's Secret File, put back from one
+      of the owner's two vaults and never made anew (2026-12-31), naming what it leaves out: orders and payments made
       after the restore point that Stripe holds and the log does not, and Cloudinary's photos, a backlog item then
     - specs proposed: in `test`, of two vendors with an opened account the one with no account at the provider is
       listed; an erased vendor is not; an invited one whose account is not opened is not; a listed vendor comes with
@@ -169,11 +170,6 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
-23. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
-    variables, so a rebuilt service names what it lacks; where its copy is kept outside Render written in the restore
-    procedure, with the warning that a new key reads none of the old data. Losing it loses every vendor's and every
-    open market day's personal data, as an erasure of all would (found 2026-12-30; which shape production uses, one
-    key or a ring, not read)
 
 ## Nice to have
 

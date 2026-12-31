@@ -5,6 +5,10 @@ projects:
     environments:
       - name: Production
         services:
+          # The api also needs a Secret File named `.env`, which a blueprint cannot declare: it holds the master key,
+          # `MASTER_KEY=<base64>`, or the ring, `MASTER_KEYS="1:<base64>;2:<base64>"` with `MASTER_KEY_CURRENT` (ADR
+          # 0040). Without it the api does not start. A new key reads none of the old personal data: restore the
+          # file from one of the owner's two copies, each in its own vault, never make another.
           - type: web
             name: api
             runtime: node
