@@ -132,7 +132,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
         profile: { business_url: businessUrl.value(), product_description: PREPARED_DISHES },
       },
       configuration: { merchant: { mcc: CATERER, capabilities: { card_payments: { requested: true } } } },
-      metadata: { vendorId, registrationId: registrationId.value() },
+      metadata: { vendorId: vendorId.value(), registrationId: registrationId.value() },
     };
   }
 

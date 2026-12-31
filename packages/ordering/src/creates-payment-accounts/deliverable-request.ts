@@ -15,6 +15,6 @@ export class DeliverableRequest implements PaymentAccountRequest {
   async deliver(): Promise<Command<unknown>[]> {
     const { vendorId, registrationId } = this.started;
     const outcome = await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome });
-    return outcome === 'refused' ? [new FailPaymentAccountRegistration(vendorId, registrationId.value(), this.clock.now().value())] : [];
+    return outcome === 'refused' ? [new FailPaymentAccountRegistration(vendorId.value(), registrationId.value(), this.clock.now().value())] : [];
   }
 }

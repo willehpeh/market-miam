@@ -1,3 +1,4 @@
+import { VendorId } from '@market-miam/shared-kernel';
 import { Url } from '@market-miam/common';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -93,7 +94,7 @@ describe("StripePaymentAccounts on Stripe's sandbox, what the port can't show", 
   it('refuses to read an account that is closed at Stripe, saying so', async () => {
     const accounts = new StripePaymentAccounts(stripe);
     const registrationId = `registration-${randomUUID()}`;
-    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.fr/') });
+    await accounts.createFor({ vendorId: new VendorId('vendor-1'), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.fr/') });
     const [accountId] = await accountsMadeFor(registrationId);
     await stripe.post(`v2/core/accounts/${accountId}/close`, { body: { applied_configurations: ['merchant'] }, idempotencyKey: randomUUID() });
 
