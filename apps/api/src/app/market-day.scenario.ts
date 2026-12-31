@@ -234,8 +234,8 @@ describe('A market day at Sceaux, three vendors at once', () => {
       lina.api.enterCode(sceaux.id, codes.Inès ?? '').expect(200),
     ]);
 
-    expect(atMarie.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ number: expect.any(Number), lines: [{ name: 'Bœuf bourguignon', quantity: 2 }] }) });
-    expect(atPaul.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ lines: [{ name: 'Quiche lorraine', quantity: 1 }] }) });
+    expect(atMarie.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ number: expect.any(Number), lines: [{ name: 'Bœuf bourguignon', quantity: 2, dishId: 'bourguignon' }] }) });
+    expect(atPaul.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ lines: [{ name: 'Quiche lorraine', quantity: 1, dishId: 'quiche' }] }) });
     expect(atLina.body).toEqual({ outcome: 'unmatched' });
   });
 

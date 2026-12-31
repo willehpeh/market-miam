@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -9,8 +9,6 @@ import { Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { TUESDAY } from '../testing/planned-tuesday';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-
-const FIVE_MINUTES_AFTER_THE_ORDER = '2026-06-23T09:05:00.000Z';
 
 describe('A dish marked sold out over HTTP, for Ordering', () => {
   let app: INestApplication;
@@ -25,12 +23,9 @@ describe('A dish marked sold out over HTTP, for Ordering', () => {
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(FIVE_MINUTES_AFTER_THE_ORDER));
   });
 
   afterEach(async () => {
-    vi.useRealTimers();
     await app.close();
   });
 
@@ -49,7 +44,7 @@ describe('A dish marked sold out over HTTP, for Ordering', () => {
           paymentId: 'pi_test_1',
           accountId,
           soldOut: { dishId: 'item-1', name: 'Bœuf bourguignon' },
-          refusedAt: FIVE_MINUTES_AFTER_THE_ORDER,
+          refusedAt: FIXED_NOW,
         },
       }),
     ]);
