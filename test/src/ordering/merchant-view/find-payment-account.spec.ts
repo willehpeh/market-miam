@@ -1,5 +1,6 @@
 import { EmptyValueError } from '@market-miam/common';
 import { FindPaymentAccount, FindPaymentAccountHandler, InMemoryMerchantViews } from '@market-miam/ordering';
+import { VendorId } from '@market-miam/shared-kernel';
 
 describe('FindPaymentAccount', () => {
   let views: InMemoryMerchantViews;
@@ -11,13 +12,13 @@ describe('FindPaymentAccount', () => {
   });
 
   const openedFor = async (vendorId: string): Promise<void> => {
-    await views.startRegistration(vendorId);
-    await views.confirmRegistration(vendorId);
+    await views.startRegistration(new VendorId(vendorId));
+    await views.confirmRegistration(new VendorId(vendorId));
   };
 
   it('says the vendor can take payments while their account takes card payments', async () => {
     await openedFor('vendor-id');
-    await views.enable('vendor-id');
+    await views.enable(new VendorId('vendor-id'));
 
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
   });
@@ -32,8 +33,8 @@ describe('FindPaymentAccount', () => {
 
   it('says the vendor cannot take payments once their account is disabled', async () => {
     await openedFor('vendor-id');
-    await views.enable('vendor-id');
-    await views.disable('vendor-id');
+    await views.enable(new VendorId('vendor-id'));
+    await views.disable(new VendorId('vendor-id'));
 
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });

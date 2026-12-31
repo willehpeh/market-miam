@@ -1,10 +1,12 @@
+import { VendorId } from '@market-miam/shared-kernel';
+
 export abstract class MerchantViewStore {
-  abstract startRegistration(vendorId: string): Promise<void>;
-  abstract failRegistration(vendorId: string): Promise<void>;
-  abstract confirmRegistration(vendorId: string): Promise<void>;
-  abstract enable(vendorId: string): Promise<void>;
-  abstract disable(vendorId: string): Promise<void>;
-  abstract provideDetails(vendorId: string): Promise<void>;
-  abstract awaitDetails(vendorId: string): Promise<void>;
+  abstract startRegistration(vendorId: VendorId): Promise<void>;
+  abstract failRegistration(vendorId: VendorId): Promise<void>;
+  abstract confirmRegistration(vendorId: VendorId): Promise<void>;
+  abstract enable(vendorId: VendorId): Promise<void>;
+  abstract disable(vendorId: VendorId): Promise<void>;
+  abstract provideDetails(vendorId: VendorId): Promise<void>;
+  abstract awaitDetails(vendorId: VendorId): Promise<void>;
   abstract clear(): Promise<void>;
 }
