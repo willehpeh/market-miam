@@ -220,61 +220,70 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
     const order = within(page.newOrders()).getByRole('article');
 
-    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryRanOutButton(order)).toBeInTheDocument();
     expect(page.queryAcceptButton(order)).toBeInTheDocument();
   });
 
-  it('asks which of its dishes ran out when the vendor refuses an order, in place of the answers', async () => {
-    const page = await openOnATradingDay(todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS }));
-    const order = within(page.newOrders()).getByRole('article');
+  const openWaitingFor = async (...orders: Partial<ListedOrderView>[]) => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const listed = todaysOrders(...orders);
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), orders: listed, now: at('00:00') });
+    return { page, marketDays, listed, order: within(page.newOrders()).getAllByRole('article')[0] };
+  };
 
-    page.refuse(order);
+  it('makes an order’s lines boxes to tick once the vendor says a dish ran out, in place of its answers, with nothing to mark yet', async () => {
+    const { page, order } = await openWaitingFor({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
+
+    page.sayADishRanOut(order);
 
     expect(page.ranOutChoices(order)).toHaveLength(2);
     expect(page.queryAcceptButton(order)).toBeNull();
+    expect(page.markRanOutButton(order)).toBeDisabled();
   });
 
-  it('marks the dish the vendor names sold out, and sends no answer to the order itself', async () => {
-    const marketDays = arrived(day({ phase: 'trading' }));
-    const orders = todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), orders, now: at('00:00') });
-    const order = within(page.newOrders()).getByRole('article');
+  it('marks each dish the vendor ticked sold out, a format for a line ordered in one, and sends no answer to the order itself', async () => {
+    const { page, marketDays, listed, order } = await openWaitingFor({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
 
-    page.refuse(order).chooseRanOut(order, 'Bourguignon');
+    page.sayADishRanOut(order).chooseRanOut(order, 'Bourguignon').chooseRanOut(order, 'Samoussas').markRanOut(order);
 
     expect(marketDays.availabilityChanges).toEqual([{ marketId: 'market-1', date: '2026-08-15', itemId: 'item-2', soldOut: true }]);
-    expect(orders.today('market-1')()).toEqual([expect.not.objectContaining({ unsentAnswer: expect.anything() })]);
-  });
-
-  it('marks only the format sold out when the vendor names a dish ordered in a format', async () => {
-    const marketDays = arrived(day({ phase: 'trading' }));
-    const orders = todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), orders, now: at('00:00') });
-    const order = within(page.newOrders()).getByRole('article');
-
-    page.refuse(order).chooseRanOut(order, 'Samoussas');
-
     expect(marketDays.variantAvailabilityChanges).toEqual([
       { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: true },
     ]);
-    expect(marketDays.availabilityChanges).toEqual([]);
+    expect(listed.today('market-1')()).toEqual([expect.not.objectContaining({ unsentAnswer: expect.anything() })]);
   });
 
-  it('says of each dish how many waiting orders naming it would be refused, counting a format only with its own', async () => {
-    const page = await openOnATradingDay(
-      todaysOrders(
-        { orderId: 'order-14', number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS },
-        { orderId: 'order-15', number: 15, lines: [{ name: 'Bourguignon', quantity: 2, dishId: 'item-2' }, { name: 'Samoussas · 12 pièces', quantity: 1, dishId: 'item-1', variantId: 'twelve' }] },
-        { orderId: 'order-16', number: 16, state: 'accepted', acceptedAt: '11:45', lines: [{ name: 'Bourguignon', quantity: 1, dishId: 'item-2' }] },
-      ),
+  it('marks nothing for a dish ticked then unticked', async () => {
+    const { page, marketDays, order } = await openWaitingFor({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
+
+    page.sayADishRanOut(order).chooseRanOut(order, 'Bourguignon').chooseRanOut(order, 'Samoussas').chooseRanOut(order, 'Bourguignon').markRanOut(order);
+
+    expect(marketDays.availabilityChanges).toEqual([]);
+    expect(marketDays.variantAvailabilityChanges).toHaveLength(1);
+  });
+
+  it('says how many waiting orders the ticked dishes would refuse, each order once, an accepted one never', async () => {
+    const { page, order } = await openWaitingFor(
+      { orderId: 'order-14', number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS },
+      { orderId: 'order-15', number: 15, lines: [{ name: 'Bourguignon', quantity: 2, dishId: 'item-2' }] },
+      { orderId: 'order-16', number: 16, state: 'accepted', acceptedAt: '11:45', lines: [{ name: 'Bourguignon', quantity: 1, dishId: 'item-2' }] },
     );
-    const [order] = within(page.newOrders()).getAllByRole('article');
 
-    page.refuse(order);
+    page.sayADishRanOut(order).chooseRanOut(order, 'Samoussas');
+    expect(page.refusedByRanOut(order)).toHaveTextContent(/\b1\b/);
 
-    const [bourguignon, sixSamoussas] = page.ranOutChoices(order);
-    expect(bourguignon).toHaveAccessibleDescription(/\b2\b/);
-    expect(sixSamoussas).toHaveAccessibleDescription(/\b1\b/);
+    page.chooseRanOut(order, 'Bourguignon');
+    expect(page.refusedByRanOut(order)).toHaveTextContent(/\b2\b/);
+  });
+
+  it('gives the answers back, marking nothing, when the vendor gives up saying a dish ran out', async () => {
+    const { page, marketDays, order } = await openWaitingFor({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
+
+    page.sayADishRanOut(order).chooseRanOut(order, 'Bourguignon').cancelRanOut(order);
+
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+    expect(page.ranOutChoices(order)).toEqual([]);
+    expect(marketDays.availabilityChanges).toEqual([]);
   });
 
   it('puts an order just accepted under À préparer at once, offering there only to take it back', async () => {
@@ -296,7 +305,7 @@ describe('LiveScreen', () => {
 
     const order = within(page.newOrders()).getByRole('article');
     expect(page.queryAcceptButton(order)).toBeInTheDocument();
-    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryRanOutButton(order)).toBeInTheDocument();
     expect(page.queryTakeBackButton(order)).toBeNull();
   });
 
@@ -307,7 +316,7 @@ describe('LiveScreen', () => {
     const order = within(page.newOrders()).getByRole('article');
     expect(page.queryDismissButton(order)).toBeInTheDocument();
     expect(page.queryAcceptButton(order)).toBeNull();
-    expect(page.queryRefuseButton(order)).toBeNull();
+    expect(page.queryRanOutButton(order)).toBeNull();
   });
 
   it('gives the answers back, saying so on the card, when an answer could not be sent', async () => {
@@ -323,7 +332,7 @@ describe('LiveScreen', () => {
     const order = within(page.newOrders()).getByRole('article');
     expect(page.queryAlert(order)).toBeInTheDocument();
     expect(page.queryAcceptButton(order)).toBeInTheDocument();
-    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryRanOutButton(order)).toBeInTheDocument();
   });
 
   it('says no more that an answer could not be sent once the vendor answers again', async () => {
@@ -1741,7 +1750,7 @@ describe('LiveScreen', () => {
 
       expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
       expect(page.incomingRequest()).toHaveAccessibleName(/1\D+2/);
-      expect(page.queryRefuseButton(page.incomingRequest())).toBeInTheDocument();
+      expect(page.queryRanOutButton(page.incomingRequest())).toBeInTheDocument();
       expect(page.queryAcceptButton(page.incomingRequest())).toBeInTheDocument();
     });
 
@@ -1749,9 +1758,9 @@ describe('LiveScreen', () => {
       const page = await openWide(twoRequests());
 
       expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
-      expect(page.queryRefuseButton(page.incomingRequest())).toBeDisabled();
+      expect(page.queryRanOutButton(page.incomingRequest())).toBeDisabled();
       await onceItsButtonsAreLive(page);
-      expect(page.queryRefuseButton(page.incomingRequest())).toBeEnabled();
+      expect(page.queryRanOutButton(page.incomingRequest())).toBeEnabled();
     });
 
     it('shows the next oldest request once one is answered, its buttons disabled for a moment again', async () => {
@@ -1804,7 +1813,7 @@ describe('LiveScreen', () => {
       expect(page.leftToPrepare()).toEqual(['1 × Bourguignon']);
     });
 
-    it('asks on the request’s card which dish ran out, and marks the one the vendor names sold out', async () => {
+    it('makes the lines of the request’s card boxes to tick, and marks the dish the vendor ticks sold out', async () => {
       const marketDays = arrived(day({ phase: 'trading' }));
       const page = await LiveScreenPageObject.render({
         marketDays,
@@ -1815,7 +1824,7 @@ describe('LiveScreen', () => {
       });
       await onceItsButtonsAreLive(page);
 
-      page.refuse(page.incomingRequest()).chooseRanOut(page.incomingRequest(), 'Bourguignon');
+      page.sayADishRanOut(page.incomingRequest()).chooseRanOut(page.incomingRequest(), 'Bourguignon').markRanOut(page.incomingRequest());
 
       expect(marketDays.availabilityChanges).toEqual([{ marketId: 'market-1', date: '2026-08-15', itemId: 'item-2', soldOut: true }]);
     });

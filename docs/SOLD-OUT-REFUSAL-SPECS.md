@@ -43,6 +43,14 @@ Grilled 2026-12-30. It answers the lawyer's A6 ahead of the lawyer (`docs/orderi
    on a clock of its own, refused nothing, and in production two clocks would have ordered an order and a mark; the
    minute alone, an order and a mark in the same minute not being put in order.
 
+10. **The vendor selects the dishes that ran out in place, on the order's own lines** (2026-12-31, mock-up
+    confirmed). « Plat épuisé » sits beside *Accepter*; it makes each line a box to tick, and gives way with *Accepter*
+    to « Marquer comme épuisé(s) », greyed until a dish is chosen, and *Annuler*. With a dish chosen the card says how
+    many waiting orders would be refused, this one among them, each counted once. Rejected: *Refuser* opening a list
+    of the order's dishes in place of its answers, built first, which took one dish at a time and read as a refusal
+    already decided; « Sélectionner » as the label, naming the gesture and not its purpose; *Refuser* kept as the
+    label.
+
 ## Open
 
 - A listed order placed before this lands has lines without their dish: *Refuser* offers it no dish to name.
@@ -76,9 +84,9 @@ Use cases, in the `test` project:
 
 Vendor app:
 
-14. *Refuser* on a waiting order asks which of its dishes ran out.
-15. Choosing a dish marks it sold out, and sends nothing else.
-16. Before the tap, the card says how many waiting orders contain that dish.
+14. « Plat épuisé » on a waiting order makes its lines selectable in place, in place of its answers.
+15. Marking the chosen dishes sold out marks each, a format for a line with one, and sends nothing else.
+16. With dishes chosen, the card says how many waiting orders would be refused, each counted once.
 17. The *Plats épuisés* panel says the same before a dish is marked there.
 
 Storefront:
