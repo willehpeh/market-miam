@@ -6,8 +6,12 @@ Temporary: the specs and decisions of backlog items 12 and 14 (*Important*), del
 
 - A view that is not there is an expected answer, so its query answers it rather than throwing. A broken rule is
   still a thrown refusal, turned into its status by a `@Catch` filter.
-- The query answers an `Option` of its view, a `Some` or a `None`, in `common`. It has `orElse` alone until more is
-  needed.
+- The query answers an `Option` of its view, a `Some` or a `None`, in `common`. It has `orElse`, and `map` since the
+  legal identity's two other readers needed it: the stall's reply-to reads one field, the vendor's order email is
+  sent only when there is an identity.
+- `Option.of` chooses the kind for a value that may be `undefined`.
+- The public storefront's port, `Storefronts`, answers an `Option` too, though it is an api port and not a query: its
+  spec is the cache's, in the api.
 - The controller unwraps the `Option` into its 404, with no check of its own.
 - `CancelOrder` still throws `UnknownOrderError`: a command refused. A lookup at a subdomain with no storefront still
   throws its own refusal inside `FindOrderForCustomer`.
