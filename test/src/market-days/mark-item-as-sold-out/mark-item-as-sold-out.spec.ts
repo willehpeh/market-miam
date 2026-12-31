@@ -39,6 +39,17 @@ describe('Mark Item As Sold Out', () => {
     ]);
   });
 
+  it('records the instant a sold-out happened, for Ordering to set it against an order’s placing', async () => {
+    ({ store, given, markSoldOut } = marketDayHarness(`${TODAY}T09:42:17.250Z`));
+    given(TODAY, menuSet(TODAY, 'item-1'));
+
+    await markSoldOut(TODAY);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'ItemMarkedAsSoldOut', payload: expect.objectContaining({ soldOutAt: `${TODAY}T09:42:17.250Z` }) }),
+    ]);
+  });
+
   // A re-statement, not a violation: a retried tap or a second device saying what is
   // already true appends nothing — a duplicate event would corrupt the availability
   // timeline. Same stance as setMenu unchanged and retiring twice.
