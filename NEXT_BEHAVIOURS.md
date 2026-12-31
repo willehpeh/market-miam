@@ -56,9 +56,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 7. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
     storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
     responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
-    as accounting records; a requester known by their order's link. For the owner, through *Open my Stripe* on a demo
-    vendor: whether the Express Dashboard's screen shows a payment's email, which the policy says it may; the
-    sandbox's charges on the vendor's account carry the email and the cardholder's name (read 2026-12-29)
+    as accounting records; a requester known by their order's link. The vendor's Express Dashboard shows each
+    payment's email and cardholder's name (seen by the owner on a French sandbox account, 2026-12-31; not on a live
+    one), where the policy says only that it may show the email and never names the cardholder: the brief says so,
+    and the policy's sentence and its list of what Stripe holds are the owner's to reword
 8. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
     made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
