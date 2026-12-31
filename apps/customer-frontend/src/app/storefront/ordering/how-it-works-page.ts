@@ -26,7 +26,7 @@ import { StorefrontFacade } from '../storefront.facade';
           </li>
           <li>
             <strong class="text-ink">{{ stall }} répond à votre commande.</strong>
-            Le marchand a 15 minutes pour accepter ou refuser. La page de suivi ainsi qu'un mail vous informent de la réponse.
+            Le marchand a 15 minutes pour l'accepter, et au plus tard jusqu'à la fin du marché. La page de suivi ainsi qu'un mail vous informent de la réponse.
           </li>
           <li>
             <strong class="text-ink">Une fois acceptée, votre commande est confirmée.</strong>
@@ -38,8 +38,8 @@ import { StorefrontFacade } from '../storefront.facade';
           </li>
         </ol>
 
-        <h2 class="pt-3 font-bold text-ink">Si le marchand refuse, ou ne répond pas à temps</h2>
-        <p>Votre commande est annulée, rien n'est débité, et vous êtes informé(e) par mail.</p>
+        <h2 class="pt-3 font-bold text-ink">Si un plat n'est plus disponible, ou si le marchand ne répond pas à temps</h2>
+        <p>Votre commande est refusée, rien n'est débité, et vous êtes informé(e) par mail.</p>
 
         <h2 class="pt-3 font-bold text-ink">Si vous changez d'avis</h2>
         <p>Tant que le marchand n'a pas accepté, vous pouvez annuler votre commande depuis la page de suivi : rien n'est débité.</p>
