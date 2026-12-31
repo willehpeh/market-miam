@@ -1,9 +1,5 @@
 import { FindVendorLegalIdentity, FindVendorLegalIdentityHandler, InMemoryVendorLegalIdentityViews, VendorLegalIdentityView } from '@market-miam/vendors';
 
-interface Option<T> {
-  orElse<U>(alternative: () => U): T | U;
-}
-
 const IDENTITY: VendorLegalIdentityView = {
   siret: '79443187400019',
   siren: '794431874',
@@ -32,9 +28,13 @@ describe('FindVendorLegalIdentity', () => {
   });
 
   const identityOr = async (vendorId: string, alternative: string) =>
-    ((await new FindVendorLegalIdentityHandler(views).execute(new FindVendorLegalIdentity(vendorId))) as unknown as Option<unknown>).orElse(() => alternative);
+    (await new FindVendorLegalIdentityHandler(views).execute(new FindVendorLegalIdentity(vendorId))).orElse(() => alternative);
 
   it('answers no identity for a vendor who has provided none, beside a vendor who has', async () => {
     await expect(identityOr('vendor-without', 'no identity')).resolves.toBe('no identity');
+  });
+
+  it('answers the identity of a vendor who has provided one', async () => {
+    await expect(identityOr('vendor-with-an-identity', 'no identity')).resolves.toEqual(IDENTITY);
   });
 });

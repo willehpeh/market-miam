@@ -38,9 +38,8 @@ export class LegalIdentityController {
   @Get()
   @UseGuards(JwtAuthGuard)
   async view(@CurrentVendor() vendor: VerifiedVendor): Promise<LegalIdentity> {
-    const view = await this.queries.execute(new FindVendorLegalIdentity(vendor.vendorId.value()));
-    if (!view) throw new NotFoundException();
-    const { siren, vatNumber, ...provided } = view;
+    const identity = await this.queries.execute(new FindVendorLegalIdentity(vendor.vendorId.value()));
+    const { siren, vatNumber, ...provided } = identity.orElse(() => { throw new NotFoundException(); });
     return provided;
   }
 
