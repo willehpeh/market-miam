@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import { Instant } from '@market-miam/common';
+import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { ItemMarkedAsSoldOut, VariantMarkedAsSoldOut } from '@market-miam/market-days-published-language';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
@@ -21,13 +21,17 @@ export class ForwardsSoldOutDishes implements Processor {
       new RefuseOrdersForSoldOutDish(
         VendorMarketDay.from({ vendorId: vendorIdFrom(event), marketId, date }),
         this.soldOutIn(event),
-        new Instant(event.payload.soldOutAt ?? new Date(event.timestamp).toISOString()),
+        this.instantOf(event.payload),
       ),
     ]);
   }
 
   eventTypes(): string[] {
     return Object.keys(SOLD_OUT);
+  }
+
+  private instantOf({ soldOutAt, date, time }: Forwarded['payload']): Instant {
+    return soldOutAt === undefined ? Instant.fromParis(new LocalDateTime(new LocalDate(date), new LocalTime(time))) : new Instant(soldOutAt);
   }
 
   private soldOutIn(event: Forwarded): SoldOut {
