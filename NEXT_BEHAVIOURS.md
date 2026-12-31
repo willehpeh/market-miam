@@ -154,7 +154,8 @@ No account takes live payments before the vendor's CGV page and the customers' p
     - listed: every vendor whose account the log says was opened, not erased, with no Auth0 account, from a new view
       of vendor IDs. Rejected: only vendors holding a subdomain, which misses one erased before it had a storefront
     - Auth0 not answering: the section says it could not be read and shows no rows
-    - a short `docs/RESTORE-PROCEDURE.md` for the erasures only, naming what it leaves out: orders and payments made
+    - a short `docs/RESTORE-PROCEDURE.md` for the erasures and for the master key's Secret File, put back from one
+      of the owner's two vaults and never made anew (2026-12-31), naming what it leaves out: orders and payments made
       after the restore point that Stripe holds and the log does not, and Cloudinary's photos, a backlog item then
     - specs proposed: in `test`, of two vendors with an opened account the one with no account at the provider is
       listed; an erased vendor is not; an invited one whose account is not opened is not; a listed vendor comes with
@@ -170,12 +171,6 @@ No account takes live payments before the vendor's CGV page and the customers' p
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
-23. the master key, kept in a Secret File on Render's api service (`/etc/secrets/.env`, read off disk and never an
-    environment variable): where a copy of that file is kept outside Render, written down with the warning that a
-    new key reads none of the old data; a first restore of it tried. Losing it loses every vendor's and every open
-    market day's personal data, as an erasure of all would. A blueprint cannot declare a Secret File, so
-    `render.yaml` says in a comment that the api needs one (found 2026-12-30, corrected 2026-12-31: it was first
-    taken for an environment variable). The file holds one key, `MASTER_KEY`, so version 1, on the owner's word
 
 ## Nice to have
 
