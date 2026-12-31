@@ -1,5 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryMerchantViews, MerchantViewProjection } from '@market-miam/ordering';
+import { VendorId } from '@market-miam/shared-kernel';
 import {
   accountDisabled,
   accountEnabled,
@@ -32,7 +33,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
   });
 
   it('says the merchant’s registration failed once Stripe refuses it', async () => {
@@ -40,7 +41,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
   });
 
   it('says the merchant’s registration has started again once they retry a failed one', async () => {
@@ -48,7 +49,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
   });
 
   it('says the merchant’s registration is confirmed once Stripe opens their account', async () => {
@@ -56,7 +57,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says the merchant can take payments once their account takes card payments', async () => {
@@ -64,7 +65,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says the merchant can no longer take payments once their account is disabled', async () => {
@@ -72,7 +73,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says an account Stripe has just opened awaits the vendor’s details', async () => {
@@ -80,7 +81,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says nothing awaits the vendor once they have provided their details', async () => {
@@ -88,7 +89,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
   });
 
   it('says the account awaits the vendor again when Stripe asks for more', async () => {
@@ -96,7 +97,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
@@ -105,6 +106,6 @@ describe('MerchantView', () => {
 
     await projection.reset();
 
-    expect(await views.findByVendor('vendor-id')).toBeUndefined();
+    expect(await views.findByVendor(new VendorId('vendor-id'))).toBeUndefined();
   });
 });
