@@ -186,7 +186,8 @@ changed (a processor, a command).
   once; payouts, `stripe_balance.payouts`, moved with them. The whole onboarding sent 24 notices, all but four
   about the identity, defaults, configuration or requirements changing as each page was saved; two facts came of
   them, confirmed and enabled. The accounts destination need only send `v2.core.account.created`,
-  `[configuration.merchant].capability_status_updated` and `[requirements].updated`. Stripe refuses `example.com`
+  `[configuration.merchant].capability_status_updated`, `[requirements].updated` and `v2.core.account.closed`, the one
+  event Stripe records when an account closes (sandbox, 2026-12-30). Stripe refuses `example.com`
   as a business website; a vendor's is their storefront, which the account token can prefill.
 - **When the account stops taking payments** (Q11, decided 2026-10-31): the storefront stays up and takes no new
   orders. Held orders are withdrawn and their holds released (2026-12-13: withdrawn, not refused, as the vendor didn't
