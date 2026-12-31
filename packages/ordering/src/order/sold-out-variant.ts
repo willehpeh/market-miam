@@ -16,6 +16,6 @@ export class SoldOutVariant implements SoldOut {
   }
 
   namedOn(line: OrderLine): SoldOutSnapshot {
-    return line.format();
+    return line.soldOutFormat();
   }
 }

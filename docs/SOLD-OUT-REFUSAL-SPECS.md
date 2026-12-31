@@ -45,14 +45,14 @@ Grilled 2026-12-30. It answers the lawyer's A6 ahead of the lawyer (`docs/orderi
 
 ## Open
 
-- Pages not yet seen: the vendor's chooser on the ticket and on the board's card, the count in *Plats épuisés*, the
-  tracking page's refusal, the reworded emails.
 - A listed order placed before this lands has lines without their dish: *Refuser* offers it no dish to name.
 
 ## Where it stands
 
-The 21 specs are green on the branch, the scenarios and the container specs included. Not run: `build`, the
-storefront's SSR check. Left: the pages to see, the refactor sweep.
+The 21 specs are green on the branch, the scenarios and the container specs included; `build` passes for the api and
+both frontends. The pages and the two emails were rendered and looked at on 2026-12-31. A first sweep is done. Not
+run: the storefront's SSR check. Left for the sweep: `PlacedOrder` keeps what ran out beside its closure, and its
+progress sets the refusal apart by hand.
 
 ## Specs
 

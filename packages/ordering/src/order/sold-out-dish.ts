@@ -10,6 +10,6 @@ export class SoldOutDish implements SoldOut {
   }
 
   namedOn(line: OrderLine): SoldOutSnapshot {
-    return line.dish();
+    return line.soldOutDish();
   }
 }
