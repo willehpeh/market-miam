@@ -112,13 +112,14 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
 11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-12. a missing view answered as an outcome, neither `null` nor a thrown refusal (decided 2026-12-31): the query
-    answers an `Option` of its view, `Some` or `None`, in `common`, with `orElse` alone until more is needed, and the controller unwraps
-    it into its 404 with no check of its own, in the `market-day`, `legal-identity`, `public-storefront` and
-    `storefront` controllers, each when it is next touched, item 14 first. ADR 0045 amended when it lands: a missing
-    view is an outcome, a broken rule a thrown refusal. Rejected: a refusal and a `@Catch` filter, which leaves an
-    error span for an expected answer; a `Result` everywhere or Effect, refusals being thrown from inside aggregates
-    and a throw rolling the transaction back; an interceptor turning every empty answer into a 404
+12. a missing view answered as an outcome, neither `null` nor a thrown refusal (decided 2026-12-31): the query answers
+    an `Option` of its view, `Some` or `None`, in `common`, with `orElse` alone until more is needed, and the
+    controller unwraps it into its 404 with no check of its own, in the `market-day`, `legal-identity`,
+    `public-storefront` and `storefront` controllers, each when it is next touched, item 14 first. ADR 0045 amended
+    when it lands: a missing view is an outcome, a broken rule a thrown refusal. Rejected: a refusal and a `@Catch`
+    filter, which leaves an error span for an expected answer; a `Result` everywhere or Effect, refusals being thrown
+    from inside aggregates and a throw rolling the transaction back; an interceptor turning every empty answer into a
+    404
 13. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
 14. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
