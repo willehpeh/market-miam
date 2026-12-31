@@ -70,3 +70,24 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
 - **An outbox**: a table, a sender and a second retry system.
 - **A lease on the checkpoint**, so two instances never handle one event: until repeated calls at deploys are seen
   to matter.
+
+## Amendment (2026-12-31): a capture, a release and a refund are keyed by the try
+
+"Every call carries an idempotency key or is safe to repeat" stands, and for three calls it is now the second. Stripe
+keeps a v1 call's first answer under its key for 24 hours once the call has started, a refusal and a `500` included:
+under a key fixed for the payment, a *Run again* after a repaired refusal got the old refusal back, and one 500 would
+have stalled its processor for a day (sandbox and Stripe's documentation, 2026-12-30).
+
+- A capture, a release and a refund go under a new key at each try, the payment's ID then a random part. They are
+  safe by the payment's state: Stripe refuses a second capture, release or refund in full, one after the other and
+  six at once, and nothing is done twice.
+- A refusal that means *already done* is answered without an error: `charge_already_refunded` for a refund; for a
+  capture or a release, `payment_intent_unexpected_state` whose body carries the payment as `succeeded` or
+  `canceled`. Any other state stays a refusal.
+- Who did it is not told: a payment captured, released or refunded in full outside the platform reads as done, where
+  it was refused and set aside for the operator to dismiss.
+- A checkout keeps the order's ID as its key, since Stripe would make a second page; an account's creation keeps the
+  registration's. A refund in part, when one exists, keeps one key for the vendor's request: Stripe takes a second
+  refund in part.
+- Rejected: a new key only for *Run again*, which leaves the 500; the number of the try in the key, which needs a
+  parameter through `Payments` and lets two instances share a key.

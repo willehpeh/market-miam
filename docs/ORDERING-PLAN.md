@@ -52,15 +52,18 @@ payments carried their order do, is answered and recorded on its trace, recordin
 payment webhook's record is dated by the event's `created`, when Stripe sent it, so a webhook delivered late doesn't lengthen the vendor's 10
 minutes (2026-12-15).
 
-Each request uses the order or registration ID as its idempotency key, so a retry cannot act twice. Account
-creation is a v2 call: a retry returns the account already made while the account token lives, an hour; after
-that it answers `token_expired`, so on a token error the Stripe adapter looks for the account by its registration
-ID before answering that Stripe refused. Failed work is finished, not repeated. Captures, cancellations and refunds
-are v1 calls: keys last 24 hours, and a retry gets the first answer again, even an error (ADR 0068). A refused
-account creation is recorded through a command (*Step 1: the payment account*); a refused capture, cancellation or
-refund fails, and its event is set aside for the operator after seven tries (ADR 0082), the payment's fate reaching
-the log by its own webhook (Q5): for a hold Stripe let expire, or the vendor released or captured by hand, and a
-payment already refunded or disputed, the operator dismisses it.
+A checkout uses the order's ID as its idempotency key and an account's creation the registration's, so a retry
+cannot act twice. Account creation is a v2 call: a retry returns the account already made while the account token
+lives, an hour; after that it answers `token_expired`, so on a token error the Stripe adapter looks for the account by
+its registration ID before answering that Stripe refused. Failed work is finished, not repeated. Captures,
+cancellations and refunds are v1 calls, where a key keeps its first answer for 24 hours, even an error or a 500 (ADR
+0068): each try goes under a key of its own, the payment's ID then a random part, and is safe by the payment's state,
+Stripe refusing what is already done, six calls at once included (sandbox, 2026-12-30). A payment already captured,
+a hold already released and a payment already refunded in full are done, whoever did it. A refused account creation
+is recorded through a command (*Step 1: the payment account*); a capture, cancellation or refund refused for another
+cause fails, and its event is set aside for the operator after seven tries (ADR 0082), the payment's fate reaching
+the log by its own webhook (Q5): for a hold released when its capture was wanted, a payment taken when its release
+was, or a payment disputed, the operator dismisses it.
 
 Account webhooks carry no state. Each records a notice, and a processor fetches the account before dispatching a
 command: that command's write waits on Stripe, the append lock does not (*Step 1: the payment account*; ADR 0067).
