@@ -80,6 +80,10 @@ th { font-size: 12px; font-weight: 600; color: var(--ink-3); background: var(--r
 td { color: var(--ink-2); }
 td:first-child { color: var(--ink); font-weight: 600; min-width: 130px; }
 td ul { margin: 0; padding-left: 16px; }
+.table-scroll { overflow-x: auto; }
+.table-scroll td:first-child { min-width: 0; }
+.table-scroll th, .table-scroll td { white-space: nowrap; }
+.table-scroll td:last-child { white-space: normal; }
 .aside { margin: 12px 0 0; font-size: 14px; color: var(--ink-2); }
 
 /* ---- briefs: one question each, for the avocat and the expert-comptable ---- */
