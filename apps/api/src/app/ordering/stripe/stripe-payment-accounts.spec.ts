@@ -22,6 +22,8 @@ import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 
+class AccountClosedAtStripeError extends Error {}
+
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
@@ -64,6 +66,14 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.answerEveryCallWith(404);
 
     await expect(accounts.read(new PaymentAccountId('acct_unknown'))).rejects.toThrow(AccountReadRefusedByStripeError);
+  });
+
+  it('refuses to read an account that is closed at Stripe, saying so', async () => {
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME });
+    const [accountId] = stripe.accountsMadeFor('registration-1');
+    stripe.closeAccount(accountId);
+
+    await expect(accounts.read(new PaymentAccountId(accountId))).rejects.toThrow(AccountClosedAtStripeError);
   });
 
   it("having no access to a vendor's account is not taken for a refusal of the platform key", async () => {
