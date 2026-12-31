@@ -21,7 +21,7 @@ export class ForwardsSoldOutDishes implements Processor {
       new RefuseOrdersForSoldOutDish(
         VendorMarketDay.from({ vendorId: vendorIdFrom(event), marketId, date }),
         this.soldOutIn(event),
-        new Instant(new Date(event.timestamp).toISOString()),
+        new Instant(event.payload.soldOutAt ?? new Date(event.timestamp).toISOString()),
       ),
     ]);
   }
