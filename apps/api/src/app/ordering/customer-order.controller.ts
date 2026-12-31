@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post, UseFilters, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, UseFilters, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { CancelOrder, FindOrderForCustomer, OrderForCustomer } from '@market-miam/ordering';
@@ -22,10 +22,13 @@ export class CustomerOrderController {
   ) {}
 
   @Get()
-  find(
+  async find(
     @Param(shapeOf(CustomerOrderPath)) { subdomain, marketId, date, orderId }: z.infer<typeof CustomerOrderPath>,
   ): Promise<OrderForCustomer> {
-    return this.queries.execute(new FindOrderForCustomer(subdomain, marketId, date, orderId));
+    const order = await this.queries.execute(new FindOrderForCustomer(subdomain, marketId, date, orderId));
+    return order.orElse(() => {
+      throw new NotFoundException();
+    });
   }
 
   @Post('cancel')
