@@ -120,7 +120,7 @@ export class MarketDay extends Aggregate {
     this.raise(event);
   }
 
-  markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
+  markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, soldOutAt: Instant) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
     if (!this._menu.offers(itemId, variantId)) {
@@ -131,7 +131,7 @@ export class MarketDay extends Aggregate {
     }
     const event: VariantMarkedAsSoldOut = {
       type: 'VariantMarkedAsSoldOut',
-      payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
+      payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(soldOutAt.inParis().time()), soldOutAt: soldOutAt.value() },
       version: 1
     };
     this.raise(event);

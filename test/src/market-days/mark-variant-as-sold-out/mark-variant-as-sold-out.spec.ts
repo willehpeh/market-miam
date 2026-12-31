@@ -28,7 +28,7 @@ describe('Mark Variant As Sold Out', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         type: 'VariantMarkedAsSoldOut',
-        payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00' },
+        payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00', soldOutAt: `${TODAY}T09:00:00.000Z` },
       }),
     ]);
   });
