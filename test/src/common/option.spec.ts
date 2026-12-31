@@ -1,9 +1,5 @@
 import { None, Option, Some } from '@market-miam/common';
 
-interface Mapped<T> {
-  map<U>(change: (value: T) => U): Option<U>;
-}
-
 describe('Option', () => {
   it('answers the alternative when it has no value', () => {
     const none: Option<string> = new None();
@@ -18,8 +14,14 @@ describe('Option', () => {
   });
 
   it('answers its value changed, when it has one', () => {
-    const some = new Some('value') as unknown as Mapped<string>;
+    const some: Option<string> = new Some('value');
 
     expect(some.map((value) => value.length).orElse(() => 'alternative')).toBe(5);
+  });
+
+  it('still answers the alternative once changed, when it has no value', () => {
+    const none: Option<string> = new None();
+
+    expect(none.map((value) => value.length).orElse(() => 'alternative')).toBe('alternative');
   });
 });
