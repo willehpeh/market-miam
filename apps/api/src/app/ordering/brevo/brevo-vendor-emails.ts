@@ -16,9 +16,10 @@ export class BrevoVendorEmails implements VendorEmails {
   async orderToAnswer(toAnswer: OrderToAnswer): Promise<void> {
     const snapshot = toAnswer.value();
     const identity = await this.queries.execute(new FindVendorLegalIdentity(snapshot.vendorId));
-    const sending = identity.map(({ contactEmail }) =>
-      this.outbox.send(new BrevoEmail('order-to-answer', { orderId: snapshot.orderId, to: contactEmail, from: MARKET_MIAM }, new OrderToAnswerEmail(snapshot))),
-    );
-    await sending.orElse(() => undefined);
+    const legalContact = identity.map(({ contactEmail }) => contactEmail).orElse(() => undefined);
+    if (legalContact === undefined) {
+      return;
+    }
+    await this.outbox.send(new BrevoEmail('order-to-answer', { orderId: snapshot.orderId, to: legalContact, from: MARKET_MIAM }, new OrderToAnswerEmail(snapshot)));
   }
 }
