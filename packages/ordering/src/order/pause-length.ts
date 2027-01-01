@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
 
 export interface PauseLength {
-  endFrom(start: Instant): Instant | undefined;
+  endFrom(start: Instant, dayEnd: Instant): Instant | undefined;
 }

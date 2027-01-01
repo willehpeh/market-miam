@@ -81,7 +81,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (this.stand.ended) {
       throw new MarketDayEndedError();
     }
-    orders.pause(pausedAt, length.endFrom(this.stand.opened ? pausedAt : this.stand.opensAt));
+    orders.pause(pausedAt, length.endFrom(this.stand.opened ? pausedAt : this.stand.opensAt, this.stand.endsAt));
   }
 
   hasEnded(): boolean {

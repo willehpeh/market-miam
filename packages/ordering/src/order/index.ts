@@ -22,6 +22,7 @@ export * from './pausable-orders';
 export * from './pause-length';
 export * from './pause-for-minutes';
 export * from './pause-until-resumed';
+export * from './pause-until-day-end';
 export * from './invalid-pause-length.error';
 export * from './market-day-closed.error';
 export * from './market-day-ended.error';
