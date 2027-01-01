@@ -216,6 +216,10 @@ describe('Find Live Market Day', () => {
     expect(await findLiveDay()).toMatchObject({ closed: false });
   });
 
+  it('gives the instant its market opens', async () => {
+    expect(await findLiveDay()).toMatchObject({ opensAt: `${TODAY}T06:00:00.000Z` });
+  });
+
   it('gives the instant its market ends', async () => {
     expect(await findLiveDay()).toMatchObject({ endsAt: `${TODAY}T12:00:00.000Z` });
   });
