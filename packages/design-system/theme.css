@@ -14,7 +14,6 @@
    Fonts (Hanken Grotesk + Space Mono) are self-hosted: import fonts.css too,
    from the same place. Nothing loads them from a CDN.
 
-   Switch density:  <html data-density="dense">
    ============================================================================ */
 
 @import "./tokens.css";
@@ -63,12 +62,6 @@
 
   --shadow-soft:  0 1px 2px rgb(40 30 18 / 0.12);
   --shadow-frame: 0 2px 4px rgb(40 30 18 / 0.05), 0 24px 60px -20px rgb(40 30 18 / 0.28);
-}
-
-/* ---- density: dense tightens radii (pair with smaller padding utilities) - */
-[data-density="dense"] {
-  --radius-field: 6px;
-  --radius-card:  8px;
 }
 
 /* ---- base layer ---------------------------------------------------------- */
