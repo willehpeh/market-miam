@@ -74,7 +74,7 @@ import { Viewport } from '../core/viewport';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
           @if (showsOrders()) {
-            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="dishesAreInTheMenu()" [soldOutCount]="epuises().length" [editorLink]="editorLink" (openDishes)="openDishes()" (closeStand)="closeStand()" />
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="dishesAreInTheMenu()" [soldOutCount]="epuises().length" [offersLateOpening]="offersLateOpening()" [editorLink]="editorLink" (openDishes)="openDishes()" (closeStand)="closeStand()" />
           }
         </header>
         @if (takesOrders() && !onBoard()) {
@@ -274,6 +274,7 @@ export class LiveScreen {
   readonly showsOrders = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.showsOrders() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
+  protected readonly offersLateOpening = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.awaitsItsOpening() ?? false));
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());

@@ -88,6 +88,10 @@ export class MarketDay {
     return this.view.phase === 'trading';
   }
 
+  awaitsItsOpening(): boolean {
+    return this.view.phase === 'due' && !this.isClosed();
+  }
+
   isOpenForOrders(): boolean {
     return this.isTrading() && !this.isClosed();
   }
