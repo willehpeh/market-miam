@@ -18,8 +18,8 @@ at build time, so the page follows the package without being edited:
 
 - **Colours and fonts** are the declarations in `tokens.css`'s `:root`, grouped by its
   `/* ---- section ---- */` comments, with each trailing comment shown as the note.
-- **Accents and densities** are the `[data-theme="…"]` and `[data-density="…"]` selectors;
-  the controls set those same attributes on `<html>`.
+- **Palettes** are the `[data-theme="…"]` selectors, beside the default; the control sets
+  that same attribute on `<html>`.
 - **Radii, shadows and tracking** are the `@theme` entries with those prefixes.
 - **Component classes** are the rules in `@layer components`, noted with the comment
   written above each one.
@@ -37,4 +37,4 @@ Render service also rebuilds on `apps/*-frontend/src/**`.
   every theme variable no utility uses, and the radius and shadow samples read theirs
   through `var()`, which it cannot see.
 - `contrast.ts` accepts three-digit hex: the build minifies `#ffffff` to `#fff`, and that
-  is what the browser returns for the live value after an accent switch.
+  is what the browser returns for the live value after a palette switch.
