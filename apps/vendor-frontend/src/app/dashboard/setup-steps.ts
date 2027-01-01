@@ -136,7 +136,7 @@ export class SetupSteps {
   });
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
   readonly allDone = computed(() => this.doneCount() === this.steps().length);
-  readonly title = computed(() => this.allDone() ? 'Votre vitrine est prête !' : 'Terminez votre installation');
+  readonly title = computed(() => this.allDone() ? 'Votre vitrine est prête\u00A0!' : 'Terminez votre installation');
   readonly subtitle = computed(() =>
     this.allDone()
       ? 'Si vous êtes satisfait·e de votre configuration, cliquez sur Publier.'

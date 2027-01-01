@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
     @if (back(); as destination) {
       <a [routerLink]="destination" class="mb-2 inline-block text-sm font-bold text-brand no-underline">← Retour</a>
     }
-    <section class="rounded-card bg-surface p-6 shadow-frame">
+    <section class="rounded-card bg-surface p-6 shadow-soft">
       <ng-content />
     </section>
   `,
