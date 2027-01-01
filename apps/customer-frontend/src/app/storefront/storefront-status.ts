@@ -19,6 +19,9 @@ export function storefrontStatus(markets: MarketViewModel[], takingOrders: boole
 }
 
 function trading(market: MarketViewModel, takingOrders: boolean): StorefrontStatusViewModel {
+  if (market.pause?.lastsToTheClose) {
+    return { tone: 'paused', headline: 'Fin des commandes en ligne' };
+  }
   if (market.pause) {
     return { tone: 'paused', headline: ['Commandes en pause', market.pause.resumesAt].filter(Boolean).join(' jusqu’à ') };
   }
