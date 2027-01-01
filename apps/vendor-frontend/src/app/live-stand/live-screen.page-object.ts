@@ -579,6 +579,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
   }
 
+  queryOrdersEndedBanner(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /fin des commandes/i });
+  }
+
   queryPauseBanner(): HTMLElement | null {
     return screen.queryByRole('region', { name: /en pause/i });
   }
