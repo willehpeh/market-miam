@@ -157,7 +157,7 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
     alarm for a payment account registration left open beyond a few minutes, which only Stripe's confirmation or a
     failure ends: the vendor waits meanwhile (decided 2027-01-01)
 
-14. the new look's layout, screen by screen (decided 2027-01-01; not ranked yet, to rank once the first screens are
+13. the new look's layout, screen by screen (decided 2027-01-01; not ranked yet, to rank once the first screens are
    compared). Its tokens, fonts and logo are in: the vendor app in the *stand* palette, green for yes, yellow for
    waiting, red for stop, the customer app still terracotta. Each real screen is captured as it now looks, set beside
    a proposal drawn on its real markup, and decided on its own, the vendor's live screen first, then the rest of the
