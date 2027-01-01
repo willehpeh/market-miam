@@ -29,6 +29,9 @@ import { PauseLength } from './pause-length';
             Ouverture manuelle
           </label>
         </div>
+        @if (alreadySet()) {
+          <button type="button" class="quiet w-full text-base" (click)="restoreNormalTime(); sheet.close()">Rétablir l’heure normale</button>
+        }
         <div class="grid grid-cols-[1fr_2fr] gap-2">
           <button type="button" class="quiet text-base" (click)="sheet.close()">Annuler</button>
           <button type="button" (click)="confirm(); sheet.close()">Confirmer</button>
@@ -43,6 +46,7 @@ export class LateOpening {
   readonly marketId = input.required<string>();
   readonly marketOpensAt = input.required<string>();
   readonly marketEndsAt = input<string>();
+  readonly alreadySet = input(false);
 
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   protected readonly chosen = signal(PauseLength.OFFERED_FIRST);
@@ -53,6 +57,10 @@ export class LateOpening {
 
   protected confirm(): void {
     this.orders.pauseOnlineOrders(this.marketId(), this.byHand() ? undefined : this.delay().minutes());
+  }
+
+  protected restoreNormalTime(): void {
+    this.orders.resumeOnlineOrders(this.marketId());
   }
 
   open(): void {

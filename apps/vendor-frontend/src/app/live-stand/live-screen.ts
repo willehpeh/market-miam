@@ -81,7 +81,7 @@ import { Viewport } from '../core/viewport';
         </header>
         @if (offersLateOpening()) {
           @if (marketDay.startsAt(); as opensAt) {
-            <mm-late-opening [marketId]="marketDay.marketId()" [marketOpensAt]="opensAt" [marketEndsAt]="marketDay.endsAt()" />
+            <mm-late-opening [marketId]="marketDay.marketId()" [marketOpensAt]="opensAt" [marketEndsAt]="marketDay.endsAt()" [alreadySet]="ordersHeld()" />
           }
         }
         @if (takesOrders() && !onBoard()) {
