@@ -40,6 +40,7 @@ export * from './record-day-closed-by-hand';
 export * from './record-day-reopened';
 export * from './record-payment-taken';
 export * from './record-hold-released';
+export * from './record-capture-refused';
 export * from './record-payment-refunded';
 export * from './record-dispute-lost';
 export * from './record-dispute-won';

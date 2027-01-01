@@ -26,5 +26,7 @@ export * from './order-refunded-in-full';
 export * from './order-released';
 export * from './order-captured-by-hand';
 export * from './order-disputed';
+export * from './capture-refused';
+export * from './order-left-unpaid';
 export * from './order-event';
 export * from './market-day-from';

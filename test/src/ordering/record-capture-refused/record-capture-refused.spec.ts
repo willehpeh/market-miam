@@ -1,17 +1,7 @@
-import { Command } from '@nestjs/cqrs';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks } from '@market-miam/ordering';
+import { OrderBooks, RecordCaptureRefused, RecordCaptureRefusedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
-
-declare class RecordCaptureRefused extends Command<void> {
-  constructor(vendorId: string, marketId: string, date: string, orderId: string, refusedAt: string);
-}
-
-declare class RecordCaptureRefusedHandler {
-  constructor(orderBooks: OrderBooks);
-  execute(command: RecordCaptureRefused): Promise<void>;
-}
 
 describe('Record Capture Refused', () => {
   let store: InMemoryEventStore;
