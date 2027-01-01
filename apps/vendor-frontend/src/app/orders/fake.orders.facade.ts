@@ -22,7 +22,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly codesToAnswer: { marketId: string; code: string }[] = [];
   private readonly servedPauses = new Map<string, OnlineOrdersPauseView>();
   private readonly pausedAt = signal<Record<string, OnlineOrdersPauseView>>({});
-  private readonly sentPauses: { marketId: string; minutes?: number }[] = [];
+  private readonly sentPauses: { marketId: string; minutes?: number; until?: 'day-end' }[] = [];
   private readonly sentResumptions: { marketId: string }[] = [];
 
   today(marketId: string): Signal<ListedOrderView[]> {
@@ -141,11 +141,15 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.sentPauses.push({ marketId, minutes });
   }
 
+  pauseOnlineOrdersUntilDayEnd(marketId: string): void {
+    this.sentPauses.push({ marketId, until: 'day-end' });
+  }
+
   resumeOnlineOrders(marketId: string): void {
     this.sentResumptions.push({ marketId });
   }
 
-  pauses(): { marketId: string; minutes?: number }[] {
+  pauses(): { marketId: string; minutes?: number; until?: 'day-end' }[] {
     return this.sentPauses;
   }
 

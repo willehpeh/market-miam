@@ -1,7 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrdersFacade } from './orders.facade';
-import { DelayAnswer, DismissOrder, EnterCode, HandOverWithoutCode, LoadOnlineOrdersPause, LoadTodaysOrders, ordersFeature, PauseOnlineOrders, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
+import { DelayAnswer, DismissOrder, EnterCode, HandOverWithoutCode, LoadOnlineOrdersPause, LoadTodaysOrders, ordersFeature, PauseOnlineOrders, PauseOnlineOrdersUntilDayEnd, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
 import { ListedOrderView } from './listed-order';
 import { CodeEntry } from './code-entry';
 import { OnlineOrdersPauseView } from './online-orders-pause';
@@ -44,6 +44,10 @@ export class StoreOrdersFacade implements OrdersFacade {
 
   pauseOnlineOrders(marketId: string, minutes?: number): void {
     this.store.dispatch(PauseOnlineOrders({ marketId, minutes }));
+  }
+
+  pauseOnlineOrdersUntilDayEnd(marketId: string): void {
+    this.store.dispatch(PauseOnlineOrdersUntilDayEnd({ marketId }));
   }
 
   resumeOnlineOrders(marketId: string): void {

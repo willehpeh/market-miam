@@ -7,7 +7,7 @@ import { Orders } from './orders';
 import { OrderSound } from './order-sound';
 import { CodeSound } from './code-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
-import { AnswerFailedToSend, AnswerRefused, AnswerTaken, CodeAnswered, DelayAnswer, EnterCode, HandOverFailedToSend, HandOverWithoutCode, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, ordersFeature, PauseOnlineOrders, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
+import { AnswerFailedToSend, AnswerRefused, AnswerTaken, CodeAnswered, DelayAnswer, EnterCode, HandOverFailedToSend, HandOverWithoutCode, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, ordersFeature, PauseOnlineOrders, PauseOnlineOrdersUntilDayEnd, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
 
 const SECONDS_BETWEEN_SOUNDS = 30;
 
@@ -123,6 +123,18 @@ export class OrdersEffects {
       ofType(PauseOnlineOrders),
       mergeMap(({ marketId, minutes }) =>
         this.orders.pauseOnlineOrders(marketId, minutes).pipe(
+          map(() => LoadOnlineOrdersPause({ marketId })),
+          catchError(() => of(ErrorRaised({ message: "La pause n'a pas été enregistrée. Veuillez réessayer." }))),
+        ),
+      ),
+    ),
+  );
+
+  pauseOnlineOrdersUntilDayEnd$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PauseOnlineOrdersUntilDayEnd),
+      mergeMap(({ marketId }) =>
+        this.orders.pauseOnlineOrdersUntilDayEnd(marketId).pipe(
           map(() => LoadOnlineOrdersPause({ marketId })),
           catchError(() => of(ErrorRaised({ message: "La pause n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
