@@ -22,6 +22,7 @@ export type Stand = {
   opened: boolean;
   ended: boolean;
   vatStanding: VatStanding;
+  opensAt: Instant;
   endsAt: Instant;
 };
 
@@ -80,7 +81,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (this.stand.ended) {
       throw new MarketDayEndedError();
     }
-    orders.pause(pausedAt, length);
+    orders.pause(pausedAt, length.endFrom(this.stand.opened ? pausedAt : this.stand.opensAt));
   }
 
   hasEnded(): boolean {
