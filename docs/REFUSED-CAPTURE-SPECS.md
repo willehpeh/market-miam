@@ -56,22 +56,23 @@ Contract, api and screens:
 
 ## Where the build stands
 
-Spec 1's red is on the branch, unanswered: `test/src/ordering/record-capture-refused/record-capture-refused.spec.ts`
-declares `RecordCaptureRefused` and its handler in the spec file and fails on the missing handler. Three choices in
-it are the owner's to confirm before its green:
+The thirteen specs are built on the branch; nothing is on `main`. CI's steps, the container specs, the scenarios and
+the sandbox contracts passed on 2027-01-01.
 
-- the command names the order (vendor, market, date, order, time), all carried by `OrderAccepted`, where
-  `RecordHoldReleased` takes the payment and asks Stripe for its order
-- `OrderLeftUnpaid` carries `accountId`, which `OrderReleased` does not, for the processor that releases the hold
-- the spec starts at the command; the processor telling a named refusal from any other is the next red, in the
-  existing `captures-payments` spec
+How it was built, for the owner to question:
 
-To check while building, none verified: the codes that end the order, against Stripe's docs; what the Stripe
-adapter's release does when the hold is already gone; `CaptureRefusedError` with no code, which the fake throws for a
-payment already released.
+- the payments port answers a capture as `captured` or `declined`, and still throws for any other refusal; the
+  processor asks for `RecordCaptureRefused` on `declined`, taking the time from the clock
+- `declined` is Stripe's `card_declined` alone. Stripe's error-codes page names `charge_expired_for_capture` and
+  `capture_charge_authorization_expired` for an authorization that expired, and no page read says which codes a
+  capture answers, nor what becomes of the hold after a declined capture: those two codes, and
+  `payment_intent_unexpected_state` with the payment cancelled, stay set aside until the owner says
+- a release that finds the hold already gone writes a span, `hold already gone`, with the payment; one that finds
+  the hold writes none
+- a payment arriving for an order left unpaid is recorded as captured by hand, which the existing processor refunds
+- the sandbox cannot decline a capture: the fake Stripe carries the case
 
-The mock-ups were made from the real builds with the words inserted; the screens are seen again once built.
+At landing: the plan's R2, Q5 and flow rows and ADR 0082 amended; this file and the item deleted; the screens seen on
+a device.
 
-At the end: a refactor sweep; the plan's R2, Q5 and flow rows and ADR 0082 amended; this file and the item deleted.
-
-Wordings are checked by hand against the mock-ups, never asserted by a spec.
+Wordings are checked by hand, never asserted by a spec.
