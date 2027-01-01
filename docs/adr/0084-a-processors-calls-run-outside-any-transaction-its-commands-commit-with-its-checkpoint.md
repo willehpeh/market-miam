@@ -51,7 +51,10 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
 - `erases-vendors` answers no commands and writes in `process`, unfenced: its key shredding was never in a
   transaction, and its subdomain removal now runs beside it, both safe to repeat.
 - An advance that always fails for a cause other than another instance, a database error at that statement, is
-  retried without end and never set aside; the failed poll's span and the health route report it (`NEXT_BEHAVIOURS.md`).
+  retried without end and never set aside; the failed poll's span and the health route report it. Accepted
+  (2027-01-01): a passing fault is rightly retried, a broken `checkpoints` table no code can set aside, and the one
+  case a fix would help, an event poisoning its own transaction, needs a processor's command that swallows a
+  database error, which none does.
 - A processor that must write does so through a command, so `withdraws-held-orders` gained `WithdrawHeldOrders`.
 - Stripe replays a call made again with its idempotency key for 24 hours and refuses it after; a repeat comes within
   seconds, a *Run again* may not (`NEXT_BEHAVIOURS.md`).
