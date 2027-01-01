@@ -14,7 +14,7 @@ import { ReadyOrders } from './ready-orders';
   imports: [FallenOrderNotice, HandOverConfirmation, UnsentAnswerNotice, OrderedDishes, OrderTitle, PaymentPill],
   host: {
     role: 'article',
-    class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
+    class: 'block overflow-hidden rounded-card border-l-8 shadow-soft',
     '[class]': 'look()',
   },
   template: `
