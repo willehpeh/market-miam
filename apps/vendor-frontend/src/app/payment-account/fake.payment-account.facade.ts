@@ -53,6 +53,11 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
     this.openingFails.set(!this.reachable);
   }
 
+  resumeConnection(): void {
+    this.load();
+    this.connectingNow.set(this.answer.registration === 'started');
+  }
+
   load(): void {
     this.taking.set(this.answer.canTakePayments);
     this.registering.set(this.answer.registration);

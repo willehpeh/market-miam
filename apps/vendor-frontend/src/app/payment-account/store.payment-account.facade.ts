@@ -21,6 +21,10 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
     this.store.dispatch(LoadPaymentAccount());
   }
 
+  resumeConnection(): void {
+    this.store.dispatch(LoadPaymentAccount());
+  }
+
   continueOnStripe(): void {
     this.store.dispatch(ContinueOnStripe());
   }

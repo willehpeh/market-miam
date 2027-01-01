@@ -50,7 +50,7 @@ export class ConnectStripeScreen {
   });
 
   constructor() {
-    this.paymentAccount.load();
+    this.paymentAccount.resumeConnection();
     this.legalIdentity.load();
     this.storefront.load();
   }
