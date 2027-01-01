@@ -1,4 +1,4 @@
 export type OnlineOrdersPauseView =
-  | { kind: 'timed'; until: string }
-  | { kind: 'until-resumed' }
+  | { kind: 'timed'; since: string; until: string }
+  | { kind: 'until-resumed'; since: string }
   | { kind: 'none' };

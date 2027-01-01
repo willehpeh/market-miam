@@ -21,6 +21,6 @@ describe('Find Online Orders Pause For Customer', () => {
   it('answers today’s pause at the market, for the vendor publishing at the subdomain', async () => {
     store.seedWith(pauseStream(), [pausedUntil('2026-11-21T10:20:00.000Z')], { vendorId: 'vendor-id' });
 
-    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'timed', until: '2026-11-21T10:20:00.000Z' });
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'timed', since: '2026-11-21T10:00:00.000Z', until: '2026-11-21T10:20:00.000Z' });
   });
 });

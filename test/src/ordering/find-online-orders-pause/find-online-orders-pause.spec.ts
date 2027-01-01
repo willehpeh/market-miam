@@ -20,13 +20,13 @@ describe('Find Online Orders Pause', () => {
   it('answers a timed pause with the instant it ends', async () => {
     given(pausedUntil('2026-11-21T10:20:00.000Z'));
 
-    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'timed', until: '2026-11-21T10:20:00.000Z' });
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'timed', since: '2026-11-21T10:00:00.000Z', until: '2026-11-21T10:20:00.000Z' });
   });
 
   it('answers a pause until resumed', async () => {
     given(pausedUntilResumed());
 
-    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'until-resumed' });
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'until-resumed', since: '2026-11-21T10:00:00.000Z' });
   });
 
   it.each([
