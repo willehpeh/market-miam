@@ -34,7 +34,7 @@ type PauseEnd = 'timed' | 'resumed' | 'day-end';
               @if (length().lastsToTheEnd()) {
                 reprise à la fin du marché
               } @else {
-                reprise automatique à {{ length().resumesAt() }}
+                reprise automatique à {{ length().endsAt() }}
               }
             </p>
           </div>
