@@ -35,6 +35,10 @@ export class HttpOrders implements Orders {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/pause`, { minutes });
   }
 
+  pauseOnlineOrdersUntilDayEnd(marketId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/pause`, { until: 'day-end' });
+  }
+
   resumeOnlineOrders(marketId: string): Observable<void> {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/resume`, {});
   }

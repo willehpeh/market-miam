@@ -30,6 +30,7 @@ export const LoadOnlineOrdersPauseSuccess = createAction(
 );
 export const LoadOnlineOrdersPauseFailure = createAction('[Orders] Load Online Orders Pause Failure', props<{ marketId: string }>());
 export const PauseOnlineOrders = createAction('[Orders] Pause Online Orders', props<{ marketId: string; minutes?: number }>());
+export const PauseOnlineOrdersUntilDayEnd = createAction('[Orders] Pause Online Orders Until Day End', props<{ marketId: string }>());
 export const ResumeOnlineOrders = createAction('[Orders] Resume Online Orders', props<{ marketId: string }>());
 
 export interface OrdersState {
