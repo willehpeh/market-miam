@@ -15,7 +15,7 @@ export class Stand {
     this._closure = this._closure.after(event);
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, endsAt: string): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, hours: Pick<LiveMarketDay, 'opensAt' | 'endsAt'>): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
@@ -23,7 +23,7 @@ export class Stand {
       closed: this._closure.isShut(),
       phase,
       usualVatRateSet: usualVatBasisPoints !== undefined,
-      endsAt,
+      ...hours,
     };
   }
 

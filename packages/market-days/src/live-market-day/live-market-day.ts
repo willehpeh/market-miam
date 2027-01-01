@@ -14,5 +14,6 @@ export type LiveMarketDay = {
   closed: boolean;
   phase: MarketDayPhase;
   usualVatRateSet: boolean;
+  opensAt: string;
   endsAt: string;
 };
