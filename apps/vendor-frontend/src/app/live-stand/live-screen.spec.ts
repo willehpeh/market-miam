@@ -1318,6 +1318,18 @@ describe('LiveScreen', () => {
     expect(page.queryPauseButton()).toBeNull();
   });
 
+  it('says a pause that runs to the market’s end is the end of orders, where a shorter one is a pause, Reprendre offered for both', async () => {
+    const orders = new FakeOrdersFacade();
+    orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T11:00:00.000Z' });
+    orders.loadOnlineOrdersPause('market-1');
+
+    const page = await openOnATradingDay(orders, at('11:50'));
+
+    expect(page.queryOrdersEndedBanner()).toBeInTheDocument();
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryResumeButton()).toBeInTheDocument();
+  });
+
   it('says the orders of a pause until resumed are paused, with no end', async () => {
     const page = await openOnATradingDay(pausedUntilResumed());
 
