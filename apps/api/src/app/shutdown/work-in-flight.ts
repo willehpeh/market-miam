@@ -1,6 +1,6 @@
 import { BeforeApplicationShutdown, Injectable, Logger, Optional } from '@nestjs/common';
 
-const LIMIT_MS = 25_000;
+const GIVE_UP_AFTER_MS = 25_000;
 
 @Injectable()
 export class WorkInFlight implements BeforeApplicationShutdown {
@@ -15,7 +15,7 @@ export class WorkInFlight implements BeforeApplicationShutdown {
 
   async beforeApplicationShutdown(): Promise<void> {
     let limit: NodeJS.Timeout | undefined;
-    const limitReached = new Promise<void>((resolve) => (limit = setTimeout(resolve, LIMIT_MS)));
+    const limitReached = new Promise<void>((resolve) => (limit = setTimeout(resolve, GIVE_UP_AFTER_MS)));
     await Promise.race([Promise.allSettled(this.running.keys()), limitReached]);
     clearTimeout(limit);
     if (this.running.size > 0) {

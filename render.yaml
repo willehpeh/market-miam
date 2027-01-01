@@ -12,6 +12,8 @@ projects:
           - type: web
             name: api
             runtime: node
+            # Render's default, written down: the api gives its work in flight 25 seconds at SIGTERM.
+            maxShutdownDelaySeconds: 30
             repo: https://github.com/willehpeh/market-miam
             plan: starter
             envVars:
