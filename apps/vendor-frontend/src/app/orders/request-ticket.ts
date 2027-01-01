@@ -17,7 +17,7 @@ import { RanOutSelection } from './ran-out-selection';
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
-    '[class]': "order().fellThroughUnanswered() ? 'border-l-danger bg-danger-soft' : 'border-l-brand bg-surface'",
+    '[class]': "order().fellThroughUnanswered() ? 'border-l-danger bg-danger-soft' : 'border-l-warn-soft bg-surface'",
   },
   template: `
     <mm-order-title [order]="order()">
