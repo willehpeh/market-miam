@@ -290,6 +290,7 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
         this._ending = 'disputed';
         break;
       case 'OrderLeftUnpaid':
+        this._closure = 'unpaid';
         break;
     }
   }
