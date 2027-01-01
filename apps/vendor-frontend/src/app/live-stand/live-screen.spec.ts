@@ -1288,6 +1288,17 @@ describe('LiveScreen', () => {
     expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: undefined }]);
   });
 
+  it('sends a pause to the day’s end once the end of the market is chosen', async () => {
+    const orders = new FakeOrdersFacade();
+    const page = await openOnATradingDay(orders, at('11:50'));
+    page.openPause();
+    expect(page.queryPauseUntilDayEnd()).toBeInTheDocument();
+
+    page.pauseUntilDayEnd().confirmPause();
+
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', until: 'day-end' }]);
+  });
+
   it('closes the pause’s sheet on Annuler, sending nothing', async () => {
     const orders = new FakeOrdersFacade();
     const page = await openOnATradingDay(orders);
