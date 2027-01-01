@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown, Optional } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy, Optional } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
 import { concatMap, defer, filter, from, mergeMap, retry, Subject, takeUntil, throttle, timer } from 'rxjs';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
@@ -29,6 +29,7 @@ import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
 import { spanMetadata } from './tracing/span-metadata';
 import { UnknownSubscriptionError } from './unknown-subscription.error';
+import { WorkInFlight } from '../shutdown/work-in-flight';
 
 const TRIES_BEFORE_SETTING_ASIDE = 7;
 
@@ -47,7 +48,7 @@ export interface SubscriptionStatus {
 }
 
 @Injectable()
-export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutdown {
+export class Subscriptions implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly stopped = new Subject<void>();
   private readonly backoff = new RetryBackoff();
   private consumers: Consumer[] = [];
@@ -75,6 +76,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     private readonly clock: Clock,
     private readonly commands: CommandGateway,
     private readonly checkpoints: Checkpoints,
+    private readonly inFlight: WorkInFlight,
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
   ) {}
@@ -88,7 +90,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     this.startPolling();
   }
 
-  onApplicationShutdown(): void {
+  onModuleDestroy(): void {
     this.stopped.next();
     this.stopped.complete();
   }
@@ -218,8 +220,8 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         filter((poke) => poke.wakes(consumer.name, consumer.subscriber)),
         throttle(() => pollEnded, { leading: true, trailing: true }),
         concatMap(() =>
-          consumer.subscription
-            .poll()
+          this.inFlight
+            .track(consumer.name, consumer.subscription.poll())
             .then(() => {
               this.polled(consumer.name);
               this.failures.delete(consumer.name);
