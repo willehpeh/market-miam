@@ -414,6 +414,20 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.openOrdersSoonerButton());
   }
 
+  queryOpenOrdersByHand(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('radio', { name: 'Ouverture manuelle' });
+  }
+
+  queryCancelLateOpening(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Annuler' });
+  }
+
+  cancelLateOpening(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Annuler' }));
+  }
+
   openOrdersByHand(): this {
     return this.press(within(this.lateOpeningSheet()).getByRole('radio', { name: 'Ouverture manuelle' }));
   }
