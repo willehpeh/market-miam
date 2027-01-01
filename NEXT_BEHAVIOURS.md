@@ -89,12 +89,26 @@ In priority order (ranked 2026-12-31).
      more slowly; no failure is shown while it is open, and every later load resumes
    - rejected: saying it is under way with a button to check; a new press taking over the open registration, or an
      old one being replaced, which could leave a second account at Stripe (ADR 0068)
-2. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
-   answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
-   from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
-   hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
-   `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
-   the case
+2. a refused capture (grilled 2027-01-01, specs not yet listed): Stripe confirmed on 2026-12-28 that a valid hold can
+   be refused at capture, rarely, the call answering `card_declined` and often no event following (plan, Q5). Today
+   the order stays accepted for good, the vendor shown *Paiement…* and the customer told their code is coming; the
+   platform never releases the hold. The sandbox can't refuse a capture, so the fake carries the case. Decided:
+   - the order is ended as unpaid at once, the processor recording Stripe's refusal itself, an exception to R2;
+     only on named codes that mean the card or the hold is gone, `card_declined` first, their exact list checked
+     against Stripe's docs; any other refusal stays set aside for the operator, as today, so a fault in a request
+     cannot end every order
+   - `CaptureRefused`, then `OrderLeftUnpaid`, state `unpaid`; the processor's command `RecordCaptureRefused`
+   - the customer is told, on the status page and in the ending email, a reason of its own: the bank refused the
+     payment, nothing was charged, order again or pay at the stall; never why the bank refused
+   - the vendor sees the red alert of an order fallen through after acceptance, in its own words, not to hand over,
+     held until *Vu*
+   - the hold is released, a hold already gone counting as released; the release's trace says whether one was found
+   - `payment_intent.payment_failed` is not subscribed; to look for after the first real refusal, and add then
+   - a payment that still arrives for an order left unpaid is refunded, as one captured by hand after a closure is
+   - rejected: a retry offered to the vendor; only telling people while the order stays accepted; the stall's own
+     refusal shown to the customer; the request's sound or an email for the vendor; setting aside a release that
+     finds no hold
+   - for the lawyer's reading of A1: the CGV say the card is charged at acceptance, not what follows a refusal
 3. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
    process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
