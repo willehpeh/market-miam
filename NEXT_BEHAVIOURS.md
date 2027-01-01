@@ -81,8 +81,14 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
 
 In priority order (ranked 2026-12-31).
 
-1. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
-   while the first is open (found 2026-12-12); before a second vendor onboards
+1. Connect Stripe after a reload mid-registration (found 2026-12-12; grilled 2027-01-01, specs not yet listed); before
+   a second vendor onboards. Today the wait lives in memory: after a reload the page offers a registration Ordering
+   refuses while the first is open, though the api already answers `started`. Decided:
+   - on load, a registration the api says is open resumes the wait, as if the button had just been pressed
+   - a wait that runs out while the registration is still open says it is taking longer than usual and keeps asking,
+     more slowly; no failure is shown while it is open, and every later load resumes
+   - rejected: saying it is under way with a button to check; a new press taking over the open registration, or an
+     old one being replaced, which could leave a second account at Stripe (ADR 0068)
 2. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
    answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
    from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
@@ -93,7 +99,9 @@ In priority order (ranked 2026-12-31).
    process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
-   times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
+   times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an
+   alarm for a payment account registration left open beyond a few minutes, which only Stripe's confirmation or a
+   failure ends: the vendor waits meanwhile (decided 2027-01-01)
 5. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
    orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
    sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
