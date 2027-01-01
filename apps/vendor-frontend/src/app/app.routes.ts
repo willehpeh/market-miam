@@ -8,11 +8,6 @@ import { liveStandRoutes } from './live-stand/live-stand.routes';
 
 export const appRoutes: Route[] = [
   {
-    path: 'onboarding',
-    canActivateChild: [authenticated],
-    children: [{ path: '', loadComponent: () => import('./onboarding/welcome').then(m => m.Welcome) }],
-  },
-  {
     path: 'dashboard',
     canActivateChild: [authenticated],
     children: [
