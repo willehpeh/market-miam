@@ -59,7 +59,7 @@ Built and live: *Saisir un code* in ink; *Prête* the filled green button; a req
 framed in the action's green, its thick left edge kept (the owner's choice, kept knowing its frame, pill and button
 are three greens); ready orders framed the same; the valid code on a white card.
 
-Decided, and built on the branch:
+Decided, built and live:
 
 1. **Section headings keep their capitals, in ink**, the size unchanged; *en attente du client* follows the count in
    muted sentence case. Rejected: sentence case at 20 px and weight 800 (competes with the order numbers); sentence
@@ -101,7 +101,7 @@ Only slice 3 changes what the screen does. The `neutral` class arrives with the 
 
 ## Where the build stands
 
-All seven slices are built on the branch `claude/kind-tesla-yfzfnz`, none on `main`. The pictures were assembled
+All seven slices are live since 2027-01-01. The pictures were assembled
 from the templates' markup; the yellow banner, the yellow bar and the ink buttons have not been seen on the owner's
 phone or tablet. Choices made while building, open to question:
 
