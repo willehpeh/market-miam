@@ -88,9 +88,11 @@ In priority order (ranked 2026-12-31).
 2. a refused capture (`docs/REFUSED-CAPTURE-SPECS.md`; built on `claude/peaceful-turing-pm3baa`, to land when the
    owner says, its screens to see on a device): when the card is declined or its authorization expired the order is left
    unpaid at once, the customer and the vendor told, the hold released; any other refusal stays set aside for the
-   operator. Next to build: item 3
-3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled and specified 2027-01-01,
-   `docs/CLEAN-STOP-SPECS.md`): no new work, work in flight finished, a limit of 25 seconds inside Render's 30
+   operator
+3. sweeps and subscriptions stopped cleanly at SIGTERM (`docs/CLEAN-STOP-SPECS.md`; built on
+   `claude/peaceful-turing-pm3baa`, to land when the owner says, its ADR written then): no new work, the poll or pass
+   in flight given 25 seconds to finish, then the pool and the LISTEN connection closed and the spans flushed. To watch
+   on the first deploy after it lands: the api's logs saying *Stopped*
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an

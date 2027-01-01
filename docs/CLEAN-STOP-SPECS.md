@@ -24,6 +24,23 @@ Api:
 5. `main.ts` and `tracing.ts`: SIGTERM closes the app before the process exits. Not held by a unit spec: checked by
    sending the signal to a running api and reading its logs.
 
+## Where the build stands
+
+The five specs are built on the branch; nothing is on `main`. How it was built, for the owner to question:
+
+- `WorkInFlight` tracks each subscription's poll and each sweep's pass by name; new work stops when the modules are
+  destroyed, the wait comes before the application's shutdown, and the pool and the LISTEN connection close after it,
+  in Nest's own order of hooks
+- the 25 seconds are one limit for all the work together; what is still running then is named in a warning
+- `main.ts` alone answers SIGTERM and SIGINT: it closes the app, flushes the spans, then exits; `tracing.ts` no
+  longer exits by itself
+- `maxShutdownDelaySeconds: 30` is in `render.yaml`, Render's default written down; the owner has not said yes to it
+- seen on 2027-01-01: the built api, idle, sent SIGTERM, logged *Stopped* and left no connection to Postgres, within
+  two seconds. A stop with work in flight was seen only in the specs, not on a running api
+- looked at: the customer-details sweep deletes keys then records the erasure with no transaction around the two; a
+  stop between them leaves the record for the next hourly pass, which deletes nothing more and records it. Stripe,
+  Brevo, Auth0 and a Postgres query each give up after 10 seconds, under the limit for one call
+
 At the end: a refactor sweep; an ADR for the stop, or ADR 0015's amendment; this file and the item deleted.
 
 Wordings are checked by hand against the mock-ups, never asserted by a spec.

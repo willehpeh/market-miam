@@ -44,17 +44,9 @@ const sdk = new NodeSDK({
 
 sdk.start();
 
-// Flush pending spans before the process exits (Render sends SIGTERM on
-// deploy/restart). Without this the final spans of a request are lost.
-const shutdown = () => {
-  sdk
-    .shutdown()
-    .catch((err) => console.error('OpenTelemetry shutdown failed', err))
-    .finally(() => process.exit(0));
-};
-
-process.once('SIGTERM', shutdown);
-process.once('SIGINT', shutdown);
+export function flushSpans(): Promise<void> {
+  return sdk.shutdown().catch((err) => console.error('OpenTelemetry shutdown failed', err));
+}
 
 function gitCommitInfo() {
   const gitCommit = process.env.RENDER_GIT_COMMIT;
