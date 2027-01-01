@@ -161,6 +161,12 @@
     @apply hover:bg-surface-sunk active:bg-surface-sunk active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
+  /* ink-filled control — an action that must be found without being the screen's next one */
+  .neutral {
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-ink px-4 py-3 text-sm font-bold text-white shadow-sm transition-colors;
+    @apply hover:bg-ink/85 active:scale-[0.98] active:bg-ink/85 active:shadow-none;
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
   /* one option of a radio group, on a line of its own: a <label> wrapping its input, the
      whole row the tap target, the chosen one tinted. Stack them with space-y-2 */
   .choice {
@@ -321,25 +327,25 @@
   .keypad {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
   .keypad > button {
-    height: 3.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
+    height: 4rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-button);
     background: var(--color-surface);
     box-shadow: none;
     font-size: 1.5rem;
     font-variant-numeric: tabular-nums;
     color: var(--color-ink);
   }
+  .keypad > button:hover,
   .keypad > button:active {
-    background: var(--color-brand-soft);
-    color: var(--color-brand-deep);
+    background: var(--color-surface-sunk);
   }
   .keypad > button.erase {
-    border-color: transparent;
-    background: var(--color-canvas);
+    background: transparent;
+    font-size: 1rem;
     color: var(--color-ink-soft);
   }
   /* a message across the top of a screen: an icon, a bold line, a sentence, an action; .paused, .stopped or .info */

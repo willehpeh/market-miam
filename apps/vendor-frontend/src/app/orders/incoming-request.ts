@@ -31,7 +31,7 @@ const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
     }
   `,
   template: `
-    <div class="flex items-center justify-between gap-4 bg-brand px-6 py-3 text-sm font-bold tracking-wide text-white uppercase">
+    <div class="flex items-center justify-between gap-4 bg-warn-soft px-6 py-3 text-sm font-bold tracking-wide text-ink uppercase">
       <span id="incoming-request-heading">Nouvelle demande@if (waiting() > 1) { · {{ place() }} sur {{ waiting() }}}</span>
       <span>Encore {{ minutesLeft() }} min</span>
     </div>
