@@ -33,14 +33,14 @@ import { Now } from '../core/now';
             <li>
               <button
                 type="button"
-                class="flex min-h-16 w-full items-center justify-start gap-3 rounded-none border-t border-line bg-transparent px-5 py-2 text-left text-base font-normal text-ink shadow-none hover:bg-surface-sunk"
+                class="flex min-h-16 w-full items-center justify-start gap-3 rounded-none border-t border-l-4 border-line border-l-warn-soft bg-transparent py-2 pr-5 pl-4 text-left text-base font-normal text-ink shadow-none hover:bg-surface-sunk"
                 [attr.aria-label]="'Demande n° ' + order.number() + ', ' + order.minutesToAnswerAt(now()) + ' min pour répondre'"
                 (click)="show(order)"
               >
                 <span class="w-10 shrink-0 text-2xl font-bold tabular-nums">{{ order.number() }}</span>
                 <span class="min-w-0 grow">
                   <span class="block truncate text-lg font-bold">{{ order.customerName() }}</span>
-                  <span class="block text-sm text-ink-soft">{{ order.dishCount() }} {{ order.dishCount() > 1 ? 'plats' : 'plat' }} · {{ order.total().label() }}</span>
+                  <span class="block text-sm text-ink-soft">{{ order.dishCount() }} {{ order.dishCount() > 1 ? 'plats' : 'plat' }} · <span class="whitespace-nowrap">{{ order.total().label() }}</span></span>
                 </span>
                 <mm-minutes-left [minutes]="order.minutesToAnswerAt(now())" />
               </button>

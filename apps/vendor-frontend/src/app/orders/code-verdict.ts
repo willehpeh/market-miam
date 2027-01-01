@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { FoundOrder, OutcomeWithAnOrder } from './code-entry';
 
-type Verdict = { role: 'status' | 'alert'; sign: string; panel: string; mark: string; said: string; saidLook: string; why?: string; leave: string };
+type Verdict = { role: 'status' | 'alert'; sign: string; panel: string; mark: string; said: string; saidLook: string; why?: string; leave: string; leaveLook: string };
 
-const NOT_TO_HAND_OVER = { role: 'alert', sign: '✕', panel: 'bg-danger-soft', mark: 'bg-danger', said: 'Ne pas remettre', saidLook: 'text-danger', leave: 'Fermer' } as const;
+const NOT_TO_HAND_OVER = { role: 'alert', sign: '✕', panel: 'bg-danger-soft', mark: 'bg-danger', said: 'Ne pas remettre', saidLook: 'text-danger', leave: 'Fermer', leaveLook: 'neutral' } as const;
 
 const VERDICTS: Record<OutcomeWithAnOrder, Verdict> = {
-  collected: { role: 'status', sign: '✓', panel: 'bg-surface shadow-soft', mark: 'bg-action', said: 'Code valide', saidLook: 'text-success', leave: 'Commande remise' },
-  'already-collected': { role: 'status', sign: '!', panel: 'bg-warn-soft', mark: 'bg-warn', said: 'Commande déjà remise', saidLook: 'text-warn', why: 'Vérifiez avec le client.', leave: 'Fermer' },
+  collected: { role: 'status', sign: '✓', panel: 'bg-surface shadow-soft', mark: 'bg-action', said: 'Code valide', saidLook: 'text-success', leave: 'Commande remise', leaveLook: '' },
+  'already-collected': { role: 'status', sign: '!', panel: 'bg-warn-soft', mark: 'bg-warn', said: 'Commande déjà remise', saidLook: 'text-warn', why: 'Vérifiez avec le client.', leave: 'Fermer', leaveLook: 'neutral' },
   refunded: { ...NOT_TO_HAND_OVER, why: 'Commande remboursée.' },
   disputed: { ...NOT_TO_HAND_OVER, why: 'Paiement contesté par le client.' },
   forfeited: { ...NOT_TO_HAND_OVER, why: 'Remboursée à la fermeture du stand.' },
@@ -32,7 +32,7 @@ const VERDICTS: Record<OutcomeWithAnOrder, Verdict> = {
           <li>{{ line.quantity }} × {{ line.name }}</li>
         }
       </ul>
-      <button type="button" class="mt-auto h-16 w-full text-xl" (click)="closed.emit()">{{ verdict.leave }}</button>
+      <button type="button" class="mt-auto h-16 w-full text-xl" [class]="verdict.leaveLook" (click)="closed.emit()">{{ verdict.leave }}</button>
     </section>
   `,
 })
