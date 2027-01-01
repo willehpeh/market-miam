@@ -5,7 +5,7 @@ import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { FindVatRegimeOfVendor } from '@market-miam/vendors';
 import { Instant, LocalDate } from '@market-miam/common';
-import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, OnlineOrdersPause, PauseUntilResumed, VendorMarketDay } from '@market-miam/ordering';
+import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, OnlineOrdersPause, PauseForMinutes, PauseUntilResumed, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { UpstreamTradingDays } from './upstream-trading-days';
 
@@ -139,5 +139,14 @@ describe('Trading days, from Market Days’ live day and the vendor’s VAT regi
     day.pause(orders, NOON, new PauseUntilResumed());
 
     expect(orders.isPausedAt(NOON)).toBe(true);
+  });
+
+  it('counts a timed pause on a day due to open from the instant Market Days says it opens', async () => {
+    const day = await tradingDayFor({ ...trading, phase: 'due', opensAt: `${DATE}T07:00:00.000Z` });
+    const orders = new OnlineOrdersPause(VENDOR_MARKET_DAY);
+
+    day.pause(orders, new Instant(`${DATE}T06:00:00.000Z`), new PauseForMinutes(15));
+
+    expect(orders.viewAt(new Instant(`${DATE}T06:00:00.000Z`))).toEqual({ kind: 'timed', until: `${DATE}T07:15:00.000Z` });
   });
 });
