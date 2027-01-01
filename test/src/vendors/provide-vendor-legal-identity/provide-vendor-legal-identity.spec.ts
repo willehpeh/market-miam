@@ -14,7 +14,7 @@ describe('Provide Vendor Legal Identity', () => {
     handler = new ProvideVendorLegalIdentityHandler(new Vendors(new VendorScopedEvents(store)));
   });
 
-  it('records the legal identity of a registered vendor, deriving the SIREN and TVA number', async () => {
+  it('records the legal identity of a registered vendor, deriving the SIREN', async () => {
     registerVendor();
     const command = TestProvideVendorLegalIdentity.valid();
 
@@ -55,6 +55,16 @@ describe('Provide Vendor Legal Identity', () => {
       expect.objectContaining({
         payload: expect.objectContaining({ street: '12 rue des Halles', codePostal: '92330', town: 'Sceaux' }),
       }),
+    ]);
+  });
+
+  it('records the TVA number the vendor provides, not the one its SIRET would give', async () => {
+    registerVendor();
+
+    await handler.execute(TestProvideVendorLegalIdentity.with({ vatNumber: 'FR1A732829320' }));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ vatRegime: 'assujetti', vatNumber: 'FR1A732829320' }) }),
     ]);
   });
 

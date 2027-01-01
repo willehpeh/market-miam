@@ -1,5 +1,4 @@
 import { DomainError } from '@market-miam/common';
-import { Siret } from './siret';
 
 export class InvalidVatRegimeError extends DomainError {
   override readonly name = 'InvalidVatRegimeError';
@@ -27,7 +26,7 @@ export class VatRegime {
   }
 
   // Under the franchise en base (art. 293 B du CGI) there is no TVA number to publish.
-  vatNumberFor(siret: Siret): string | null {
-    return this._regime === 'franchise' ? null : siret.vatNumber();
+  published(vatNumber: string | null): string | null {
+    return this._regime === 'franchise' ? null : vatNumber;
   }
 }

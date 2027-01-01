@@ -23,6 +23,8 @@ const identity = {
   legalRepresentative: 'Marie Dupont',
 };
 
+const provided = { ...identity, vatNumber: 'FR44732829320' };
+
 describe('The vendor providing their legal identity over HTTP', () => {
   let app: INestApplication;
 
@@ -44,33 +46,33 @@ describe('The vendor providing their legal identity over HTTP', () => {
   });
 
   it('shows the vendor the identity they provided', async () => {
-    await authed('put', '/legal-identity').send(identity).expect(200);
+    await authed('put', '/legal-identity').send(provided).expect(200);
     await app.get(Subscriptions).drain();
 
     const response = await authed('get', '/legal-identity').expect(200);
 
-    expect(response.body).toEqual(identity);
+    expect(response.body).toEqual(provided);
   });
 
   it('reads an EI without société details as nulls', async () => {
     const ei = { ...identity, legalName: 'Marie Dupont', legalForm: null, shareCapital: null, registryCity: null, legalRepresentative: null };
-    await authed('put', '/legal-identity').send(ei).expect(200);
+    await authed('put', '/legal-identity').send({ ...ei, vatNumber: 'FR44732829320' }).expect(200);
     await app.get(Subscriptions).drain();
 
     const response = await authed('get', '/legal-identity').expect(200);
 
-    expect(response.body).toEqual(ei);
+    expect(response.body).toEqual({ ...ei, vatNumber: 'FR44732829320' });
   });
 
   it('rejects a SIRET that fails its check digit, from the domain', async () => {
-    const response = await authed('put', '/legal-identity').send({ ...identity, siret: '73282932000075' }).expect(400);
+    const response = await authed('put', '/legal-identity').send({ ...provided, siret: '73282932000075' }).expect(400);
 
     expect(response.body.message).toContain('SIRET');
   });
 
   describe('once the vendor is erased', () => {
     beforeEach(async () => {
-      await authed('put', '/legal-identity').send(identity).expect(200);
+      await authed('put', '/legal-identity').send(provided).expect(200);
       await app.get(Subscriptions).drain();
       await app.get(CommandGateway).execute(new EraseVendor('acme-bakery', FIXED_NOW));
       await app.get(Subscriptions).drain();
@@ -85,7 +87,7 @@ describe('The vendor providing their legal identity over HTTP', () => {
     });
 
     it('refuses a new identity', async () => {
-      await authed('put', '/legal-identity').send(identity).expect(400);
+      await authed('put', '/legal-identity').send(provided).expect(400);
     });
   });
 });

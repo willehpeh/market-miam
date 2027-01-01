@@ -15,6 +15,7 @@ type Details = {
   contactEmail: Email;
   phone: ContactPhone;
   vatRegime: VatRegime;
+  vatNumber: string | null;
   mediator: Mediator;
   company: CompanyDetails;
 };
@@ -24,12 +25,12 @@ export class LegalIdentity {
   }
 
   providedBy(vendorId: string): VendorLegalIdentityProvided['payload'] {
-    const { siret, legalName, address, contactEmail, phone, vatRegime, mediator, company } = this._details;
+    const { siret, legalName, address, contactEmail, phone, vatRegime, vatNumber, mediator, company } = this._details;
     return {
       vendorId,
       siret: siret.value(),
       siren: siret.siren(),
-      vatNumber: vatRegime.vatNumberFor(siret),
+      vatNumber: vatRegime.published(vatNumber),
       legalName: legalName.value(),
       ...address.recorded(),
       contactEmail: contactEmail.value(),
