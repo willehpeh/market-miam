@@ -12,6 +12,7 @@ import {
   OrderCollectedWithoutCode,
   OrderExpired,
   OrderId,
+  OrderLeftUnpaid,
   OrderNotCollected,
   OrderNotPlaced,
   OrderPlaced,
@@ -29,7 +30,7 @@ import { StorefrontAddresses } from '../published-storefronts';
 import { Sellers } from '../sellers';
 import { Stalls } from '../stalls';
 
-type OrderEnding = OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
+type OrderEnding = OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased | OrderLeftUnpaid;
 
 type Emailed = OrderPlaced | OrderNotPlaced | OrderEnding | OrderRefusedForSoldOutDish | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded;
 
@@ -39,6 +40,7 @@ const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
   OrderCancelled: 'cancelled',
   OrderWithdrawn: 'withdrawn',
   OrderReleased: 'released',
+  OrderLeftUnpaid: 'payment-refused',
 };
 
 @CheckpointedProcessor('emails-customers')
@@ -74,7 +76,8 @@ export class EmailsCustomers implements Processor {
       case 'OrderExpired':
       case 'OrderCancelled':
       case 'OrderWithdrawn':
-      case 'OrderReleased': {
+      case 'OrderReleased':
+      case 'OrderLeftUnpaid': {
         const reason = ENDINGS[event.type];
         return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderEnded(OrderEnded.as(reason, order)));
       }
