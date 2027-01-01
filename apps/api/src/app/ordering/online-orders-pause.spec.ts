@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { Instant, StubClock } from '@market-miam/common';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
@@ -67,5 +68,27 @@ describe('Pausing today’s online orders over HTTP', () => {
 
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
     expect(response.body).toEqual({ kind: 'none' });
+  });
+
+  describe('before the market opens at 7h', () => {
+    let early: INestApplication;
+
+    beforeEach(async () => {
+      early = await bootApiTestApp({ clock: new StubClock(() => new Instant(`${TUESDAY}T04:30:00.000Z`)) });
+      await new PlannedTuesday(early, new VendorApi(early, testVendor.vendorId.value(), testVendor.email.value())).plan();
+    });
+
+    afterEach(async () => {
+      await early.close();
+    });
+
+    it('counts a timed pause from the market’s opening, the day’s pause answering that instant', async () => {
+      const lateVendor = new VendorApi(early, testVendor.vendorId.value(), testVendor.email.value());
+
+      await lateVendor.pauseTodaysOnlineOrders('market-1', 15).expect(204);
+
+      const response = await lateVendor.todaysOnlineOrdersPause('market-1').expect(200);
+      expect(response.body).toEqual({ kind: 'timed', until: `${TUESDAY}T05:15:00.000Z` });
+    });
   });
 });
