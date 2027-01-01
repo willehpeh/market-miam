@@ -1,7 +1,14 @@
+import { Instant } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
+
+class PauseUntilDayEnd implements PauseLength {
+  endFrom(_: Instant, dayEnd?: Instant): Instant | undefined {
+    return dayEnd;
+  }
+}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -42,6 +49,16 @@ describe('Pause Online Orders', () => {
         type: 'OnlineOrdersPaused',
         payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z' },
       }),
+    ]);
+  });
+
+  it('pauses online orders to the end of the day, recording the instant its market ends', async () => {
+    tradingDays.endAt('2026-11-21T12:00:00.000Z');
+
+    await pauseAt('2026-11-21T10:00:00.000Z', new PauseUntilDayEnd());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ pausedAt: '2026-11-21T10:00:00.000Z', until: '2026-11-21T12:00:00.000Z' }) }),
     ]);
   });
 
