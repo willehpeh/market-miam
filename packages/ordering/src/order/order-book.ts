@@ -179,6 +179,13 @@ export class OrderBook extends Aggregate {
     this.raiseFromPlacedOrders();
   }
 
+  recordCaptureRefusal(orderId: OrderId, refusedAt: Instant) {
+    this._payments.recordCaptureRefusal(orderId, refusedAt);
+    this.raiseFrom(this._payments);
+    this.placedOrder(orderId).leaveUnpaid(refusedAt);
+    this.raiseFromPlacedOrders();
+  }
+
   customerEmailOf(orderId: OrderId): string | undefined {
     return this._placedOrders.get(orderId.value())?.customerEmail;
   }
@@ -228,6 +235,7 @@ export class OrderBook extends Aggregate {
       case 'OrderForfeitedByVendor':
       case 'OrderRefundedInFull':
       case 'OrderDisputed':
+      case 'OrderLeftUnpaid':
         this.placedOrderOf(event.payload).apply(event);
         break;
       case 'PaymentTaken': {
@@ -243,6 +251,7 @@ export class OrderBook extends Aggregate {
       case 'PaymentDisputed':
       case 'DisputeWon':
       case 'DisputeLost':
+      case 'CaptureRefused':
         this._payments.apply(event);
         break;
       case 'PaymentRefunded':

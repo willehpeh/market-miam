@@ -2,7 +2,7 @@ import { Instant } from '@market-miam/common';
 import { Amount } from './amount';
 import { CapturedPayment } from './captured-payment';
 import { DisputeId } from './dispute-id';
-import { DisputeLost, DisputeWon, HoldReleased, PaymentCapturedByHand, PaymentDisputed, PaymentRefunded, RefundFailed } from './events';
+import { CaptureRefused, DisputeLost, DisputeWon, HoldReleased, PaymentCapturedByHand, PaymentDisputed, PaymentRefunded, RefundFailed } from './events';
 import { OrderBookChildEntity } from './order-book-child-entity';
 import { OrderId } from './order-id';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -18,7 +18,8 @@ export type PaymentLedgerEvent =
   | RefundFailed
   | PaymentDisputed
   | DisputeWon
-  | DisputeLost;
+  | DisputeLost
+  | CaptureRefused;
 
 export class PaymentLedger implements OrderBookChildEntity {
   private readonly _holds = new Map<string, Hold>();
@@ -53,6 +54,15 @@ export class PaymentLedger implements OrderBookChildEntity {
     this._raisedEvents.push({
       type: 'HoldReleased',
       payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId: hold.paymentId, releasedAt: releasedAt.value() },
+      version: 1,
+    });
+  }
+
+  recordCaptureRefusal(orderId: OrderId, refusedAt: Instant) {
+    const { paymentId } = this.holdOf(orderId);
+    this._raisedEvents.push({
+      type: 'CaptureRefused',
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refusedAt: refusedAt.value() },
       version: 1,
     });
   }
@@ -146,6 +156,8 @@ export class PaymentLedger implements OrderBookChildEntity {
       case 'DisputeWon':
       case 'DisputeLost':
         this.capturedPaymentOf(orderId).closeDispute(new DisputeId(event.payload.disputeId));
+        break;
+      case 'CaptureRefused':
         break;
     }
   }
