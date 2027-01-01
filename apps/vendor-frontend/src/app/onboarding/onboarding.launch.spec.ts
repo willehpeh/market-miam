@@ -109,7 +109,7 @@ describe('Onboarding launch', () => {
     return { view, auth, router };
   }
 
-  it('sends a vendor with an empty storefront to the welcome screen', async () => {
+  it('sends a vendor with an empty storefront to the dashboard, where the setup steps are', async () => {
     const { view, auth, router } = await launch();
     auth.login();
 
@@ -117,7 +117,12 @@ describe('Onboarding launch', () => {
     httpCtrl.expectOne('/api/storefront').flush(EMPTY);
     await view.fixture.whenStable();
 
-    expect(router.url).toBe('/onboarding');
+    expect(router.url).toBe('/dashboard');
+    httpCtrl.expectOne('/api/catalogue').flush({ items: [] });
+    httpCtrl.expectOne('/api/market-schedules').flush({ schedules: [] });
+    httpCtrl.expectOne('/api/market-days/upcoming').flush({ marketDays: [] });
+    httpCtrl.expectOne('/api/market-days/unrated').flush({ marketDays: [] });
+    httpCtrl.expectOne('/api/legal-identity').flush(null, { status: 404, statusText: 'Not Found' });
   });
 
   it('sends a vendor who has named their storefront to the dashboard', async () => {
