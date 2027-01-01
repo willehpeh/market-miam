@@ -553,6 +553,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Reprise manuelle' }));
   }
 
+  queryPauseUntilDayEnd(): HTMLElement | null {
+    const sheet = this.queryPauseSheet();
+    return sheet && within(sheet).queryByRole('radio', { name: 'Jusqu’à la fin du marché' });
+  }
+
+  pauseUntilDayEnd(): this {
+    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Jusqu’à la fin du marché' }));
+  }
+
   cancelPause(): this {
     return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Annuler' }));
   }
