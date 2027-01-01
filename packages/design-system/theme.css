@@ -56,8 +56,9 @@
   --tracking-kicker: 0.14em;
   --tracking-label:  0.10em;
 
-  --radius-field: 9px;   /* inputs, buttons          */
-  --radius-card:  11px;  /* cards, panels            */
+  --radius-button: 100px; /* buttons: a pill         */
+  --radius-field:  12px;  /* inputs, choices, cells  */
+  --radius-card:   18px;  /* cards, panels           */
   --radius-pill:  100px;
 
   --shadow-soft:  0 1px 2px rgb(40 30 18 / 0.12);
@@ -86,7 +87,7 @@
   input[type="button"],
   input[type="submit"],
   input[type="reset"] {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none font-bold;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     @apply disabled:pointer-events-none disabled:opacity-50;
@@ -134,25 +135,25 @@
   }
   /* anchors dressed as buttons — the base layer above only reaches <button> */
   .btn-link {
-    @apply inline-flex items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-link-alt {
-    @apply inline-flex items-center justify-center gap-2 rounded-field border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
     @apply hover:bg-brand-soft active:bg-brand-soft active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* quiet filled control — pairs an <a> and a <button> that must look identical */
   .btn-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-field bg-canvas px-4 py-3 text-sm font-bold text-ink-soft no-underline shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-canvas px-4 py-3 text-sm font-bold text-ink-soft no-underline shadow-none transition-colors;
     @apply hover:bg-line active:bg-line active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* neutral outline control — a secondary action that must read as a button without
      claiming the brand colour or the danger colour */
   .quiet {
-    @apply inline-flex items-center justify-center gap-2 rounded-field border border-line-strong bg-transparent px-4 py-3 text-sm font-bold text-ink-soft shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-line-strong bg-transparent px-4 py-3 text-sm font-bold text-ink-soft shadow-none transition-colors;
     @apply hover:bg-surface-sunk active:bg-surface-sunk active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
@@ -172,7 +173,7 @@
     color: var(--color-muted);
     box-shadow: none;
     padding: 0.375rem;
-    border-radius: var(--radius-field);
+    border-radius: var(--radius-button);
   }
   .icon-btn:hover:not(:disabled, [aria-disabled='true']) {
     color: var(--color-ink);
@@ -399,7 +400,7 @@
     height: 48px;
     padding: 0;
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-field);
+    border-radius: var(--radius-button);
     background: var(--color-surface);
     box-shadow: none;
     font-size: 1.5rem;
