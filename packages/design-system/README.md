@@ -13,8 +13,11 @@ All of it is rendered, from this source, by [`apps/design-showcase`](../../apps/
 ## Palettes
 
 `tokens.css` holds two. The default, under `:root`, is the customer app's terracotta, which the
-website shares. `[data-theme="stand"]` is the vendor app's: green for yes, yellow for waiting, red
-for stop; the app sets the attribute in its `index.html`. `tools/design-system/contrast.test.mjs`
+website shares. `[data-theme="stand"]` is the vendor app's, on a slightly cold grey: green is the next action and
+nothing else, yellow waits, red stops; the app sets the attribute in its `index.html`. A palette
+names two colours where it had one: `brand`, for accents (labels, quantities, edges, switches), and
+`action`, for the filled button of a screen's next step. Terracotta gives both the same value; in
+stand the brand is ink and only the action is green. `tools/design-system/contrast.test.mjs`
 holds each palette's text to 4.5:1 on every background it is set on: a new pairing of text and
 background joins its list.
 

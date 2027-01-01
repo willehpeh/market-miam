@@ -14,7 +14,7 @@ const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CodeVerdict],
   template: `
-    <button type="button" class="w-full" (click)="open(keypad)">Saisir un code</button>
+    <button type="button" class="w-full bg-brand hover:bg-brand-deep active:bg-brand-deep" (click)="open(keypad)">Saisir un code</button>
     <dialog #keypad aria-labelledby="keypad-heading" [attr.aria-describedby]="waiting() ? 'keypad-waiting' : null" (close)="forget()" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas backdrop:bg-ink/40 lg:m-auto lg:h-[min(40rem,calc(100dvh-4rem))] lg:max-w-md lg:rounded-3xl">
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
         <div class="flex min-h-11 items-center justify-between gap-2">
