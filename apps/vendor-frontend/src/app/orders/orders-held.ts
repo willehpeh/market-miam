@@ -19,7 +19,11 @@ import { OnlineOrdersPause } from './online-orders-pause';
           Ouverture manuelle
         }
       </p>
-      <button type="button" class="quiet shrink-0 px-3 py-2 text-sm" (click)="modify.emit()">Modifier</button>
+      @if (marketOpen()) {
+        <button type="button" class="shrink-0 px-3 py-2 text-sm" (click)="openNow()">Ouvrir maintenant</button>
+      } @else {
+        <button type="button" class="quiet shrink-0 px-3 py-2 text-sm" (click)="modify.emit()">Modifier</button>
+      }
     </section>
   `,
 })
@@ -27,7 +31,12 @@ export class OrdersHeld {
   private readonly orders = inject(OrdersFacade);
 
   readonly marketId = input.required<string>();
+  readonly marketOpen = input(false);
   readonly modify = output<void>();
+
+  protected openNow(): void {
+    this.orders.resumeOnlineOrders(this.marketId());
+  }
 
   protected readonly pause = computed(() => new OnlineOrdersPause(this.orders.onlineOrdersPause(this.marketId())()));
 }

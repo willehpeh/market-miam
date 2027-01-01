@@ -161,8 +161,8 @@ describe('The pause of online orders, over HTTP', () => {
     const sent = http.pauseSentFor('market-1');
     expect(sent.request.body).toEqual({ minutes: 20 });
     sent.flush(null);
-    http.pauseRequestFor('market-1').flush({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
-    expect(http.orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
+    http.pauseRequestFor('market-1').flush({ kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T10:10:00.000Z' });
+    expect(http.orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T10:10:00.000Z' });
   });
 
   it('posts no minutes for a pause until resumed', () => {
