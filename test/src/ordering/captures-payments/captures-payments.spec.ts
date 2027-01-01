@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { Instant, StubClock } from '@market-miam/common';
-import { CapturesPayments, InMemoryPayments, OrderBooks, PaymentsUnreachableError, RecordCaptureRefused, RecordCaptureRefusedHandler } from '@market-miam/ordering';
+import { CaptureRefusedError, CapturesPayments, InMemoryPayments, PaymentAccountId, PaymentId, OrderBooks, PaymentsUnreachableError, RecordCaptureRefused, RecordCaptureRefusedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
@@ -52,5 +52,14 @@ describe('Captures Payments', () => {
       expect.objectContaining({ type: 'OrderLeftUnpaid', payload: expect.objectContaining({ orderId: 'order-id' }) }),
     ]);
     expect(payments.capturedPayments()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_another' }]);
+  });
+
+  it('fails the try and leaves the order accepted when the capture is refused for any other reason', async () => {
+    given(orderPlaced(), orderAccepted());
+    await payments.release(new PaymentAccountId('acct_test_1'), new PaymentId('pi_test_1'));
+
+    await expect(subscription.poll()).rejects.toThrow(CaptureRefusedError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
