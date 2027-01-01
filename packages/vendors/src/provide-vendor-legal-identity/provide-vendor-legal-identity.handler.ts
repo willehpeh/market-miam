@@ -20,6 +20,7 @@ export class ProvideVendorLegalIdentityHandler implements ICommandHandler<Provid
       contactEmail: new Email(command.contactEmail),
       phone: new ContactPhone(command.phone),
       vatRegime: new VatRegime(command.vatRegime),
+      vatNumber: command.vatNumber,
       mediator: new Mediator(command.mediatorName, command.mediatorUrl),
       company: new CompanyDetails({
         legalForm: command.legalForm,

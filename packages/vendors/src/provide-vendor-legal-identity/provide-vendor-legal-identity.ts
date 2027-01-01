@@ -11,6 +11,7 @@ export class ProvideVendorLegalIdentity extends Command<void> {
     readonly contactEmail: string,
     readonly phone: string,
     readonly vatRegime: string,
+    readonly vatNumber: string | null,
     readonly mediatorName: string | null,
     readonly mediatorUrl: string | null,
     readonly legalForm: string | null,
