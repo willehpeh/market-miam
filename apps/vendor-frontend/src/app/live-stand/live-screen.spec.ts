@@ -82,6 +82,10 @@ function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Pr
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
 }
 
+function openBeforeTheMarket(orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })), paymentAccount: takingOrders(), orders, now: at('07:30') });
+}
+
 function openHearing(sound: FakeOrderSound, wakeLock = new FakeScreenWakeLock()): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound, wakeLock });
 }

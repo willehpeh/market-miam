@@ -381,6 +381,60 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('button', { name: 'Repousser le début des commandes' });
   }
 
+  openLateOpening(): this {
+    this.openOtherActions();
+    return this.press(screen.getByRole('button', { name: 'Repousser le début des commandes' }));
+  }
+
+  queryLateOpeningSheet(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Repousser le début des commandes' });
+  }
+
+  lateOpeningAtATime(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('radio', { name: 'Commandes à partir de' });
+  }
+
+  lateOpeningTime(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('status');
+  }
+
+  openOrdersLaterButton(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('button', { name: 'Cinq minutes de plus' });
+  }
+
+  openOrdersLater(): this {
+    return this.press(this.openOrdersLaterButton());
+  }
+
+  openOrdersSoonerButton(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('button', { name: 'Cinq minutes de moins' });
+  }
+
+  openOrdersSooner(): this {
+    return this.press(this.openOrdersSoonerButton());
+  }
+
+  openOrdersByHand(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('radio', { name: 'Ouverture manuelle' }));
+  }
+
+  confirmLateOpening(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Confirmer' }));
+  }
+
+  queryRestoreNormalTime(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Rétablir l’heure normale' });
+  }
+
+  restoreNormalTime(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Rétablir l’heure normale' }));
+  }
+
+  private lateOpeningSheet(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Repousser le début des commandes' });
+  }
+
   touchTheBoard(): this {
     fireEvent.pointerDown(this.board());
     return this;
