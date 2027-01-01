@@ -107,7 +107,8 @@ Only slice 3 changes what the screen does. The `neutral` class arrives with the 
 
 Built and live with the decisions, all four in one run:
 
-1. **With a market running today, the next market's button is an outline**; it is green when no market runs today,
+1. **With a market running today, the next market's button is an ink outline** (the grey one read as disabled on
+   the owner's phone); it is green when no market runs today,
    planning then being the next action. Two markets today keep a green button each. Rejected: an ink button (two
    filled buttons on the screen).
 2. **Today's new orders are counted on today's card alone.** The count was looked up by market, so the same
