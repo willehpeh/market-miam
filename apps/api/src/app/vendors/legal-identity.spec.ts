@@ -70,6 +70,14 @@ describe('The vendor providing their legal identity over HTTP', () => {
     expect(response.body.message).toContain('SIRET');
   });
 
+  it.each([
+    ['of another SIREN', 'FR44732829321'],
+    ['not in the French shape', 'FR4473282932'],
+    ['left out by a vendor charging VAT', null],
+  ])('rejects a TVA number %s, from the domain', async (_, vatNumber) => {
+    await authed('put', '/legal-identity').send({ ...provided, vatNumber }).expect(400);
+  });
+
   describe('once the vendor is erased', () => {
     beforeEach(async () => {
       await authed('put', '/legal-identity').send(provided).expect(200);
