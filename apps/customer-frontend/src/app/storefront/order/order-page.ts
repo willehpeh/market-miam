@@ -61,7 +61,7 @@ import { OrderFacade } from './order.facade';
           @case ('code') {
             <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
               <h1 class="text-xs font-bold uppercase tracking-widest text-brand">Votre code de retrait</h1>
-              <p class="py-1 font-mono text-6xl font-bold tracking-wider text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
+              <p class="py-1 font-display text-6xl font-bold tracking-wider text-ink tabular-nums" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
               <p class="text-base text-ink">Montrez ce code au stand de {{ vendor }}.</p>
               @if (marketDay(); as day) {
                 <p id="collect-at" class="text-sm text-ink-soft">
@@ -80,7 +80,7 @@ import { OrderFacade } from './order.facade';
             <app-order-outcome tone="sorry" heading="Commande non retirée" [money]="'Le paiement reste acquis à ' + vendor + '.'">
               @if (code(); as code) {
                 <p class="text-base text-ink">Le marché est terminé. Si {{ vendor }} est encore là, montrez ce code.</p>
-                <p class="font-mono text-4xl font-bold tracking-wider text-ink">{{ code }}</p>
+                <p class="font-display text-4xl font-bold tracking-wider text-ink tabular-nums">{{ code }}</p>
               } @else {
                 <p class="text-base text-ink">Le marché est terminé.</p>
               }
