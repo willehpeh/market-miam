@@ -8,6 +8,7 @@ import { AccountTokens } from './account-tokens';
 import {
   Connect,
   ConnectFailure,
+  ConnectionResumed,
   ContinueOnStripe,
   ContinueOnStripeFailure,
   LoadPaymentAccount,
@@ -15,6 +16,7 @@ import {
   LoadPaymentAccountSuccess,
   OpenStripe,
   OpenStripeFailure,
+  ResumeConnection,
   paymentAccountFeature,
 } from './payment-account.state';
 
@@ -41,6 +43,25 @@ export class PaymentAccountEffects {
     ),
   );
 
+  resumeConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResumeConnection),
+      switchMap(() =>
+        this.paymentAccount.view().pipe(
+          concatMap((account) => [LoadPaymentAccountSuccess({ account }), ...(account.registration === 'started' ? [ConnectionResumed()] : [])]),
+          catchError(() => of(LoadPaymentAccountFailure())),
+        ),
+      ),
+    ),
+  );
+
+  connectionResumed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ConnectionResumed),
+      exhaustMap(() => this.onceSettled()),
+    ),
+  );
+
   continueOnStripe$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContinueOnStripe),
@@ -62,11 +83,7 @@ export class PaymentAccountEffects {
       exhaustMap(([{ details, registrationId }, publishableKey]) =>
         this.tokens.make(details, publishableKey).pipe(
           switchMap((accountToken) => this.paymentAccount.register(registrationId, accountToken)),
-          switchMap(() => this.settledRegistration()),
-          concatMap((account) => [
-            LoadPaymentAccountSuccess({ account }),
-            account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
-          ]),
+          switchMap(() => this.onceSettled()),
           catchError(() => of(ConnectFailure())),
         ),
       ),
@@ -78,6 +95,16 @@ export class PaymentAccountEffects {
       tap(({ url }) => this.navigation.goTo(url)),
       ignoreElements(),
       catchError(() => of(failure)),
+    );
+  }
+
+  private onceSettled(): Observable<Action> {
+    return this.settledRegistration().pipe(
+      concatMap((account) => [
+        LoadPaymentAccountSuccess({ account }),
+        account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
+      ]),
+      catchError(() => of(ConnectFailure())),
     );
   }
 

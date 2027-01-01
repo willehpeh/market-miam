@@ -10,6 +10,9 @@ export const LoadPaymentAccountSuccess = createAction(
 
 export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Payment Account Failure');
 
+export const ResumeConnection = createAction('[Payment Account] Resume Connection');
+export const ConnectionResumed = createAction('[Payment Account] Connection Resumed');
+
 export const ContinueOnStripe = createAction('[Payment Account] Continue On Stripe');
 export const ContinueOnStripeFailure = createAction('[Payment Account] Continue On Stripe Failure');
 
@@ -55,6 +58,7 @@ export const paymentAccountFeature = createFeature({
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
     on(Connect, (state) => ({ ...state, connecting: true, connectionFailed: false })),
+    on(ConnectionResumed, (state) => ({ ...state, connecting: true })),
     on(ConnectFailure, (state) => ({ ...state, connectionFailed: true, connecting: false })),
     on(OpenStripe, (state) => ({ ...state, openingStripe: true, openingFailed: false })),
     on(OpenStripeFailure, (state) => ({ ...state, openingFailed: true })),

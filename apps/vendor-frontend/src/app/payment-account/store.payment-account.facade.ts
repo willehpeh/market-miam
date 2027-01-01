@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { PaymentAccountFacade } from './payment-account.facade';
-import { Connect, ContinueOnStripe, LoadPaymentAccount, OpenStripe, paymentAccountFeature } from './payment-account.state';
+import { Connect, ContinueOnStripe, LoadPaymentAccount, OpenStripe, ResumeConnection, paymentAccountFeature } from './payment-account.state';
 import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 
@@ -22,7 +22,7 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
   }
 
   resumeConnection(): void {
-    this.store.dispatch(LoadPaymentAccount());
+    this.store.dispatch(ResumeConnection());
   }
 
   continueOnStripe(): void {
