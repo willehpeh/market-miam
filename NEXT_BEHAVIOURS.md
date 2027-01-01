@@ -89,14 +89,12 @@ In priority order (ranked 2026-12-31).
    hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
    `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
    the case
-3. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
-   the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-4. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+3. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
    process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-5. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-6. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
+5. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
    orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
    sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
    permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
@@ -110,63 +108,63 @@ In priority order (ranked 2026-12-31).
    may not read accounts. At its closure Stripe recorded one event, `v2.core.account.closed`, which production's
    accounts destination sends since 2026-12-31, on the owner's word. An account never onboarded was closed; one with
    card payments active not tried
-7. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+6. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
    enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-8. a view rebuilt by a migration, refilled by the old version still running during the deploy, in the old shape: a
+7. a view rebuilt by a migration, refilled by the old version still running during the deploy, in the old shape: a
    versioned checkpoint and table, or the rewind once the old instance is gone. Before the next migration that rewinds
    one
-9. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+8. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-10. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
-    2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
-    - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
-      back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
-    - the record outside the database is Auth0: an erasure deletes the vendor's user there and a restore does not
-      bring it back. Rejected: a register by hand, a record written by the api, Honeycomb's traces
-    - built, not a procedure by hand: a section on the admin dashboard, *Vendors with no Auth0 account*, always shown
-      and saying so when empty, each row the vendor's ID, its subdomain if any, and *Erase*. Never an automatic
-      erasure: a wrong answer from Auth0 would erase every vendor
-    - listed: every vendor whose account the log says was opened, not erased, with no Auth0 account, from a new view
-      of vendor IDs. Rejected: only vendors holding a subdomain, which misses one erased before it had a storefront
-    - Auth0 not answering: the section says it could not be read and shows no rows
-    - a short `docs/RESTORE-PROCEDURE.md` for the erasures and for the master key's Secret File, put back from one
-      of the owner's two vaults and never made anew (2026-12-31), naming what it leaves out: orders and payments made
-      after the restore point that Stripe holds and the log does not, and Cloudinary's photos, a backlog item then
-    - specs proposed: in `test`, of two vendors with an opened account the one with no account at the provider is
-      listed; an erased vendor is not; an invited one whose account is not opened is not; a listed vendor comes with
-      its subdomain; the provider not answering fails the read. The vendor accounts' contract gains "which vendors
-      hold an account", on the fake and on Auth0's adapter, past one page of users. The view's store, in memory and on
-      Postgres, rebuilt. The api: the operator's route, refused to others; Auth0 unreachable answered as the account
-      list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
-      section always shown; a row and its *Erase*; the unreadable state
-    - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-11. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+9. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+   2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
+   - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
+     back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
+   - the record outside the database is Auth0: an erasure deletes the vendor's user there and a restore does not
+     bring it back. Rejected: a register by hand, a record written by the api, Honeycomb's traces
+   - built, not a procedure by hand: a section on the admin dashboard, *Vendors with no Auth0 account*, always shown
+     and saying so when empty, each row the vendor's ID, its subdomain if any, and *Erase*. Never an automatic
+     erasure: a wrong answer from Auth0 would erase every vendor
+   - listed: every vendor whose account the log says was opened, not erased, with no Auth0 account, from a new view
+     of vendor IDs. Rejected: only vendors holding a subdomain, which misses one erased before it had a storefront
+   - Auth0 not answering: the section says it could not be read and shows no rows
+   - a short `docs/RESTORE-PROCEDURE.md` for the erasures and for the master key's Secret File, put back from one
+     of the owner's two vaults and never made anew (2026-12-31), naming what it leaves out: orders and payments made
+     after the restore point that Stripe holds and the log does not, and Cloudinary's photos, a backlog item then
+   - specs proposed: in `test`, of two vendors with an opened account the one with no account at the provider is
+     listed; an erased vendor is not; an invited one whose account is not opened is not; a listed vendor comes with
+     its subdomain; the provider not answering fails the read. The vendor accounts' contract gains "which vendors
+     hold an account", on the fake and on Auth0's adapter, past one page of users. The view's store, in memory and on
+     Postgres, rebuilt. The api: the operator's route, refused to others; Auth0 unreachable answered as the account
+     list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
+     section always shown; a row and its *Erase*; the unreadable state
+   - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
+10. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-12. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+11. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-13. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+12. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-14. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+13. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
-15. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
+14. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
     until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-16. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+15. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-17. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+16. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-18. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+17. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have
