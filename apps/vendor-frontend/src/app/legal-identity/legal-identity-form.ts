@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { applyWhen, form, FormField, validate } from '@angular/forms/signals';
 import { LegalIdentityFacade } from './legal-identity.facade';
 import { groupedSiret, isSiret } from './siret';
+import { groupedVatNumber, isVatNumberOf, recordedVatNumber, vatNumberOf } from './vat-number';
 import { MediatorSite } from './mediator-site';
 import { LegalIdentityView } from './legal-identity';
 import { StorefrontFacade } from '../storefront/storefront.facade';
@@ -180,6 +181,25 @@ import { Spinner } from '../core/spinner';
                 <p id="vatRegime-error" role="alert" class="mt-1 text-xs text-danger">Choisissez votre régime de TVA.</p>
               }
             </fieldset>
+            @if (chargesVat()) {
+              <div>
+                <label for="vatNumber" class="field-label">N° de TVA intracommunautaire</label>
+                <input
+                  id="vatNumber"
+                  type="text"
+                  class="mt-1"
+                  [value]="vatNumber()"
+                  (input)="typeVatNumber($event)"
+                  [attr.aria-invalid]="flagged('vatNumber')"
+                  [attr.aria-describedby]="flagged('vatNumber') ? 'vatNumber-error' : 'vatNumber-hint'"
+                />
+                @if (flagged('vatNumber')) {
+                  <p id="vatNumber-error" role="alert" class="mt-1 text-xs text-danger">Ce numéro n'est pas valide : FR, 2 caractères, puis les 9 chiffres de votre SIREN.</p>
+                } @else {
+                  <p id="vatNumber-hint" class="mt-1 text-xs text-muted">Calculé à partir de votre SIRET. Corrigez-le si le vôtre est différent.</p>
+                }
+              </div>
+            }
             <div>
               <label for="mediatorName" class="field-label">Nom du médiateur</label>
               <input id="mediatorName" type="text" class="mt-1" [formField]="fields.mediatorName"
@@ -294,6 +314,9 @@ export class LegalIdentityForm {
     );
     validate(path.mediatorUrl, ({ value }) => (value().trim() === '' || new MediatorSite(value()).isAnAddress() ? undefined : { kind: 'address' }));
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
+    validate(path.vatNumber, ({ value, valueOf }) =>
+      valueOf(path.vatRegime) !== 'assujetti' || isVatNumberOf(valueOf(path.siret), value() ?? vatNumberOf(valueOf(path.siret))) ? undefined : { kind: 'vatNumber' },
+    );
     validate(path.codePostal, ({ value }) => (/^\d{5}$/.test(value().trim()) ? undefined : { kind: 'codePostal' }));
   });
 
@@ -302,6 +325,10 @@ export class LegalIdentityForm {
   protected flagged(name: keyof IdentityModel): boolean {
     return this.attempt.flags(this.fields[name](), (tried) => tried[name]);
   }
+
+  protected readonly chargesVat = computed(() => this.model().vatRegime === 'assujetti');
+
+  protected readonly vatNumber = computed(() => this.model().vatNumber ?? groupedVatNumber(vatNumberOf(this.model().siret)));
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
 
@@ -328,6 +355,11 @@ export class LegalIdentityForm {
     }
   }
 
+  protected typeVatNumber(event: Event): void {
+    const vatNumber = groupedVatNumber((event.target as HTMLInputElement).value);
+    this.model.update((typed) => ({ ...typed, vatNumber }));
+  }
+
   protected submit(event: Event): void {
     event.preventDefault();
     this.attempt.record(this.fields().value());
@@ -345,6 +377,7 @@ export class LegalIdentityForm {
       contactEmail: value.contactEmail,
       phone: value.phone,
       vatRegime: value.vatRegime,
+      vatNumber: value.vatRegime === 'assujetti' ? recordedVatNumber(this.vatNumber()) : null,
       mediatorName: value.mediatorName.trim(),
       mediatorUrl: new MediatorSite(value.mediatorUrl).address(),
       legalForm: company ? value.legalForm : null,
@@ -367,6 +400,7 @@ function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone
     contactEmail: identity?.contactEmail ?? '',
     phone: identity?.phone ?? storefrontPhone,
     vatRegime: identity?.vatRegime ?? '',
+    vatNumber: typedVatNumberOf(identity),
     mediatorName: identity?.mediatorName ?? '',
     mediatorUrl: identity?.mediatorUrl ?? '',
     structure: identity?.legalForm ? 'company' : 'individual',
@@ -375,4 +409,9 @@ function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone
     registryCity: identity?.registryCity ?? '',
     legalRepresentative: identity?.legalRepresentative ?? '',
   };
+}
+
+function typedVatNumberOf(identity: LegalIdentityView | null | undefined): string | null {
+  const recorded = identity?.vatNumber;
+  return recorded && recorded !== vatNumberOf(identity.siret) ? groupedVatNumber(recorded) : null;
 }

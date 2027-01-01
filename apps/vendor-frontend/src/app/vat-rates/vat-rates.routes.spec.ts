@@ -18,6 +18,7 @@ const identity = (vatRegime: string): LegalIdentityView => ({
   contactEmail: 'contact@acme.fr',
   phone: '04 78 00 00 00',
   vatRegime,
+  vatNumber: null,
   mediatorName: null,
   mediatorUrl: null,
   legalForm: null,

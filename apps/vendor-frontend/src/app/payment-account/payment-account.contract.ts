@@ -25,6 +25,7 @@ export const someLegalIdentity: LegalIdentityView = {
   contactEmail: 'contact@chez-marie.fr',
   phone: '06 12 34 56 78',
   vatRegime: 'assujetti',
+  vatNumber: 'FR44732829320',
   mediatorName: null,
   mediatorUrl: null,
   legalForm: 'SARL',
