@@ -81,48 +81,14 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
 
 In priority order (ranked 2026-12-31).
 
-1. Connect Stripe after a reload mid-registration (found 2026-12-12; grilled 2027-01-01, specs not yet listed); before
-   a second vendor onboards. Today the wait lives in memory: after a reload the page offers a registration Ordering
-   refuses while the first is open, though the api already answers `started`. Decided:
-   - on load, a registration the api says is open resumes the wait, as if the button had just been pressed
-   - a wait that runs out while the registration is still open says it is taking longer than usual and keeps asking,
-     more slowly; no failure is shown while it is open, and every later load resumes
-   - rejected: saying it is under way with a button to check; a new press taking over the open registration, or an
-     old one being replaced, which could leave a second account at Stripe (ADR 0068)
-2. a refused capture (grilled 2027-01-01, specs not yet listed): Stripe confirmed on 2026-12-28 that a valid hold can
-   be refused at capture, rarely, the call answering `card_declined` and often no event following (plan, Q5). Today
-   the order stays accepted for good, the vendor shown *Paiement…* and the customer told their code is coming; the
-   platform never releases the hold. The sandbox can't refuse a capture, so the fake carries the case. Decided:
-   - the order is ended as unpaid at once, the processor recording Stripe's refusal itself, an exception to R2;
-     only on named codes that mean the card or the hold is gone, `card_declined` first, their exact list checked
-     against Stripe's docs; any other refusal stays set aside for the operator, as today, so a fault in a request
-     cannot end every order
-   - `CaptureRefused`, then `OrderLeftUnpaid`, state `unpaid`; the processor's command `RecordCaptureRefused`
-   - the customer is told, on the status page and in the ending email, a reason of its own: the bank refused the
-     payment, nothing was charged, order again or pay at the stall; never why the bank refused
-   - the vendor sees the red alert of an order fallen through after acceptance, in its own words, not to hand over,
-     held until *Vu*
-   - the hold is released, a hold already gone counting as released; the release's trace says whether one was found
-   - `payment_intent.payment_failed` is not subscribed; to look for after the first real refusal, and add then
-   - a payment that still arrives for an order left unpaid is refunded, as one captured by hand after a closure is
-   - rejected: a retry offered to the vendor; only telling people while the order stays accepted; the stall's own
-     refusal shown to the customer; the request's sound or an email for the vendor; setting aside a release that
-     finds no hold
-   - for the lawyer's reading of A1: the CGV say the card is charged at acceptance, not what follows a refusal
-3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled 2027-01-01, specs not yet listed):
-   nothing calls `enableShutdownHooks` and `tracing.ts` exits the process, so a pass or a poll in flight is cut at a
-   deploy. The stop hooks exist on the subscriptions, the sweeps, the pool and the LISTEN connection, but SIGTERM
-   never reaches them, and those of the subscriptions and sweeps do not wait for work in flight while the pool
-   closes under it. A cut loses nothing, by ADR 0036 and 0084: it costs a repeated call and an error in the traces.
-   Decided:
-   - at SIGTERM the api starts no new work, lets the poll or pass in flight finish, closes the pool and the LISTEN
-     connection, flushes its spans, then exits
-   - it gives up after 25 seconds, saying what was still running, inside the 30 seconds Render waits before it
-     kills (Render's docs, read 2027-01-01); `maxShutdownDelaySeconds: 30` written into `render.yaml`, to confirm
-   - to look at while building: the customer-details sweep deletes keys then records the erasure, with no
-     transaction seen around the two; and the outside services' own timeouts against the 25 seconds
-   - rejected: waiting without a limit, Render's kill deciding; only routing SIGTERM to Nest, which removes the
-     abrupt exit and not the cut; a longer delay on Render; a limit of 10 seconds
+1. Connect Stripe after a reload mid-registration (found 2026-12-12; grilled and specified 2027-01-01,
+   `docs/CONNECT-STRIPE-RELOAD-SPECS.md`): an open registration resumes the wait on load, and a long wait says so
+   and keeps asking; before a second vendor onboards
+2. a refused capture (grilled and specified 2027-01-01, `docs/REFUSED-CAPTURE-SPECS.md`; mock-ups shown, being
+   built first): on a named refusal the order is left unpaid at once, the customer and the vendor told, the hold
+   released; any other refusal stays set aside for the operator
+3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled and specified 2027-01-01,
+   `docs/CLEAN-STOP-SPECS.md`): no new work, work in flight finished, a limit of 25 seconds inside Render's 30
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an
