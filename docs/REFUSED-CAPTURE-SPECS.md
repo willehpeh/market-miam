@@ -54,6 +54,24 @@ Contract, api and screens:
 12. Vendor app: the ticket shows the fallen-order alert for an unpaid order, held until *Vu*.
 13. Storefront: the order's page shows the unpaid frame, with no code.
 
+## Where the build stands
+
+Spec 1's red is on the branch, unanswered: `test/src/ordering/record-capture-refused/record-capture-refused.spec.ts`
+declares `RecordCaptureRefused` and its handler in the spec file and fails on the missing handler. Three choices in
+it are the owner's to confirm before its green:
+
+- the command names the order (vendor, market, date, order, time), all carried by `OrderAccepted`, where
+  `RecordHoldReleased` takes the payment and asks Stripe for its order
+- `OrderLeftUnpaid` carries `accountId`, which `OrderReleased` does not, for the processor that releases the hold
+- the spec starts at the command; the processor telling a named refusal from any other is the next red, in the
+  existing `captures-payments` spec
+
+To check while building, none verified: the codes that end the order, against Stripe's docs; what the Stripe
+adapter's release does when the hold is already gone; `CaptureRefusedError` with no code, which the fake throws for a
+payment already released.
+
+The mock-ups were made from the real builds with the words inserted; the screens are seen again once built.
+
 At the end: a refactor sweep; the plan's R2, Q5 and flow rows and ADR 0082 amended; this file and the item deleted.
 
 Wordings are checked by hand against the mock-ups, never asserted by a spec.

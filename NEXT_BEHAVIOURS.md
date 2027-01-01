@@ -84,9 +84,10 @@ In priority order (ranked 2026-12-31).
 1. Connect Stripe after a reload mid-registration (found 2026-12-12; grilled and specified 2027-01-01,
    `docs/CONNECT-STRIPE-RELOAD-SPECS.md`): an open registration resumes the wait on load, and a long wait says so
    and keeps asking; before a second vendor onboards
-2. a refused capture (grilled and specified 2027-01-01, `docs/REFUSED-CAPTURE-SPECS.md`; mock-ups shown, being
-   built first): on a named refusal the order is left unpaid at once, the customer and the vendor told, the hold
-   released; any other refusal stays set aside for the operator
+2. a refused capture (grilled and specified 2027-01-01, `docs/REFUSED-CAPTURE-SPECS.md`, wordings agreed; the next
+   to build, its first red on the branch awaiting the owner): on a named refusal the order is left unpaid at once,
+   the customer and the vendor told, the hold released; any other refusal stays set aside for the operator. Then
+   item 1, then item 3
 3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled and specified 2027-01-01,
    `docs/CLEAN-STOP-SPECS.md`): no new work, work in flight finished, a limit of 25 seconds inside Render's 30
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
