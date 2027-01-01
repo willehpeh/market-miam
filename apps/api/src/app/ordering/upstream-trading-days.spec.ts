@@ -147,6 +147,6 @@ describe('Trading days, from Market Days’ live day and the vendor’s VAT regi
 
     day.pause(orders, new Instant(`${DATE}T06:00:00.000Z`), new PauseForMinutes(15));
 
-    expect(orders.viewAt(new Instant(`${DATE}T06:00:00.000Z`))).toEqual({ kind: 'timed', until: `${DATE}T07:15:00.000Z` });
+    expect(orders.viewAt(new Instant(`${DATE}T06:00:00.000Z`))).toEqual({ kind: 'timed', since: `${DATE}T06:00:00.000Z`, until: `${DATE}T07:15:00.000Z` });
   });
 });

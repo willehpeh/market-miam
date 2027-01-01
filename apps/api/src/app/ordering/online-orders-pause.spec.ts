@@ -24,21 +24,21 @@ describe('Pausing today’s online orders over HTTP', () => {
     await vendor.pauseTodaysOnlineOrders('market-1', 20).expect(204);
 
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
-    expect(response.body).toEqual({ kind: 'timed', until: fixedClock.now().plusMinutes(20).value() });
+    expect(response.body).toEqual({ kind: 'timed', since: fixedClock.now().value(), until: fixedClock.now().plusMinutes(20).value() });
   });
 
   it('pauses online orders until resumed when given no minutes', async () => {
     await vendor.pauseTodaysOnlineOrders('market-1').expect(204);
 
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
-    expect(response.body).toEqual({ kind: 'until-resumed' });
+    expect(response.body).toEqual({ kind: 'until-resumed', since: fixedClock.now().value() });
   });
 
   it('pauses online orders to the end of the day, the day’s pause answering the instant its market ends', async () => {
     await vendor.pauseTodaysOnlineOrdersUntilDayEnd('market-1').expect(204);
 
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
-    expect(response.body).toEqual({ kind: 'timed', until: `${TUESDAY}T12:30:00.000Z` });
+    expect(response.body).toEqual({ kind: 'timed', since: fixedClock.now().value(), until: `${TUESDAY}T12:30:00.000Z` });
   });
 
   it('resumes online orders, answering 204, the day’s pause answering none', async () => {
@@ -88,7 +88,7 @@ describe('Pausing today’s online orders over HTTP', () => {
       await lateVendor.pauseTodaysOnlineOrders('market-1', 15).expect(204);
 
       const response = await lateVendor.todaysOnlineOrdersPause('market-1').expect(200);
-      expect(response.body).toEqual({ kind: 'timed', until: `${TUESDAY}T05:15:00.000Z` });
+      expect(response.body).toEqual({ kind: 'timed', since: `${TUESDAY}T04:30:00.000Z`, until: `${TUESDAY}T05:15:00.000Z` });
     });
   });
 });

@@ -40,12 +40,16 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
   apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
     switch (event.type) {
       case 'OnlineOrdersPaused':
-        this._state = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new PausedUntilResumed();
+        this._state = this.pausedSince(new Instant(event.payload.pausedAt), event.payload.until);
         break;
       case 'OnlineOrdersResumed':
         this._state = new NoPause();
         break;
     }
+  }
+
+  private pausedSince(since: Instant, until?: string): PauseState {
+    return until ? new TimedPause(since, new Instant(until)) : new PausedUntilResumed(since);
   }
 
   private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
