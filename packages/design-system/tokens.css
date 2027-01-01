@@ -10,7 +10,7 @@
 
 :root {
   /* ---- brand (the accent triad, themeable) ---- */
-  --mm-brand:        #c0562f;
+  --mm-brand:        #af4e2b;
   --mm-brand-deep:   #7a3320;
   --mm-brand-soft:   #f4e3d8;
 
@@ -36,7 +36,7 @@
   /* ---- semantic status ---- */
   --mm-success:       #4a6b3a;
   --mm-success-soft:  #e8efdf;
-  --mm-warn:          #a06a16;
+  --mm-warn:          #926014;
   --mm-warn-soft:     #f6ead1;
   --mm-danger:        #b23b2e;
   --mm-danger-soft:   #f6e1dc;
