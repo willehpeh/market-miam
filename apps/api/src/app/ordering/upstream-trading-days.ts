@@ -41,6 +41,7 @@ export class UpstreamTradingDays implements TradingDays {
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),
       vatStanding: VatStandings.from(vatRegime, liveDay.usualVatRateSet),
+      opensAt: new Instant(liveDay.opensAt),
       endsAt: new Instant(liveDay.endsAt),
       menu: new Menu(liveDay.dishes.flatMap(dish => this.offeringsOf(dish))),
     });

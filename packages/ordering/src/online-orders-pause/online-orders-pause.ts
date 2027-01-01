@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { Aggregate } from '@market-miam/event-sourcing';
-import { PausableOrders, PauseLength, VendorMarketDay } from '../order';
+import { PausableOrders, VendorMarketDay } from '../order';
 import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { NoPause } from './no-pause';
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
@@ -15,8 +15,8 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
     super();
   }
 
-  pause(pausedAt: Instant, length: PauseLength) {
-    this.raise(this.paused(pausedAt, length.endFrom(pausedAt)));
+  pause(pausedAt: Instant, until?: Instant) {
+    this.raise(this.paused(pausedAt, until));
   }
 
   resume(resumedAt: Instant) {
