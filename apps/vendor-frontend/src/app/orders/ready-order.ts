@@ -10,11 +10,11 @@ import { ReadyOrders } from './ready-orders';
   imports: [HandOverConfirmation, PaymentPill],
   host: {
     role: 'article',
-    class: '@container block rounded-2xl border-2 border-success bg-surface px-4 py-2',
+    class: '@container block rounded-2xl border-2 border-brand bg-surface px-4 py-2',
   },
   template: `
     <div class="flex flex-wrap items-center gap-x-4 @2xl:flex-nowrap">
-      <span class="hidden shrink-0 rounded-pill bg-success px-3 py-1 text-sm font-bold text-white @2xl:block">Prête ✓</span>
+      <span class="hidden shrink-0 rounded-pill bg-brand px-3 py-1 text-sm font-bold text-white @2xl:block">Prête ✓</span>
       <h3 class="min-w-0 grow truncate text-xl font-bold text-ink @2xl:max-w-1/3 @2xl:shrink-0 @2xl:grow-0">
         n° {{ order().number() }}
         @if (order().customerName(); as name) {
