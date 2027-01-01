@@ -90,14 +90,13 @@ In priority order (ranked 2026-12-31).
      *Repousser le début des commandes*. Its sheet: that heading; *Le marché ouvre à 8h, mais votre vitrine reste
      fermée aux commandes jusqu'au moment choisi.*; *Commandes à partir de* 8h15, *15 min après l'ouverture du
      marché*; *Ouverture manuelle*; *Annuler*, *Confirmer*; and, once a late opening is set, a quiet *Rétablir
-     l'heure normale* that undoes it at once. Its banner: *Commandes à partir de 8h15* or *Ouverture manuelle des
-     commandes*, with *Modifier* before the market opens, reopening the sheet, and *Ouvrir maintenant* after. The
+     l'heure normale* that undoes it at once. Its banner: *Commandes à partir de 8h15* or *Ouverture manuelle*,
+     with *Modifier* before the market opens, reopening the sheet, and *Ouvrir maintenant* after. The
      pause's third choice: *Jusqu'à la fin du marché*, *fin des commandes pour aujourd'hui*, the button still
      *Mettre en pause*; its banner *Fin des commandes pour aujourd'hui*, with *Reprendre*. The storefront's status
      line and the basket's note: *Fin des commandes en ligne*, the basket adding *Chez Acme Traiteur est au marché
      jusqu'à 13h.*
-   - seen in the mock-ups: at 390 px the stepper drops under *Commandes à partir de*, and *Ouverture manuelle des
-     commandes* takes three lines beside *Ouvrir maintenant*
+   - seen in the mock-ups: at 390 px the stepper drops under *Commandes à partir de*
    - rejected: an act of its own for the end of the day; folding it into closing the stand, which refunds paid
      orders left uncollected; orders opening only once the vendor arrives; a time only before opening; an opening by
      hand that reopens by itself; the choice preselected or prompted near the end of the day
