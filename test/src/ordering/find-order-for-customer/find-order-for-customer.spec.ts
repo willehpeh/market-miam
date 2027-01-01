@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
+import { captureRefused, orderLeftUnpaid, dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -106,6 +106,7 @@ describe('Find Order For Customer', () => {
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],
     ['released', [orderPlaced(), holdReleased(), orderReleased()]],
+    ['unpaid', [orderPlaced(), orderAccepted(), captureRefused(), orderLeftUnpaid()]],
     ['captured-by-hand', [orderPlaced(), paymentCapturedByHand(), orderCapturedByHand()]],
     ['refused-by-closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
     ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
