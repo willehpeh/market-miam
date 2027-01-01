@@ -596,7 +596,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryResumeButton(): HTMLElement | null {
-    const banner = this.queryPauseBanner();
+    const banner = this.queryPauseBanner() ?? this.queryOrdersEndedBanner();
     return banner && within(banner).queryByRole('button', { name: 'Reprendre' });
   }
 

@@ -20,6 +20,10 @@ export class OnlineOrdersPause {
     }
   }
 
+  lastsUntil(time: string | undefined): boolean {
+    return this.view.kind === 'timed' && this.endsAt(this.view.until) === time;
+  }
+
   until(): string | undefined {
     return this.view.kind === 'timed' ? formatTime(this.endsAt(this.view.until)) : undefined;
   }

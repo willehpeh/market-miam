@@ -12,7 +12,9 @@ import { OnlineOrdersPause } from './online-orders-pause';
         <path d="M9 5v14M15 5v14" />
       </svg>
       <p id="orders-paused" class="grow font-bold text-ink">
-        @if (pause().until(); as until) {
+        @if (pause().lastsUntil(marketEndsAt())) {
+          Fin des commandes pour aujourd’hui
+        } @else if (pause().until(); as until) {
           Commandes en pause jusqu’à&nbsp;{{ until }}
         } @else {
           Commandes en pause
@@ -26,6 +28,7 @@ export class OrdersPaused {
   private readonly orders = inject(OrdersFacade);
 
   readonly marketId = input.required<string>();
+  readonly marketEndsAt = input<string>();
 
   protected readonly pause = computed(() => new OnlineOrdersPause(this.orders.onlineOrdersPause(this.marketId())()));
 
