@@ -142,8 +142,8 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
 
 8. the new look's layout, screen by screen (`docs/NEW-LOOK-LAYOUT-SPECS.md`; decided 2027-01-01, not ranked yet,
    to rank once the first screens are compared). Its tokens, fonts and logo are in. In the vendor app green is a
-   screen's next action and nothing else. The vendor's live screen is grilled: seven slices agreed, none built, one
-   of them test-first (sold-out dishes as one list of switches). The rest of the vendor app, then the storefront, are
+   screen's next action and nothing else. The vendor's live screen is grilled and its seven
+   slices are built on the branch `claude/kind-tesla-yfzfnz`, waiting for the owner's phone and a word to land. The rest of the vendor app, then the storefront, are
    grilled in the same way, each screen rendered as it is live before anything is proposed: neither has been looked
    at since the palette changed. A change of colour is seen on the owner's phone before the next is built on it. The
    website keeps the current look: its own item once this one is scoped

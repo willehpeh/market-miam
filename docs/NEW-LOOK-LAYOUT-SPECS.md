@@ -59,7 +59,7 @@ Built and live: *Saisir un code* in ink; *Prête* the filled green button; a req
 framed in the action's green, its thick left edge kept (the owner's choice, kept knowing its frame, pill and button
 are three greens); ready orders framed the same; the valid code on a white card.
 
-Decided, not built:
+Decided, and built on the branch:
 
 1. **Section headings keep their capitals, in ink**, the size unchanged; *en attente du client* follows the count in
    muted sentence case. Rejected: sentence case at 20 px and weight 800 (competes with the order numbers); sentence
@@ -98,6 +98,21 @@ place of their fixed 16 px.
 
 Only slice 3 changes what the screen does. The `neutral` class arrives with the first slice that uses it, and
 *Saisir un code* moves to it then; the tickets' radius goes with slice 2.
+
+## Where the build stands
+
+All seven slices are built on the branch `claude/kind-tesla-yfzfnz`, none on `main`. The pictures were assembled
+from the templates' markup; the yellow banner, the yellow bar and the ink buttons have not been seen on the owner's
+phone or tablet. Choices made while building, open to question:
+
+- `neutral` is filled with the ink token, not the brand's, so it stays ink in the terracotta palette too; white on
+  ink joined the contrast test.
+- A sold-out row is a button with the switch role, on while the dish is on sale; it says how many waiting orders it
+  would refuse only while on sale. Focus no longer follows a row, since none moves.
+- The tablet's *Prêtes* heading was dark green; it is ink with the others, and *Reste à préparer* too.
+- The tablet's request rows keep the total on one line, so a long one wraps after *3 plats ·*.
+- The keypad's gap, 12 px, and its erase key as text come from the code screen; the showcase shows them.
+- *Remises* keeps its muted heading until the handed-over orders are grilled.
 
 ## Found on the way, to decide with its screen
 
