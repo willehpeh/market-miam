@@ -70,3 +70,11 @@ button now.
 its advance. A projection's subscription has no tries. A failed command is a try like a failed call; a refused advance
 is not. *Run again* makes the calls with no transaction, then sends the commands and takes the entry off the list in
 one. `DatabaseUnreachableError`, the pool giving no connection, is an outage on the Postgres profile.
+
+## Amendment (2027-01-01): a capture the bank declines is recorded, not set aside
+
+A capture Stripe answers with `card_declined`, `charge_expired_for_capture` or `capture_charge_authorization_expired`
+is no longer a failure: the payments port answers it as `declined`, and the processor asks for the refusal to be
+recorded, which leaves the order unpaid (`docs/ORDERING-PLAN.md`, *R2 on capture*). Every other refused capture
+still fails and is set aside, as above. A release that finds its hold already gone writes a span, `hold already
+gone`, and is done.
