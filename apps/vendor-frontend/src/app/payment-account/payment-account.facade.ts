@@ -14,6 +14,8 @@ export abstract class PaymentAccountFacade {
 
   abstract load(): void;
 
+  abstract resumeConnection(): void;
+
   abstract continueOnStripe(): void;
 
   abstract connect(prefill: AccountPrefill, registrationId: RegistrationId): void;
