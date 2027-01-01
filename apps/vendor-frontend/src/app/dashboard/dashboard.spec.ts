@@ -913,6 +913,22 @@ describe('Dashboard', () => {
       expect(page.followMarketLink()).toHaveTextContent(/2/);
     });
 
+    it('counts today’s new orders on today’s card alone, not on the same market’s next day', async () => {
+      const paymentAccount = new FakePaymentAccountFacade();
+      paymentAccount.answering({ canTakePayments: true, registration: 'confirmed', awaitingDetails: false });
+      const orders = new FakeOrdersFacade();
+      orders.with('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
+      orders.load('market-1');
+
+      const page = await publishedHome(
+        marketDaysOf(day({ phase: 'trading', itemIds: ['item-1'] }), day({ date: '2026-08-22', day: 'SAT' })),
+        { paymentAccount, orders },
+      );
+
+      expect(page.followMarketLink()).toHaveTextContent(/2/);
+      expect(page.planMenuLink()).not.toHaveTextContent(/2/);
+    });
+
     // The flip is caused by planning, not by the clock — an unplanned today still opens
     // the editor, whose neutral prompt is what a vendor who forgot needs.
     it('keeps offering the planner while today has no menu', async () => {
