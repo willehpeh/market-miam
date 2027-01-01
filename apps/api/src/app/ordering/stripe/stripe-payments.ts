@@ -105,7 +105,13 @@ export class StripePayments implements Payments {
       idempotencyKey: this.keyOfThisTry('refund', paymentId),
       account: accountId.value(),
     });
-    await this.throwUnlessDone(response, (refusal) => refusal.hasCode(ALREADY_REFUNDED), (code) => new RefundRefusedError(paymentId, code));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!refusal.hasCode(ALREADY_REFUNDED)) {
+      throw refusal.asError((code) => new RefundRefusedError(paymentId, code));
+    }
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -147,16 +153,6 @@ export class StripePayments implements Payments {
 
   private keyOfThisTry(call: string, paymentId: PaymentId): string {
     return `${call}-${paymentId.value()}-${randomUUID()}`;
-  }
-
-  private async throwUnlessDone(response: Response, alreadyDone: (refusal: StripeRefusal) => boolean, refused: (code?: string) => Error): Promise<void> {
-    if (response.ok) {
-      return;
-    }
-    const refusal = await StripeRefusal.readFrom(response);
-    if (!alreadyDone(refusal)) {
-      throw refusal.asError(refused);
-    }
   }
 
   private async paymentIntent(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaymentIntent> {
