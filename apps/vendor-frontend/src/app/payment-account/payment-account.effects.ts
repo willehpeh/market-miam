@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
+import { catchError, concat, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, take, tap, withLatestFrom } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount, ServedPaymentAccount, StripeLink } from './payment-account';
@@ -21,7 +21,8 @@ import {
 } from './payment-account.state';
 
 const ASK_EVERY = 2_000;
-const GIVE_UP_AFTER = 30_000;
+const ASKS_BEFORE_SLOWING = 15;
+const THEN_ASK_EVERY = 10_000;
 
 @Injectable()
 export class PaymentAccountEffects {
@@ -109,10 +110,9 @@ export class PaymentAccountEffects {
   }
 
   private settledRegistration(): Observable<ServedPaymentAccount> {
-    return interval(ASK_EVERY).pipe(
+    return concat(interval(ASK_EVERY).pipe(take(ASKS_BEFORE_SLOWING)), interval(THEN_ASK_EVERY)).pipe(
       switchMap(() => this.paymentAccount.view()),
       first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
-      timeout({ first: GIVE_UP_AFTER }),
     );
   }
 }
