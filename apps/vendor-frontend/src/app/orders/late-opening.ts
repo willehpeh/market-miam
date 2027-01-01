@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { formatTime } from '../core/french-date';
+import { OrdersFacade } from './orders.facade';
 import { PauseLength } from './pause-length';
 
 @Component({
@@ -24,11 +25,17 @@ import { PauseLength } from './pause-length';
             <p id="late-opening-delay" class="basis-full pl-8 text-sm text-ink-soft">{{ delay().minutes() }} min après l’ouverture du marché</p>
           </div>
         </div>
+        <div class="grid grid-cols-[1fr_2fr] gap-2">
+          <button type="button" (click)="confirm(); sheet.close()">Confirmer</button>
+        </div>
       </div>
     </dialog>
   `,
 })
 export class LateOpening {
+  private readonly orders = inject(OrdersFacade);
+
+  readonly marketId = input.required<string>();
   readonly marketOpensAt = input.required<string>();
   readonly marketEndsAt = input<string>();
 
@@ -37,6 +44,10 @@ export class LateOpening {
 
   protected readonly marketOpening = computed(() => formatTime(this.marketOpensAt()));
   protected readonly delay = computed(() => new PauseLength(this.chosen(), this.marketOpensAt(), this.marketEndsAt()));
+
+  protected confirm(): void {
+    this.orders.pauseOnlineOrders(this.marketId(), this.delay().minutes());
+  }
 
   open(): void {
     this.sheet().nativeElement.showModal();
