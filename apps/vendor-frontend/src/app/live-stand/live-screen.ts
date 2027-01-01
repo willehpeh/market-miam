@@ -24,6 +24,7 @@ import { Now } from '../core/now';
 import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
 import { LateOpening } from '../orders/late-opening';
+import { OrdersHeld } from '../orders/orders-held';
 import { OrdersPaused } from '../orders/orders-paused';
 import { OnlineOrdersPause } from '../orders/online-orders-pause';
 import { OrderSoundConfig } from '../orders/order-sound-config';
@@ -34,7 +35,7 @@ import { Viewport } from '../core/viewport';
   selector: 'mm-live-screen',
   host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BilanDoor, Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, LateOpening, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
+  imports: [BilanDoor, Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, LateOpening, OrdersHeld, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -86,7 +87,9 @@ import { Viewport } from '../core/viewport';
         @if (takesOrders() && !onBoard()) {
           <mm-order-sound-config />
         }
-        @if (ordersPaused()) {
+        @if (ordersHeld()) {
+          <mm-orders-held [marketId]="marketDay.marketId()" (modify)="lateOpening()?.open()" />
+        } @else if (ordersPaused()) {
           <mm-orders-paused [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
         }
         @if (paymentsBlocked()) {
@@ -285,6 +288,7 @@ export class LiveScreen {
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
+  protected readonly ordersHeld = computed(() => this.paused() && (this.today()?.awaitsItsOpening() ?? false));
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   protected readonly onBoard = computed(() => this.viewport.isWide()() && this.showsOrders());
   protected readonly dishesAreInTheMenu = computed(() => this.showsOrders() && !this.onBoard());
