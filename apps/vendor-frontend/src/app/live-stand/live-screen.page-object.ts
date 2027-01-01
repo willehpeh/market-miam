@@ -651,6 +651,28 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
   }
 
+  queryLateOpeningBanner(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /commandes à partir de|ouverture manuelle/i });
+  }
+
+  queryModifyLateOpening(): HTMLElement | null {
+    const banner = this.queryLateOpeningBanner();
+    return banner && within(banner).queryByRole('button', { name: 'Modifier' });
+  }
+
+  modifyLateOpening(): this {
+    return this.press(screen.getByRole('button', { name: 'Modifier' }));
+  }
+
+  queryOpenOrdersNow(): HTMLElement | null {
+    const banner = this.queryLateOpeningBanner();
+    return banner && within(banner).queryByRole('button', { name: 'Ouvrir maintenant' });
+  }
+
+  openOrdersNow(): this {
+    return this.press(screen.getByRole('button', { name: 'Ouvrir maintenant' }));
+  }
+
   queryOrdersEndedBanner(): HTMLElement | null {
     return screen.queryByRole('region', { name: /fin des commandes/i });
   }
