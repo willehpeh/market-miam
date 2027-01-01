@@ -14,7 +14,9 @@ import {
   ListedOrder,
   OnlineOrdersPauseView,
   PauseForMinutes,
+  PauseLength,
   PauseOnlineOrders,
+  PauseUntilDayEnd,
   PauseUntilResumed,
   ResumeOnlineOrders,
 } from '@market-miam/ordering';
@@ -31,7 +33,7 @@ const TodaysOrdersQuery = z.object({ market: z.string() });
 
 const CodeEntryRequest = z.object({ code: z.string() });
 
-const PauseRequest = z.object({ minutes: z.number().optional() });
+const PauseRequest = z.object({ minutes: z.number().optional(), until: z.literal('day-end').optional() });
 
 @Controller('orders')
 @UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, OrderNotPaidFilter, TooManyAttemptsFilter)
@@ -58,11 +60,18 @@ export class OrdersController {
   pause(
     @CurrentVendor() vendor: VerifiedVendor,
     @Param('marketId') marketId: string,
-    @Body(shapeOf(PauseRequest)) { minutes }: z.infer<typeof PauseRequest>,
+    @Body(shapeOf(PauseRequest)) request: z.infer<typeof PauseRequest>,
   ): Promise<void> {
     return this.commands.execute(
-      new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), minutes === undefined ? new PauseUntilResumed() : new PauseForMinutes(minutes)),
+      new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), this.lengthAskedBy(request)),
     );
+  }
+
+  private lengthAskedBy({ minutes, until }: z.infer<typeof PauseRequest>): PauseLength {
+    if (until === 'day-end') {
+      return new PauseUntilDayEnd();
+    }
+    return minutes === undefined ? new PauseUntilResumed() : new PauseForMinutes(minutes);
   }
 
   @Post('today/:marketId/resume')
