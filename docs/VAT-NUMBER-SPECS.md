@@ -51,6 +51,22 @@ Vendor app:
 11. An invalid number is flagged by role and nothing is saved.
 12. Feature spec: the number travels in the save and comes back on load.
 
+## Where the build stands
+
+The twelve specs are built on the branch; nothing is on `main`. CI's steps on the affected projects, the container
+specs and the scenarios passed on 2027-01-01. How it was built, for the owner to question:
+
+- the command takes the number as the vendor typed it; `VatNumber` refuses a wrong shape with
+  `InvalidVatNumberError` and another business's SIREN with `VatNumberOfAnotherSirenError`; a vendor charging VAT
+  with none is refused with `MissingVatNumberError`. The api answers each as a 400, through the existing filter
+- the api no longer computes a number: `Siret.vatNumber()` is gone, the form computes the prefill
+- the route's body must carry `vatNumber`, a number or null: a vendor app loaded before the deploy and saving after
+  it is refused until reloaded
+- in the form, a number the vendor never touched is held as "follows the SIRET"; an emptied field is an edit, and is
+  refused
+- the reds of specs 2 to 6, and of 8 to 11, were each written and seen failing together, then turned green together
+- two small functions remain beside the form, choosing the computed number or the typed one
+
 At the end: a refactor sweep; `docs/MENTIONS-LEGALES-PLAN.md` and ADR 0080 amended where they say the number is
 derived; this file and the item deleted.
 
