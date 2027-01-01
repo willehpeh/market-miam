@@ -40,7 +40,7 @@ import { ReopenStand } from './reopen-stand';
           <mm-closed-notice />
           <mm-reopen-stand (reopen)="reopen.emit(card.day)" />
         } @else {
-          <a [routerLink]="card.link" class="btn-link mt-4">
+          <a [routerLink]="card.link" class="mt-4" [class]="card.actionLook">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
             {{ card.action }}
             @if (card.day.isToday() && newOrders().get(card.day.marketId()); as count) {
@@ -76,14 +76,16 @@ export class MarketDayCards {
   // on a market morning wants the morning.
   readonly cards = computed(() => {
     const days = this.days().filter(day => !day.isAbsent());
+    const todays = days.filter(day => day.isToday());
     const next = days.find(day => !day.isToday());
+    const aMarketRunsToday = todays.some(today => !today.isClosed());
     return [
-      ...days.filter(day => day.isToday()).map(today => this.cardFor("Aujourd'hui", today)),
-      ...(next ? [this.cardFor('Prochain marché', next)] : []),
+      ...todays.map(today => this.cardFor("Aujourd'hui", today, 'btn-link')),
+      ...(next ? [this.cardFor('Prochain marché', next, aMarketRunsToday ? 'quiet no-underline' : 'btn-link')] : []),
     ];
   });
 
-  private cardFor(heading: string, day: MarketDay) {
+  private cardFor(heading: string, day: MarketDay, actionLook: string) {
     const items = day.menuItemIds().length;
     // The doorway flips on planning plus the server-said today, never the clock alone
     // (decisions 27, 42) — so it leads to the live screen from midnight, not from startTime.
@@ -94,6 +96,7 @@ export class MarketDayCards {
       menu: items ? `${items} plat${items > 1 ? 's' : ''} au menu` : 'Aucun plat au menu',
       action: live ? 'Suivre le marché' : items ? 'Modifier le menu' : 'Planifier le menu',
       link: ['/dashboard/market', day.marketId(), day.date(), live ? 'live' : 'menu'],
+      actionLook,
     };
   }
 }
