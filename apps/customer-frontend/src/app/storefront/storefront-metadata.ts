@@ -7,8 +7,11 @@ const SITE_NAME = 'Market Miam';
 const DEFAULT_TITLE = 'Votre marchand';
 const DEFAULT_DESCRIPTION = 'Retrouvez votre traiteur de marché sur Market Miam.';
 
+export type PageShown = { address: string; indexed: boolean; title?: string };
+
 type Card = {
   indexed: boolean;
+  pageTitle: string;
   title: string;
   description: string;
   imageUrl: string | null;
@@ -25,32 +28,35 @@ export class StorefrontMetadata {
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  set(storefront: StorefrontViewModel | null, origin: string, indexed = true): void {
-    this.apply(this.cardFor(storefront, origin, indexed));
+  set(storefront: StorefrontViewModel | null, page: PageShown): void {
+    this.apply(this.cardFor(storefront, page));
   }
 
-  private cardFor(storefront: StorefrontViewModel | null, origin: string, indexed: boolean): Card {
+  private cardFor(storefront: StorefrontViewModel | null, { address, indexed, title }: PageShown): Card {
     if (!storefront) {
-      return { indexed, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, imageUrl: null, url: origin };
+      return { indexed, pageTitle: DEFAULT_TITLE, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, imageUrl: null, url: address };
     }
     if (storefront.status === 'coming-soon') {
       const name = storefront.name ?? DEFAULT_TITLE;
-      return { indexed: false, title: name, description: `${name} arrive bientôt sur Market Miam.`, imageUrl: null, url: origin };
+      return { indexed: false, pageTitle: name, title: name, description: `${name} arrive bientôt sur Market Miam.`, imageUrl: null, url: address };
     }
     return {
       indexed,
+      pageTitle: title ? `${title} · ${storefront.name}` : `${storefront.name} · ${SITE_NAME}`,
       title: storefront.name,
       description: storefront.description || `Découvrez le stand de ${storefront.name} et ses prochains marchés sur Market Miam.`,
       imageUrl: storefront.socialImageUrl,
-      url: origin,
+      url: address,
     };
   }
 
   private apply(card: Card): void {
-    if (!card.indexed) {
+    if (card.indexed) {
+      this.meta.removeTag('name="robots"');
+    } else {
       this.meta.updateTag({ name: 'robots', content: 'noindex' });
     }
-    this.title.setTitle(card.title);
+    this.title.setTitle(card.pageTitle);
     // og:url is what a share preview reads; rel=canonical is what a crawler indexes on.
     // Both pages carry the same card, so without this they compete for one entry.
     this.setCanonical(card.url);
