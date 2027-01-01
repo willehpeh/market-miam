@@ -98,7 +98,7 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
    accounts destination sends since 2026-12-31, on the owner's word. An account never onboarded was closed; one with
    card payments active not tried
 2. the VAT number entered by a vendor charging VAT, prefilled from their SIRET, in the legal identity form
-   (grilled and specified 2027-01-01, `docs/VAT-NUMBER-SPECS.md`, wordings and mock-up agreed; the next to build);
+   (`docs/VAT-NUMBER-SPECS.md`; built on `claude/peaceful-turing-pm3baa`, to land when the owner says);
    the live client enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
 3. a view rebuilt by a migration, refilled by the old version still running during the deploy, in the old shape: a
    versioned checkpoint and table, or the rewind once the old instance is gone. Before the next migration that rewinds
