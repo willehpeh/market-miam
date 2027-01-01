@@ -81,7 +81,7 @@ import { Viewport } from '../core/viewport';
           <mm-order-sound-config />
         }
         @if (ordersPaused()) {
-          <mm-orders-paused [marketId]="marketDay.marketId()" />
+          <mm-orders-paused [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
         }
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
