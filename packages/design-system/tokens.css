@@ -43,6 +43,7 @@
 
   /* ---- type ---- */
   --mm-font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mm-font-display: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --mm-font-mono: "Space Mono", ui-monospace, monospace;
 }
 
