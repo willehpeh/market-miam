@@ -147,26 +147,13 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
     alarm for a payment account registration left open beyond a few minutes, which only Stripe's confirmation or a
     failure ends: the vendor waits meanwhile (decided 2027-01-01)
 
-10. the new look's layout, screen by screen (decided 2027-01-01; not ranked yet, to rank once the first screens are
-   compared). Its tokens, fonts and logo are in: the vendor app in the *stand* palette, the customer app still
-   terracotta. The rule for the vendor app, decided the same day on the owner's phone, where a first all-green version
-   could not be read: green is a screen's next action and nothing else, yellow waits, red stops, every accent is ink,
-   on a slightly cold grey. Each real screen is captured as it now looks, set beside
-   a proposal drawn on its real markup, and decided on its own, the vendor's live screen first, then the rest of the
-   vendor app, then the storefront; no second layout kept behind a theme. Mock-ups, drawn on older wireframes, and the
-   screenshots of the real pages: [canvas](https://claude.ai/artifact/13986yoAfYewj8Yztvb4hi). Already decided for the
-   live screen, and built: *Saisir un code* in ink, *Prête* the filled button, a request's edge yellow, a paid ticket
-   framed in the action's green with its thick left edge, ready orders framed the same, the valid code on a white
-   card. Open on it: its section headings as real headings and its order numbers heavier, drawn and not decided;
-   whether a paid ticket's frame, pill and button are one green too many; the tablet's counter board and the rest of
-   the vendor app, never looked at since their accents turned ink.
-   Found on the way, each to decide with its screen: headings at weight 800, as drawn, where the templates set 700;
-   15 fixed corner sizes (`rounded-2xl` and the like, the order tickets among them) that ignore the card's radius;
-   the pickup code's pairs closer together since the mono left; photos and a switch on the sold-out dishes' rows;
-   Space Mono's files still emitted into both apps' builds, unrequested, while `fonts.css` declares them for the
-   admin app and the website; the old terracotta `#c0562f` still written in the order emails' button
-   (`email-page.ts`) and the printed QR code (`branded-qr-code.ts`). The website keeps the current look: its own item
-   once this one is scoped
+10. the new look's layout, screen by screen (`docs/NEW-LOOK-LAYOUT-SPECS.md`; decided 2027-01-01, not ranked yet,
+   to rank once the first screens are compared). Its tokens, fonts and logo are in. In the vendor app green is a
+   screen's next action and nothing else. The vendor's live screen is grilled: seven slices agreed, none built, one
+   of them test-first (sold-out dishes as one list of switches). The rest of the vendor app, then the storefront, are
+   grilled in the same way, each screen rendered as it is live before anything is proposed: neither has been looked
+   at since the palette changed. A change of colour is seen on the owner's phone before the next is built on it. The
+   website keeps the current look: its own item once this one is scoped
 
 ## Nice to have
 
