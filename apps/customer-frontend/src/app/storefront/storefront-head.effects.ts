@@ -4,10 +4,10 @@ import { createEffect } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { combineLatest, filter, map, Observable, tap } from 'rxjs';
 import { StorefrontHost } from '../core/storefront-host';
-import { StorefrontMetadata } from './storefront-metadata';
+import { PageShown, StorefrontMetadata } from './storefront-metadata';
 import { storefrontFeature } from './storefront.state';
 
-type PageShown = { address: string; indexed: boolean };
+
 
 @Injectable()
 export class StorefrontHeadEffects {
@@ -19,7 +19,7 @@ export class StorefrontHeadEffects {
   describeEachPage$ = createEffect(
     () =>
       combineLatest([this.store.select(storefrontFeature.selectView), this.pagesShown()]).pipe(
-        tap(([storefront, page]) => this.metadata.set(storefront, page.address, page.indexed)),
+        tap(([storefront, page]) => this.metadata.set(storefront, page)),
       ),
     { dispatch: false },
   );
@@ -28,7 +28,7 @@ export class StorefrontHeadEffects {
     return this.router.events.pipe(
       filter((event) => event.type === EventType.NavigationEnd),
       map(() => this.router.routerState.snapshot),
-      map((shown) => ({ address: this.addressOf(shown.url), indexed: this.indexed(shown.root) })),
+      map((shown) => ({ address: this.addressOf(shown.url), ...this.deepest(shown.root) })),
     );
   }
 
@@ -37,7 +37,7 @@ export class StorefrontHeadEffects {
     return path === '/' ? this.origin : `${this.origin}${path}`;
   }
 
-  private indexed(route: ActivatedRouteSnapshot): boolean {
-    return route.firstChild ? this.indexed(route.firstChild) : route.data['indexed'] !== false;
+  private deepest(route: ActivatedRouteSnapshot): Pick<PageShown, 'indexed' | 'title'> {
+    return route.firstChild ? this.deepest(route.firstChild) : { indexed: route.data['indexed'] !== false, title: route.data['title'] };
   }
 }

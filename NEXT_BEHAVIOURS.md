@@ -124,40 +124,30 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
      list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
      section always shown; a row and its *Erase*; the unreadable state
    - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-4. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
-    the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-5. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
-    on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
-    span and the health route do report it. Telling a conflict from another failure there needs either the error's
-    class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-6. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+4. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-7. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+5. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
-8. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
+6. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
     until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
-    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
-    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
-    without a reload
-10. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+7. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-11. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+8. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-12. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+9. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
     fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
     times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an
     alarm for a payment account registration left open beyond a few minutes, which only Stripe's confirmation or a
     failure ends: the vendor waits meanwhile (decided 2027-01-01)
 
-14. the new look's layout, screen by screen (decided 2027-01-01; not ranked yet, to rank once the first screens are
+10. the new look's layout, screen by screen (decided 2027-01-01; not ranked yet, to rank once the first screens are
    compared). Its tokens, fonts and logo are in: the vendor app in the *stand* palette, the customer app still
    terracotta. The rule for the vendor app, decided the same day on the owner's phone, where a first all-green version
    could not be read: green is a screen's next action and nothing else, yellow waits, red stops, every accent is ink,
