@@ -9,7 +9,7 @@ import { LogoutButton } from './auth/logout-button';
   template: `
     <div class="grid min-h-svh grid-cols-1 grid-rows-[auto_1fr_auto] has-[mm-live-screen]:grid-rows-[1fr_auto] has-[mm-live-screen]:[&>header]:hidden has-[mm-counter-board]:[&>footer]:hidden">
       <header class="sticky top-0 z-40 flex h-15 items-center justify-between px-6 bg-surface">
-        <img src="assets/logo-green.svg" alt="Market Miam" class="h-6 w-auto rounded-2xl">
+        <img src="assets/logo-transparent.png" alt="Market Miam" class="h-6 w-auto rounded-2xl">
         @if (signedIn()) {
           <mm-logout-button />
         }
