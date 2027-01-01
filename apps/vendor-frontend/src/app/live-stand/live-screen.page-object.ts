@@ -61,11 +61,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   querySoundSwitch(): HTMLElement | null {
-    return screen.queryByRole('switch');
+    return screen.queryByRole('switch', { name: /son/i });
   }
 
   switchSound(): this {
-    return this.press(screen.getByRole('switch'));
+    return this.press(screen.getByRole('switch', { name: /son/i }));
   }
 
   header(): HTMLElement {
@@ -475,28 +475,18 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   dish(name: string): HTMLElement {
-    return screen.getByRole('button', { name });
+    return screen.getByRole('switch', { name });
   }
 
   queryDish(name: string): HTMLElement | null {
-    return screen.queryByRole('button', { name });
+    return screen.queryByRole('switch', { name });
   }
 
-  private soldOutGroup(): HTMLElement {
-    return screen.getByRole('region', { name: /épuisé/i });
-  }
-
-  querySoldOutGroup(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /épuisé/i });
-  }
-
-  soldOutDish(name: string): HTMLElement {
-    return within(this.soldOutGroup()).getByRole('button', { name });
-  }
-
-  querySoldOutDish(name: string): HTMLElement | null {
-    const group = this.querySoldOutGroup();
-    return group && within(group).queryByRole('button', { name });
+  menuSwitches(): { dish: string | null; onSale: boolean }[] {
+    return screen
+      .queryAllByRole('switch')
+      .filter((row) => row.hasAttribute('data-item'))
+      .map((row) => ({ dish: row.textContent.trim(), onSale: row.getAttribute('aria-checked') === 'true' }));
   }
 
   markSoldOut(dish: string): this {
@@ -504,7 +494,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   restore(dish: string): this {
-    return this.press(this.soldOutDish(dish));
+    return this.press(this.dish(dish));
   }
 
   editMenuLink(): HTMLElement {
