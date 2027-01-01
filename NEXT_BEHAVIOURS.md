@@ -136,10 +136,9 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
     events, covers only the api and can lose a crash's last lines
 6. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
     until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-7. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
-    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
-    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
-    without a reload
+7. the storefront's page titles (grilled and specified 2027-01-01, `docs/STOREFRONT-TITLES-SPECS.md`; the next to
+    build): a title of its own for each page of a stall, the shared card keeping the stall's name, and `noindex` taken
+    off when a visitor moves from a page kept out to one indexed without a reload
 8. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
