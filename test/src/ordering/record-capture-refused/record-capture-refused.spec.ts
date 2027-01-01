@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { OrderBooks, RecordCaptureRefused, RecordCaptureRefusedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+import { captureRefused, orderAccepted, orderBookStream, orderLeftUnpaid, orderPlaced } from '../order-events';
 
 describe('Record Capture Refused', () => {
   let store: InMemoryEventStore;
@@ -34,5 +34,13 @@ describe('Record Capture Refused', () => {
         payload: { orderId: 'order-id', marketId: 'market-id', date: '2026-11-21', paymentId: 'pi_test_1', accountId: 'acct_test_1', leftUnpaidAt: '2026-11-21T11:45:07.000Z' },
       }),
     ]);
+  });
+
+  it('records nothing when the same refusal is recorded again', async () => {
+    given(orderPlaced(), orderAccepted(), captureRefused(), orderLeftUnpaid());
+
+    await recordCaptureRefused();
+
+    expect(store.newEvents()).toEqual([]);
   });
 });

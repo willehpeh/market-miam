@@ -5,7 +5,7 @@ import { RefusalReason } from './refusal-reason';
 export class UnplacedOrder implements CheckedOutOrder {
   constructor(private readonly _reason: RefusalReason) {}
 
-  isAccepted(): boolean {
+  awaitsPayment(): boolean {
     return false;
   }
 

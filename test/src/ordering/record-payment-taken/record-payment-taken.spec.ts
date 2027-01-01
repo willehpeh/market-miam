@@ -13,7 +13,9 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
+  captureRefused,
   dayClosedByHand,
+  orderLeftUnpaid,
   orderAccepted,
   orderBookStream,
   orderCancelled,
@@ -137,6 +139,7 @@ describe('Record Payment Taken', () => {
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],
     ['refused by closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
+    ['left unpaid', [orderPlaced(), orderAccepted(), captureRefused(), orderLeftUnpaid()]],
     ['not placed', [orderNotPlaced()]],
   ])('records only a payment captured by hand on an order %s', async (_, history) => {
     given(...history);
