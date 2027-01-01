@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild, viewChildren } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -161,18 +161,26 @@ import { Viewport } from '../core/viewport';
       <ng-template #dishes let-marketDay>
         <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
         <ul class="mt-6 space-y-2">
-          @for (item of active(); track item.key()) {
-            @let refused = waitingFor(item);
+          @for (item of offerings(); track item.key()) {
+            @let soldOut = isSoldOut(item);
+            @let refused = soldOut ? 0 : waitingFor(item);
             <li>
               <button
-                #row
                 type="button"
-                class="w-full rounded-card border border-line bg-surface p-3 text-left font-bold text-ink"
+                role="switch"
+                class="w-full justify-between gap-3 rounded-card border border-line p-3 text-left font-bold shadow-none"
+                [class]="soldOut ? 'bg-surface-sunk text-muted hover:bg-surface-sunk' : 'bg-surface text-ink hover:bg-surface'"
+                [attr.aria-checked]="!soldOut"
                 [attr.data-item]="item.key()"
                 [attr.aria-describedby]="refused ? 'refuses-' + $index : null"
-                (click)="markSoldOut(item, marketDay)"
+                (click)="soldOut ? markAvailable(item, marketDay) : markSoldOut(item, marketDay)"
               >
-                {{ item.name() }}
+                <span class="min-w-0 grow">{{ item.name() }}</span>
+                <span
+                  aria-hidden="true"
+                  class="relative h-7 w-12 shrink-0 rounded-full transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-6 before:rounded-full before:bg-white before:transition-transform"
+                  [class]="soldOut ? 'bg-line-strong' : 'bg-brand before:translate-x-5'"
+                ></span>
               </button>
               @if (refused) {
                 <p [id]="'refuses-' + $index" class="px-3 pt-1 text-sm text-ink-soft">Refuse {{ refused }} {{ refused > 1 ? 'commandes' : 'commande' }} en attente</p>
@@ -180,27 +188,6 @@ import { Viewport } from '../core/viewport';
             </li>
           }
         </ul>
-
-        @if (epuises().length) {
-          <section class="mt-8" aria-labelledby="epuises-heading">
-            <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
-            <ul class="mt-3 space-y-2">
-              @for (item of epuises(); track item.key()) {
-                <li>
-                  <button
-                    #row
-                    type="button"
-                    class="w-full rounded-card border border-line bg-surface-sunk p-3 text-left font-bold text-muted"
-                    [attr.data-item]="item.key()"
-                    (click)="markAvailable(item, marketDay)"
-                  >
-                    {{ item.name() }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </section>
-        }
 
         @if (!dishesAreInTheMenu()) {
           <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
@@ -298,20 +285,17 @@ export class LiveScreen {
 
   private readonly daysMenu = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
 
-  private readonly offerings = computed(() => {
+  protected readonly offerings = computed(() => {
     const day = this.occurrence();
     return day ? this.daysMenu().flatMap((dish) => day.offeringsOf(dish)) : [];
   });
 
   protected readonly judged = computed(() => this.occurrence()?.isJudged(this.daysMenu()) ?? false);
 
-  readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
   readonly epuises = computed(() => this.offerings().filter((item) => this.isSoldOut(item)));
 
   readonly note = signal('');
 
-  private readonly dishRows = viewChildren<ElementRef<HTMLButtonElement>>('row');
-  private readonly injector = inject(Injector);
 
   constructor() {
     this.reask();
@@ -339,7 +323,7 @@ export class LiveScreen {
     this.orders.load(this.marketId);
   }
 
-  private isSoldOut(item: Offering): boolean {
+  protected isSoldOut(item: Offering): boolean {
     const day = this.occurrence();
     return day ? item.isSoldOutOn(day) : false;
   }
@@ -368,19 +352,10 @@ export class LiveScreen {
   markSoldOut(item: Offering, day: MarketDay): void {
     item.markSoldOut(this.marketDays, day);
     this.note.set(`${item.name()} épuisé`);
-    this.focusRowOnceMoved(item.key());
   }
 
   markAvailable(item: Offering, day: MarketDay): void {
     item.markAvailable(this.marketDays, day);
     this.note.set(`${item.name()} disponible`);
-    this.focusRowOnceMoved(item.key());
-  }
-
-  private focusRowOnceMoved(key: string): void {
-    afterNextRender(
-      { write: () => this.dishRows().find((row) => row.nativeElement.dataset['item'] === key)?.nativeElement.focus() },
-      { injector: this.injector },
-    );
   }
 }

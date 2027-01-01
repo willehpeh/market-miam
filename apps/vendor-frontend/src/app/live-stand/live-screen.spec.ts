@@ -845,7 +845,7 @@ describe('LiveScreen', () => {
 
     page.openOtherActions().openDishes();
 
-    expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
+    expect(within(page.dishesDrawer()).getByRole('switch', { name: 'Bourguignon' })).toBeInTheDocument();
   });
 
   it('says of a dish, before it is marked sold out, how many waiting orders naming it would be refused', async () => {
@@ -860,7 +860,7 @@ describe('LiveScreen', () => {
 
     page.openOtherActions().openDishes();
 
-    expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toHaveAccessibleDescription(/\b2\b/);
+    expect(within(page.dishesDrawer()).getByRole('switch', { name: 'Bourguignon' })).toHaveAccessibleDescription(/\b2\b/);
   });
 
   it('counts in the menu the dishes sold out', async () => {
@@ -983,7 +983,7 @@ describe('LiveScreen', () => {
     catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin')),
   });
 
-  it('marks a dish sold out with one tap, the row moving as the receipt', async () => {
+  it('marks a dish sold out with one tap, its switch turning off', async () => {
     const { marketDays, catalogue } = aLiveDay();
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
 
@@ -992,10 +992,10 @@ describe('LiveScreen', () => {
     expect(marketDays.availabilityChanges).toEqual([
       { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', soldOut: true },
     ]);
-    expect(page.soldOutDish('Bourguignon')).toBeTruthy();
+    expect(page.dish('Bourguignon')).not.toBeChecked();
   });
 
-  it('restores a dish with a tap inside the épuisé group', async () => {
+  it('restores a dish sold out with a tap, its switch turning on', async () => {
     const { marketDays, catalogue } = aLiveDay(['item-2']);
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
 
@@ -1004,7 +1004,7 @@ describe('LiveScreen', () => {
     expect(marketDays.availabilityChanges).toEqual([
       { marketId: 'market-1', date: '2026-08-15', itemId: 'item-2', soldOut: false },
     ]);
-    expect(page.querySoldOutGroup()).toBeNull();
+    expect(page.dish('Tatin')).toBeChecked();
   });
 
   it('keeps a dish marked sold out in its place in the menu, its switch off, the others’ on', async () => {
@@ -1022,20 +1022,14 @@ describe('LiveScreen', () => {
     ]);
   });
 
-  it('splits the rows: sold-out dishes sit in the épuisé group, not the active list', async () => {
+  it('opens a dish the day reports sold out with its switch off, the others’ on', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-1']));
 
-    expect(page.soldOutDish('Bourguignon')).toBeTruthy();
-    expect(page.querySoldOutDish('Tatin')).toBeNull();
+    expect(page.dish('Bourguignon')).not.toBeChecked();
+    expect(page.dish('Tatin')).toBeChecked();
   });
 
-  it('keeps the épuisé group off the screen while everything is available', async () => {
-    const page = await LiveScreenPageObject.render(aLiveDay());
-
-    expect(page.querySoldOutGroup()).toBeNull();
-  });
-
-  it('announces the move', async () => {
+  it('announces a dish marked sold out, and one restored', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay());
 
     page.markSoldOut('Bourguignon');
@@ -1052,14 +1046,6 @@ describe('LiveScreen', () => {
     });
 
     expect(page.header()).toHaveTextContent(/en direct/i);
-  });
-
-  it('moves focus with the row it moved', async () => {
-    const page = await LiveScreenPageObject.render(aLiveDay());
-
-    page.markSoldOut('Bourguignon');
-
-    await waitFor(() => expect(page.soldOutDish('Bourguignon')).toHaveFocus());
   });
 
   it('closes the stand with a tap at the foot', async () => {
@@ -1116,7 +1102,7 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], shut));
 
     expect(page.queryDish('Bourguignon')).toBeNull();
-    expect(page.querySoldOutGroup()).toBeNull();
+    expect(page.queryDish('Tatin')).toBeNull();
   });
 
   it('asks again when the tab comes back', async () => {
@@ -1148,7 +1134,7 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], { phase: 'over' }));
 
     expect(page.queryDish('Bourguignon')).toBeNull();
-    expect(page.querySoldOutGroup()).toBeNull();
+    expect(page.queryDish('Tatin')).toBeNull();
   });
 
   it('says the market is over once the clock has ended the day', async () => {
@@ -1559,7 +1545,7 @@ describe('LiveScreen', () => {
     expect(page.queryDish('Samoussas · 12 pièces')).toBeNull();
   });
 
-  it('marks a variant sold out with one tap, its row moving under Épuisés, the dish’s other variants staying', async () => {
+  it('marks a variant sold out with one tap, its switch turning off, the dish’s other variants staying on sale', async () => {
     const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'] }));
     const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
 
@@ -1568,11 +1554,11 @@ describe('LiveScreen', () => {
     expect(marketDays.variantAvailabilityChanges).toEqual([
       { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: true },
     ]);
-    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeInTheDocument();
-    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeNull();
+    expect(page.dish('Samoussas · 6 pièces')).not.toBeChecked();
+    expect(page.dish('Samoussas · 12 pièces')).toBeChecked();
   });
 
-  it('restores a sold-out variant with a tap inside the épuisé group', async () => {
+  it('restores a sold-out variant with a tap, its switch turning on', async () => {
     const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'], soldOutVariantIds: { 'item-1': ['six'] } }));
     const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
 
@@ -1581,20 +1567,20 @@ describe('LiveScreen', () => {
     expect(marketDays.variantAvailabilityChanges).toEqual([
       { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: false },
     ]);
-    expect(page.querySoldOutGroup()).toBeNull();
+    expect(page.dish('Samoussas · 6 pièces')).toBeChecked();
   });
 
-  it('opens a variant the day reports sold out under Épuisés, the dish’s other variants staying', async () => {
+  it('opens a variant the day reports sold out with its switch off, the dish’s other variants staying on sale', async () => {
     const page = await LiveScreenPageObject.render({
       marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'], soldOutVariantIds: { 'item-1': ['twelve'] } })),
       catalogue: catalogueOf(samoussas()),
     });
 
-    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeInTheDocument();
-    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeNull();
+    expect(page.dish('Samoussas · 12 pièces')).not.toBeChecked();
+    expect(page.dish('Samoussas · 6 pièces')).toBeChecked();
   });
 
-  it('moves focus with the variant’s row, announcing the move', async () => {
+  it('announces a variant marked sold out', async () => {
     const page = await LiveScreenPageObject.render({
       marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'] })),
       catalogue: catalogueOf(samoussas()),
@@ -1602,7 +1588,6 @@ describe('LiveScreen', () => {
 
     page.markSoldOut('Samoussas · 6 pièces');
 
-    await waitFor(() => expect(page.querySoldOutDish('Samoussas · 6 pièces')).toHaveFocus());
     expect(screen.getByText('Samoussas · 6 pièces épuisé')).toBeTruthy();
   });
 
@@ -2118,7 +2103,7 @@ describe('LiveScreen', () => {
 
       page.openDishes();
 
-      expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
+      expect(within(page.dishesDrawer()).getByRole('switch', { name: 'Bourguignon' })).toBeInTheDocument();
       expect(within(page.dishesDrawer()).getByRole('link', { name: 'Modifier le menu' })).toBeInTheDocument();
     });
 
