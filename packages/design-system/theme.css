@@ -24,6 +24,9 @@
   --color-brand-deep:   var(--mm-brand-deep);
   --color-brand-soft:   var(--mm-brand-soft);
 
+  --color-action:       var(--mm-action);
+  --color-action-deep:  var(--mm-action-deep);
+
   --color-canvas:       var(--mm-canvas);
   --color-surface:      var(--mm-surface);
   --color-surface-sunk: var(--mm-surface-sunk);
@@ -88,8 +91,8 @@
   input[type="button"],
   input[type="submit"],
   input[type="reset"] {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
-    @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none font-bold;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-button bg-action px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
+    @apply hover:bg-action-deep active:bg-action-deep active:scale-[0.98] active:shadow-none font-bold;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     @apply disabled:pointer-events-none disabled:opacity-50;
   }
@@ -136,8 +139,8 @@
   }
   /* anchors dressed as buttons — the base layer above only reaches <button> */
   .btn-link {
-    @apply inline-flex items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
-    @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-action px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
+    @apply hover:bg-action-deep active:bg-action-deep active:scale-[0.98] active:shadow-none;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-link-alt {
