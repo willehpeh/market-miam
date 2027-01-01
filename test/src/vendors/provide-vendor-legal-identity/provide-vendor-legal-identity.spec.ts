@@ -115,6 +115,42 @@ describe('Provide Vendor Legal Identity', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it.each([
+    { scenario: 'the SIREN of another business', vatNumber: 'FR44732829321', error: 'VatNumberOfAnotherSirenError' },
+    { scenario: 'no FR in front', vatNumber: 'DE44732829320', error: 'InvalidVatNumberError' },
+    { scenario: 'a digit missing', vatNumber: 'FR4473282932', error: 'InvalidVatNumberError' },
+    { scenario: 'a key that is not two letters or digits', vatNumber: 'FR4-732829320', error: 'InvalidVatNumberError' },
+    { scenario: 'nothing in it', vatNumber: '  ', error: 'InvalidVatNumberError' },
+  ])('rejects a TVA number with $scenario, recording nothing', async ({ vatNumber, error }) => {
+    registerVendor();
+
+    await expect(handler.execute(TestProvideVendorLegalIdentity.with({ vatNumber }))).rejects.toMatchObject({ name: error });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a vendor charging VAT who provides no TVA number, recording nothing', async () => {
+    registerVendor();
+
+    await expect(handler.execute(TestProvideVendorLegalIdentity.with({ vatNumber: null }))).rejects.toMatchObject({ name: 'MissingVatNumberError' });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('accepts a TVA number typed with spaces and in lower case, recording it without spaces, in upper case', async () => {
+    registerVendor();
+
+    await handler.execute(TestProvideVendorLegalIdentity.with({ vatNumber: 'fr 1a 732 829 320' }));
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ vatNumber: 'FR1A732829320' }) })]);
+  });
+
+  it('ignores the TVA number sent by a vendor under the franchise en base, whatever it is', async () => {
+    registerVendor();
+
+    await handler.execute(TestProvideVendorLegalIdentity.with({ vatRegime: 'franchise', vatNumber: 'not a number' }));
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ vatNumber: null }) })]);
+  });
+
   it('accepts a SIRET typed with spaces, recording it without them', async () => {
     registerVendor();
 

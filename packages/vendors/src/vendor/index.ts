@@ -12,4 +12,5 @@ export * from './vendor-not-registered.error';
 export * from './vendor-erased.error';
 export * from './vendor-not-erased.error';
 export * from './vendor-not-invited.error';
-export { InvalidVatRegimeError } from './vat-regime';
+export { InvalidVatRegimeError, MissingVatNumberError } from './vat-regime';
+export { InvalidVatNumberError, VatNumberOfAnotherSirenError } from './vat-number';
