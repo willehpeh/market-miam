@@ -11,7 +11,7 @@
    maps them into Tailwind's @theme so utilities generate. Plain-CSS consumers
    (Astro website) import tokens.css directly.
 
-   Fonts (Hanken Grotesk + Space Mono) are self-hosted: import fonts.css too,
+   Fonts (Hanken Grotesk, Bricolage Grotesque for headings, Space Mono) are self-hosted: import fonts.css too,
    from the same place. Nothing loads them from a CDN.
 
    ============================================================================ */
@@ -48,6 +48,7 @@
   --color-danger-soft:   var(--mm-danger-soft);
 
   --font-sans: var(--mm-font-sans);
+  --font-display: var(--mm-font-display);
   --font-mono: var(--mm-font-mono);
 
   /* ---- Tailwind-only knobs (no plain-CSS consumer) ---- */
@@ -80,7 +81,7 @@
   h4,
   h5,
   h6 {
-    @apply font-bold tracking-tight;
+    @apply font-display font-bold tracking-tight;
   }
 
   button,
