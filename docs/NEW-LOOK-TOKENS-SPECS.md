@@ -51,8 +51,10 @@ throwaway spec of `CLAUDE.md`.
 | canvas, surface, surface-sunk | `#f4f7f2`, `#ffffff`, `#f4f7f2` |
 | ink, ink-soft, muted, placeholder | `#14201a`, `#4b5a50`, `#4b5a50`, `#5d6c62` |
 | line, line-strong | `#dfe6dc`, `#cfd8cb` |
-| success, success-soft | `#1f7a4d`, `#d5ead9` |
+| success, success-soft | `#14532f`, `#d5ead9` |
 | warn, warn-soft | `#7a5a00`, `#ffd84d` |
-| danger, danger-soft | `#d42e16`, `#fbe0db` |
+| danger, danger-soft | `#b32712`, `#fbe0db` |
 
-The values the screenshots on the canvas were made with; the contrast test decides which survive.
+As the contrast test left them: success and danger darkened from the values drawn on the canvas. The terracotta
+palette changed too (decided 2027-01-01): brand `#c0562f` to `#af4e2b`, warn `#a06a16` to `#926014`, three of its
+pairs having read under 4.5:1.
