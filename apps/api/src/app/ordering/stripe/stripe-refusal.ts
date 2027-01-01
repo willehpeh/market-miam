@@ -28,6 +28,10 @@ export class StripeRefusal {
     return refusal(this.answer.error.code);
   }
 
+  noteAs(name: string, about: Attributes): void {
+    tracer.startSpan(name, { attributes: about }).end();
+  }
+
   recordAs(name: string, slug: string, about: Attributes): void {
     tracer
       .startSpan(name, {
