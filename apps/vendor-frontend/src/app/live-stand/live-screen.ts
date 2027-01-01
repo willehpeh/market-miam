@@ -127,7 +127,7 @@ import { Viewport } from '../core/viewport';
             </section>
             @if (dishesOpen()) {
               <section role="dialog" aria-modal="true" aria-labelledby="dishes-heading" class="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-canvas">
-                <div class="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-surface py-3 pr-4 pl-6">
+                <div class="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-line bg-surface py-3 pr-4 pl-6">
                   <h2 id="dishes-heading" class="text-xl font-bold text-ink">Plats épuisés</h2>
                   <button type="button" class="quiet px-3 py-2 text-sm" (click)="openOrders()">
                     Commandes
