@@ -45,7 +45,10 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
 
 - No call to an outside service holds a database connection.
 - The calls stay unfenced, as they always were: an instance stalled in a call can still make it late, for example
-  open an Auth0 account for a vendor erased meanwhile (`NEXT_BEHAVIOURS.md`).
+  open an Auth0 account for a vendor erased meanwhile. Accepted (2027-01-01): it needs a deploy, a stall and a
+  contrary event in the same seconds; a lease on the checkpoint would only narrow it, no outside service checking
+  a token, and would pause each subscription at every deploy and could stop it for good. If the Auth0 case ever
+  matters, the processor checks the vendor still exists just before its call.
 - A stale instance can meet a failing command before its advance is refused: one false try and one error span, as
   before this decision. It cannot set the event aside, since that needs the advance too.
 - `erases-vendors` answers no commands and writes in `process`, unfenced: its key shredding was never in a
