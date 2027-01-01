@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { applyWhen, form, FormField, validate } from '@angular/forms/signals';
 import { LegalIdentityFacade } from './legal-identity.facade';
 import { groupedSiret, isSiret } from './siret';
-import { groupedVatNumber, isVatNumberOf, recordedVatNumber, vatNumberOf } from './vat-number';
+import { VatNumber } from './vat-number';
 import { MediatorSite } from './mediator-site';
 import { LegalIdentityView } from './legal-identity';
 import { StorefrontFacade } from '../storefront/storefront.facade';
@@ -315,7 +315,7 @@ export class LegalIdentityForm {
     validate(path.mediatorUrl, ({ value }) => (value().trim() === '' || new MediatorSite(value()).isAnAddress() ? undefined : { kind: 'address' }));
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
     validate(path.vatNumber, ({ value, valueOf }) =>
-      valueOf(path.vatRegime) !== 'assujetti' || isVatNumberOf(valueOf(path.siret), value() ?? vatNumberOf(valueOf(path.siret))) ? undefined : { kind: 'vatNumber' },
+      valueOf(path.vatRegime) !== 'assujetti' || vatNumberOf(value(), valueOf(path.siret)).isOf(valueOf(path.siret)) ? undefined : { kind: 'vatNumber' },
     );
     validate(path.codePostal, ({ value }) => (/^\d{5}$/.test(value().trim()) ? undefined : { kind: 'codePostal' }));
   });
@@ -328,7 +328,7 @@ export class LegalIdentityForm {
 
   protected readonly chargesVat = computed(() => this.model().vatRegime === 'assujetti');
 
-  protected readonly vatNumber = computed(() => this.model().vatNumber ?? groupedVatNumber(vatNumberOf(this.model().siret)));
+  protected readonly vatNumber = computed(() => vatNumberOf(this.model().vatNumber, this.model().siret).grouped());
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
 
@@ -356,7 +356,7 @@ export class LegalIdentityForm {
   }
 
   protected typeVatNumber(event: Event): void {
-    const vatNumber = groupedVatNumber((event.target as HTMLInputElement).value);
+    const vatNumber = new VatNumber((event.target as HTMLInputElement).value).grouped();
     this.model.update((typed) => ({ ...typed, vatNumber }));
   }
 
@@ -377,7 +377,7 @@ export class LegalIdentityForm {
       contactEmail: value.contactEmail,
       phone: value.phone,
       vatRegime: value.vatRegime,
-      vatNumber: value.vatRegime === 'assujetti' ? recordedVatNumber(this.vatNumber()) : null,
+      vatNumber: value.vatRegime === 'assujetti' ? new VatNumber(this.vatNumber()).value() : null,
       mediatorName: value.mediatorName.trim(),
       mediatorUrl: new MediatorSite(value.mediatorUrl).address(),
       legalForm: company ? value.legalForm : null,
@@ -411,7 +411,11 @@ function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone
   };
 }
 
+function vatNumberOf(typed: string | null, siret: string): VatNumber {
+  return typed === null ? VatNumber.computedFrom(siret) : new VatNumber(typed);
+}
+
 function typedVatNumberOf(identity: LegalIdentityView | null | undefined): string | null {
   const recorded = identity?.vatNumber;
-  return recorded && recorded !== vatNumberOf(identity.siret) ? groupedVatNumber(recorded) : null;
+  return recorded && !new VatNumber(recorded).isComputedFrom(identity.siret) ? new VatNumber(recorded).grouped() : null;
 }
