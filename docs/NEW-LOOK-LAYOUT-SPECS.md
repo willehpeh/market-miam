@@ -1,6 +1,6 @@
 # New look: layout, screen by screen
 
-Temporary: deleted when the item lands. The second step of the new look; its tokens, fonts and logo landed on
+Temporary: deleted when the item lands. The second step of the new look; its tokens and fonts landed on
 2027-01-01 (ADR 0023's amendment of that day). Mock-ups, drawn on older wireframes, and screenshots of the real pages:
 [canvas](https://claude.ai/artifact/13986yoAfYewj8Yztvb4hi).
 
@@ -79,6 +79,10 @@ Decided, built and live:
    which no screen used, becomes this one. Rejected: the design system's keypad as it was (56 px, squarer).
 7. **On the tablet, an arriving request's bar in yellow with ink text**, and a yellow edge on the column's request
    rows; the wrapped *€* in those rows fixed.
+
+Decided after the slices went live, from the owner's phone: the way back from *Plats épuisés* is an ink *Commandes*,
+the whole button yellow while orders are new (rejected: a back chevron, a yellow badge alone); the vendor app's mark
+goes back to terracotta, the green one breaking the rule on every screen (rejected: an ink mark).
 
 Two defaults agreed with the list: a component class for the ink-filled button, `neutral`, beside `quiet`, used by
 *Saisir un code*, *Reprendre* and *Fermer* (rejected names: `ink`, `solid`); the tickets take the card's radius in
