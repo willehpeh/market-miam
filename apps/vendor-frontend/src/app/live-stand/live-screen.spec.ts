@@ -1316,6 +1316,18 @@ describe('LiveScreen', () => {
     expect(page.queryLateOpeningSheet()).toBeNull();
   });
 
+  it('says, before the market opens, from when a late opening lets orders in, offering to modify it where a pause offers to resume', async () => {
+    const page = await openBeforeTheMarket(heldUntilAQuarterPastEight());
+
+    expect(page.queryLateOpeningBanner()).toHaveTextContent('8h15');
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryModifyLateOpening()).toBeInTheDocument();
+
+    page.modifyLateOpening();
+
+    expect(page.queryLateOpeningSheet()).toBeInTheDocument();
+  });
+
   it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
     const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
 
