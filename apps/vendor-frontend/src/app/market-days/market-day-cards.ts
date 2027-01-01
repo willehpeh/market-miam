@@ -43,7 +43,7 @@ import { ReopenStand } from './reopen-stand';
           <a [routerLink]="card.link" class="btn-link mt-4">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
             {{ card.action }}
-            @if (newOrders().get(card.day.marketId()); as count) {
+            @if (card.day.isToday() && newOrders().get(card.day.marketId()); as count) {
               · {{ count }} {{ count > 1 ? 'nouvelles' : 'nouvelle' }}
             }
           </a>
