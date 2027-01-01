@@ -17,7 +17,9 @@ import { PauseLength } from './pause-length';
               Commandes à partir de
             </label>
             <div class="flex items-center gap-2">
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" [disabled]="delay().isShortest()" (click)="chosen.set(delay().shorter().minutes())">–</button>
               <output class="w-16 text-center font-bold tabular-nums">{{ delay().resumesAt() }}</output>
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" [disabled]="delay().lastsToTheEnd()" (click)="chosen.set(delay().longer().minutes())">+</button>
             </div>
             <p id="late-opening-delay" class="basis-full pl-8 text-sm text-ink-soft">{{ delay().minutes() }} min après l’ouverture du marché</p>
           </div>
@@ -31,7 +33,7 @@ export class LateOpening {
   readonly marketEndsAt = input<string>();
 
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
-  private readonly chosen = signal(PauseLength.OFFERED_FIRST);
+  protected readonly chosen = signal(PauseLength.OFFERED_FIRST);
 
   protected readonly marketOpening = computed(() => formatTime(this.marketOpensAt()));
   protected readonly delay = computed(() => new PauseLength(this.chosen(), this.marketOpensAt(), this.marketEndsAt()));
