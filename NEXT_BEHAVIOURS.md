@@ -42,10 +42,13 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 **Last, just before the swap**
 
 4. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
-   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
-   small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
-   iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
-   vendor's devices and told to the customer, its weight as proof of a no-show asked of the lawyer (brief A2); the other screens' 640 px cap
+   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a small
+   iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an iPad,
+   and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the vendor's
+   devices and told to the customer, its weight as proof of a no-show asked of the lawyer (brief A2); the other
+   screens' 640 px cap; the late opening's sheet on a phone, its stepper under *Commandes à partir de* at 390 px, and
+   a late opening set on a demo stall the evening before, watched across the opening hour: *Modifier* turning into
+   *Ouvrir maintenant*, orders starting at the chosen time (landed 2027-01-01, never seen on a device)
 5. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
