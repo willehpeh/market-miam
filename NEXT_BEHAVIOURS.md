@@ -81,13 +81,14 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
 
 In priority order (ranked 2026-12-31).
 
-1. Connect Stripe after a reload mid-registration (found 2026-12-12; grilled and specified 2027-01-01,
-   `docs/CONNECT-STRIPE-RELOAD-SPECS.md`): an open registration resumes the wait on load, and a long wait says so
-   and keeps asking; before a second vendor onboards
+1. Connect Stripe after a reload mid-registration (`docs/CONNECT-STRIPE-RELOAD-SPECS.md`; built on
+   `claude/peaceful-turing-pm3baa`, to land when the owner says, before a second vendor onboards): an open
+   registration resumes the wait on load, and a long wait says so and keeps asking. Open with the owner: the
+   sentence shown after 30 seconds
 2. a refused capture (`docs/REFUSED-CAPTURE-SPECS.md`; built on `claude/peaceful-turing-pm3baa`, to land when the
    owner says, its screens to see on a device): when the card is declined or its authorization expired the order is left
    unpaid at once, the customer and the vendor told, the hold released; any other refusal stays set aside for the
-   operator. Next to build: item 1, then item 3
+   operator. Next to build: item 3
 3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled and specified 2027-01-01,
    `docs/CLEAN-STOP-SPECS.md`): no new work, work in flight finished, a limit of 25 seconds inside Render's 30
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
