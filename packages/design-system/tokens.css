@@ -14,6 +14,10 @@
   --mm-brand-deep:   #7a3320;
   --mm-brand-soft:   #f4e3d8;
 
+  /* ---- action: the filled button of a screen's next step ---- */
+  --mm-action:       #af4e2b;
+  --mm-action-deep:  #7a3320;
+
   /* ---- surfaces ---- */
   --mm-canvas:       #f1ede5;  /* working surface behind panels (body)   */
   --mm-surface:      #ffffff;  /* cards, bars                             */
@@ -47,21 +51,25 @@
   --mm-font-mono: "Space Mono", ui-monospace, monospace;
 }
 
-/* ---- stand: the vendor app's palette, green for yes, yellow for waiting, red for stop ---- */
+/* ---- stand: the vendor app's palette. Green is the next action and nothing else; yellow waits,
+   red stops; every accent is ink, on a slightly cold grey ---- */
 [data-theme="stand"] {
-  --mm-brand:        #1f7a4d;
-  --mm-brand-deep:   #124a2c;
-  --mm-brand-soft:   #d5ead9;
+  --mm-brand:        #171a1d;
+  --mm-brand-deep:   #0c0e10;
+  --mm-brand-soft:   #e4e8ec;
 
-  --mm-canvas:       #f4f7f2;
-  --mm-surface-sunk: #f4f7f2;
+  --mm-action:       #1f7a4d;
+  --mm-action-deep:  #124a2c;
 
-  --mm-ink:          #14201a;
-  --mm-ink-soft:     #4b5a50;
-  --mm-muted:        #4b5a50;
-  --mm-placeholder:  #5d6c62;
-  --mm-line:         #dfe6dc;
-  --mm-line-strong:  #cfd8cb;
+  --mm-canvas:       #f1f3f5;
+  --mm-surface-sunk: #f1f3f5;
+
+  --mm-ink:          #171a1d;
+  --mm-ink-soft:     #4f565d;
+  --mm-muted:        #4f565d;
+  --mm-placeholder:  #5a626a;
+  --mm-line:         #e1e4e8;
+  --mm-line-strong:  #cdd2d8;
 
   --mm-success:       #14532f;
   --mm-success-soft:  #d5ead9;
