@@ -73,33 +73,10 @@ nor before the lawyer has answered A2 (the no-show clause), A5 (the order button
 
 In priority order (ranked 2026-12-31).
 
-1. orders opened late and stopped early by the vendor (grilled 2026-12-31, mock-ups shown that day, specs not yet
-   listed, nothing built). A vendor running late cannot stop orders before the market opens: the api accepts a pause
-   then, the vendor app does not offer it. Decided:
-   - a pause can be set before opening; a timed one counts from the opening time, 15 minutes meaning opening + 15,
-     with no choice offered; one until resumed means the vendor opens orders by hand, both offered
-   - before opening, the same control as the pause with words of its own, reached from the "⋯" menu, a sheet
-     stating the opening time, from opening + 15 in steps of 5, down to + 5 and up to the market's end; changed or cancelled
-     before the market opens, a new choice replacing the old
-   - the storefront says nothing new before opening; from the opening the pause's line does the work
-   - stopping orders before packing up is a pause to the market's end, a third choice always in the pause's sheet,
-     *jusqu'à la fin du marché*: same command, same event, *Reprendre* still offered
-   - the storefront then says orders are over for today and the stall is still there, in its status line and its
-     basket, told from the pause's end and the market's, with no new event
-   - wordings agreed 2026-12-31, checked by hand, never asserted by a spec. Before opening, in the "⋯" menu:
-     *Repousser le début des commandes*. Its sheet: that heading; *Le marché ouvre à 8h, mais votre vitrine reste
-     fermée aux commandes jusqu'au moment choisi.*; *Commandes à partir de* 8h15, *15 min après l'ouverture du
-     marché*; *Ouverture manuelle*; *Annuler*, *Confirmer*; and, once a late opening is set, a quiet *Rétablir
-     l'heure normale* that undoes it at once. Its banner: *Commandes à partir de 8h15* or *Ouverture manuelle*,
-     with *Modifier* before the market opens, reopening the sheet, and *Ouvrir maintenant* after. The
-     pause's third choice: *Jusqu'à la fin du marché*, *fin des commandes pour aujourd'hui*, the button still
-     *Mettre en pause*; its banner *Fin des commandes pour aujourd'hui*, with *Reprendre*. The storefront's status
-     line and the basket's note: *Fin des commandes en ligne*, the basket adding *Chez Acme Traiteur est au marché
-     jusqu'à 13h.*
-   - seen in the mock-ups: at 390 px the stepper drops under *Commandes à partir de*
-   - rejected: an act of its own for the end of the day; folding it into closing the stand, which refunds paid
-     orders left uncollected; orders opening only once the vendor arrives; a time only before opening; an opening by
-     hand that reopens by itself; the choice preselected or prompted near the end of the day
+1. orders opened late and stopped early by the vendor (grilled 2026-12-31, mock-ups and wordings agreed that day;
+   specs, decisions and wordings in `docs/ORDER-HOURS-SPECS.md`): a pause set before the market opens, a timed one
+   counted from the opening time; a pause to the market's end as a third choice; the storefront saying orders are over
+   for today
 2. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
 3. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
