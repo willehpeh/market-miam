@@ -77,7 +77,9 @@ the art. 32 security measures — which is where crypto-shredding gets written d
 Drafted 2027-01-01 from this plan and the two policies, with the sub-processor register of §3, as one workbook
 kept outside the repository, which is public; its points to confirm are marked, the owner's to review. Read that
 day: Stripe's, Honeycomb's, Render's, Brevo's and Tally's DPAs are published and need only a dated copy; Auth0's
-and Cloudinary's for a free plan were not established; Cloudflare and Better Stack are not in §3 and are to check.
+and Cloudinary's for a free plan were not established; Better Stack is not in §3 and is to check. Cloudflare,
+which carries the traffic, is Render's sub-processor, not Market Miam's: there is no account with it (the owner,
+2027-01-01).
 
 ### 3. Sub-processor register + DPAs
 
