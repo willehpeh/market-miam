@@ -128,6 +128,18 @@ describe('MarketDays', () => {
       expect(httpCtrl.match(upcoming)).toHaveLength(1);
     });
 
+    it('asks for the days again an hour on while none of them starts or ends today, so a dashboard left awake overnight finds tomorrow’s market', () => {
+      facade.load();
+      answer({ phase: 'future' });
+
+      vi.advanceTimersByTime(59 * 60_000);
+      const askedWithinTheHour = httpCtrl.match(upcoming).length;
+      vi.advanceTimersByTime(60_000);
+
+      expect(askedWithinTheHour).toBe(0);
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
     it('keeps the days on screen while it asks for them again', () => {
       facade.load();
       answer({ phase: 'due', nextPhaseInMs: 60_000 });
