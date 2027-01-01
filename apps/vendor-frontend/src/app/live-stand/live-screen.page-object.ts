@@ -377,6 +377,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(screen.getByRole('button', { name: 'Autres actions' }));
   }
 
+  queryLateOpeningEntry(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Repousser le début des commandes' });
+  }
+
   touchTheBoard(): this {
     fireEvent.pointerDown(this.board());
     return this;
