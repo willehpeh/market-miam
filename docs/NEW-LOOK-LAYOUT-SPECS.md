@@ -1,0 +1,115 @@
+# New look: layout, screen by screen
+
+Temporary: deleted when the item lands. The second step of the new look; its tokens, fonts and logo landed on
+2027-01-01 (ADR 0023's amendment of that day). Mock-ups, drawn on older wireframes, and screenshots of the real pages:
+[canvas](https://claude.ai/artifact/13986yoAfYewj8Yztvb4hi).
+
+## The rule, and where it came from
+
+In the vendor app **green is a screen's next action and nothing else**; yellow waits, red stops, every accent is ink,
+on a slightly cold grey (`#f1f3f5`). The customer app stays terracotta and is not bound by it.
+
+The first stand palette made the brand green. Every accent turned green with the buttons, three frames and a heading
+were then moved to the same green, and on the owner's phone nothing could be made out. It landed, and was corrected
+the same day: a palette names an `action` colour, the filled button's, apart from its `brand`, the accents'. Renders
+had not shown the fault; the phone did. **A change of colour is seen on the owner's phone before the next one is
+built on it.**
+
+## How a screen is grilled
+
+One screen at a time, one question at a time, in chat: options, their costs, a recommendation. For each screen:
+
+1. Render it as it is live, from its real markup. Say what holds up and what looks wrong before proposing anything.
+2. For each candidate change, a picture of the options side by side, live first, and one question.
+3. Once its questions are answered, list its slices and how each is checked, and wait for the owner's agreement.
+4. Build the slices; show each as before and after; land when the owner says so.
+
+No second layout is kept behind a theme: a change replaces what was there. A claim made to support a recommendation
+is checked or marked as recalled: "capitals are slower to read" was overstated, and the owner asked.
+
+**The rest of the vendor app, then the storefront, are grilled in the same way**, each screen rendered as it is live
+before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
+and radii changed (both).
+
+- Vendor app, left to grill: the dashboard and its setup steps; onboarding's welcome; the catalogue's list and the
+  form that adds a dish; the markets' list and the form that adds a schedule; the menu editor, the bilan and the
+  closed notice of a market day; the price editor; the storefront's form; the legal identity's form; the two Stripe
+  screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
+  handed-over orders, and marking a dish as run out from a request.
+- Storefront, left to grill: the home page with a menu and its live status; the carte; a dish's sheet; the basket's
+  sheet; the order's page in each of its states; *Comment ça marche*; the legal pages; *coming soon*; the footer.
+
+## How the pictures are made
+
+From a cloud session, with no sign-in:
+
+- **Storefront.** Playwright opens `demo.marketmiam.fr` and the stylesheet's request is answered with the branch's
+  built one (`dist/apps/customer-frontend/browser/styles-*.css`), the page's inlined styles removed and `media/`
+  answered from the same build, so before and after differ by the stylesheet alone.
+- **Vendor app.** The app needs a sign-in, so a screen is assembled: the templates' own markup and classes, filled
+  with sample orders, inside `<html data-theme="stand">`, styled with the built stylesheet served from
+  `dist/apps/vendor-frontend/browser` for its fonts. A proposal is the same markup with the change written in. Say,
+  each time, that the picture is assembled and not the signed-in app. `CLAUDE.md`'s throwaway spec is the other way.
+- The demo's dishes and photos are real (`api.marketmiam.fr/api/public/storefront/demo`); it has no menu announced
+  on most days, so orders and today's menu are sample data, and are said to be.
+
+## The vendor's live screen: decisions (2027-01-01)
+
+Built and live: *Saisir un code* in ink; *Prête* the filled green button; a request's edge yellow; a paid ticket
+framed in the action's green, its thick left edge kept (the owner's choice, kept knowing its frame, pill and button
+are three greens); ready orders framed the same; the valid code on a white card.
+
+Decided, not built:
+
+1. **Section headings keep their capitals, in ink**, the size unchanged; *en attente du client* follows the count in
+   muted sentence case. Rejected: sentence case at 20 px and weight 800 (competes with the order numbers); sentence
+   case at 16 px (its case for itself rested on the overstated claim about capitals).
+2. **Order numbers at 28 px, weight 700**, on request and preparation tickets. Rejected: weight 800 at either size,
+   indistinguishable from 700 in this face; no heading in the app goes to 800.
+3. **A sold-out dish's row: its name on the left, a switch on the right, and it stays in place** when sold out, the
+   switch off; the *Épuisés* section goes. The whole row stays the target. Rejected: a photo on each row (the screen
+   does not receive photos: an api change, and a vendor knows their dishes by name); a green switch (being on sale is
+   a state, not the next action).
+4. **The paused banner in yellow, its *Reprendre* in ink.** The pause sheet is unchanged. Rejected: a green
+   *Reprendre* on yellow (the loudest pairing, above every *Accepter*).
+5. **An ink *Fermer* on the verdicts that must not be handed over** (already handed over, refunded, disputed,
+   forfeited). Green is then on the code's screen for a valid code alone. Rejected: a button in the panel's colour
+   (a red button reads as destructive).
+6. **The keypad's keys filled white, pills, at today's 64 px**, *Effacer* left faint; the design system's `.keypad`,
+   which no screen used, becomes this one. Rejected: the design system's keypad as it was (56 px, squarer).
+7. **On the tablet, an arriving request's bar in yellow with ink text**, and a yellow edge on the column's request
+   rows; the wrapped *€* in those rows fixed.
+
+Two defaults agreed with the list: a component class for the ink-filled button, `neutral`, beside `quiet`, used by
+*Saisir un code*, *Reprendre* and *Fermer* (rejected names: `ink`, `solid`); the tickets take the card's radius in
+place of their fixed 16 px.
+
+## Slices
+
+| # | Slice | Checked by |
+|---|---|---|
+| 1 | Headings in ink, the long one's tail in sentence case, on phone and tablet | pictures |
+| 2 | Order numbers at 28 px on request and preparation tickets | pictures |
+| 3 | Sold-out dishes as one list in the menu's order, each row a switch | test-first, then pictures |
+| 4 | The paused banner in yellow with an ink button | pictures |
+| 5 | An ink *Fermer* on the refusal verdicts | pictures |
+| 6 | The keypad's keys filled white; the design system's `.keypad` and the showcase in step | pictures |
+| 7 | The tablet: the yellow bar, the yellow edge on the column's rows, no wrapped *€* | pictures |
+
+Only slice 3 changes what the screen does. The `neutral` class arrives with the first slice that uses it, and
+*Saisir un code* moves to it then; the tickets' radius goes with slice 2.
+
+## Found on the way, to decide with its screen
+
+- 15 fixed corner sizes in the two apps (`rounded-2xl` and the like) that ignore the card's radius; the tickets'
+  are settled above.
+- The ready card's order number, smaller (20 px) than a ticket's, now further from it.
+- The pickup code's pairs of digits closer together since the mono left, on the customer's order page.
+- Space Mono's files still emitted into both apps' builds, unrequested: `fonts.css` declares them for the admin app
+  and the website.
+- The old terracotta `#c0562f` still written in the order emails' button (`email-page.ts`) and the printed QR code
+  (`branded-qr-code.ts`); the palette's is `#af4e2b`.
+- The storefront's menu as a photo grid with price pills and an add button, as the mock-ups drew it: it holds up
+  without photos as a single column.
+- The near-black sound switch, heavy when on.
+- The website keeps the old look: its own item once this one is scoped.

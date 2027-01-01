@@ -192,6 +192,8 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 - **Specs assert behaviour**, such as recorded events, never which commands were sent. A frontend spec finds a
   message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
   break; the words are checked by hand.
+- **A change of colour is seen on the owner's phone** before anything is built on it: on 1 January 2027 a palette
+  that every render had passed made the vendor's live screen unreadable, and it had already landed.
 - **Markup changes are seen.** Screenshot before and after (`tools/storefront-checks/shots.mjs`, `shotdiff.py`); a
   mock-up can be the real build with the change inserted into the page. In the vendor and admin apps, which
   `shots.mjs` does not serve, a throwaway spec in the screen's folder renders its page object, copies each input's value
