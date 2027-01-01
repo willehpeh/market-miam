@@ -20,7 +20,7 @@ import { Now } from '../core/now';
   template: `
     <aside class="flex w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface p-5">
       <section aria-labelledby="requests-heading">
-        <h2 id="requests-heading" class="text-sm font-bold tracking-wide text-muted uppercase">Demandes · {{ requests().length }}</h2>
+        <h2 id="requests-heading" class="text-sm font-bold tracking-wide text-ink uppercase">Demandes · {{ requests().length }}</h2>
         <ul class="-mx-5 mt-2">
           @for (order of fallenRequests(); track order.orderId()) {
             <li role="alert" class="flex items-center gap-3 border-l-4 border-danger bg-danger-soft px-5 py-2 text-danger">
@@ -52,7 +52,7 @@ import { Now } from '../core/now';
       </section>
       @if (!leftToPrepare().isEmpty()) {
         <section aria-labelledby="left-to-prepare-heading">
-          <h2 id="left-to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">Reste à préparer</h2>
+          <h2 id="left-to-prepare-heading" class="text-sm font-bold tracking-wide text-ink uppercase">Reste à préparer</h2>
           <ul class="mt-3 rounded-card bg-canvas p-3 leading-7 text-ink">
             @for (dish of leftToPrepare().mostAskedFirst(); track dish.name) {
               <li><b class="text-brand">{{ dish.quantity }} ×</b> {{ dish.name }}</li>
@@ -78,7 +78,7 @@ import { Now } from '../core/now';
     }
     <div class="flex min-w-0 grow flex-col gap-6 overflow-y-auto p-6">
       <section aria-labelledby="to-prepare-heading">
-        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
+        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-ink uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
         <div class="mt-3 grid grid-cols-2 items-start gap-4 min-[1180px]:grid-cols-3">
           @for (order of preparation().tickets(); track order.orderId()) {
             <mm-order-ticket [marketId]="marketId()" [order]="order" />
@@ -93,10 +93,10 @@ import { Now } from '../core/now';
           <h2 id="ready-heading" class="sticky -bottom-6 -mx-6 -mb-3 border-t border-line bg-canvas px-6">
             <button
               type="button"
-              class="min-h-11 w-full justify-start bg-transparent p-0 text-sm font-bold tracking-wide text-success uppercase shadow-none hover:bg-transparent"
+              class="min-h-11 w-full justify-start bg-transparent p-0 text-sm font-bold tracking-wide text-ink uppercase shadow-none hover:bg-transparent"
               (click)="readyRows.scrollIntoView({ behavior: 'smooth' })"
             >
-              Prêtes · {{ preparation().readyOrders().length }} · en attente du client
+              Prêtes · {{ preparation().readyOrders().length }} <span class="font-sans font-normal tracking-normal text-muted normal-case">· en attente du client</span>
             </button>
           </h2>
           <div #readyRows class="flex flex-col gap-2">
