@@ -9,7 +9,7 @@ What is left is slice B, the pushes, held until the pilot shows orders expiring 
 1. **The email and the order sound, both built, gate live payments; the pushes wait for the pilot** (changed the same day): the
    pilot is one vendor, told to keep the live screen open, and an unanswered order expires safely. When built, the
    pushes are two, an order placed and a customer's cancel; later, a disabled payment account and a payment captured
-   by hand; a refused capture waits on Stripe's Q5. Rejected: pushes as the gate, the largest work left before live
+   by hand; a refused capture shows its own alert (2027-01-01). Rejected: pushes as the gate, the largest work left before live
    keys, ahead of knowing they are needed; the sound beside pushes that still gate.
 2. **Ordering opens without a push subscription.** The setup's two steps are advised, and the live screen warns when
    this device has notifications off. Rejected: a gate on a subscription, which a browser can kill silently and an
