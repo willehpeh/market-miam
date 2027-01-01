@@ -21,6 +21,15 @@ Temporary: the specs and decisions of backlog item 2 (*Important*), deleted when
   finds no hold
 - for the lawyer's reading of A1: the CGV say the card is charged at acceptance, not what follows a refusal
 
+## Wordings (agreed 2027-01-01)
+
+- vendor's alert: *Paiement refusé*; the pill stays *Ne pas préparer*, as for every order fallen through
+- the customer's page while the payment is taken, today *Le paiement passe, votre code arrive.*: *Paiement en cours…*
+- the customer's page once refused: *Paiement refusé*, *Votre commande est annulée.*, *Rien n'a été débité.*, with
+  *Retour à la vitrine*
+- the email: title and subject *Paiement refusé*; *Votre banque a refusé le paiement : votre commande pour* the day
+  and market *est annulée.*; then the ending emails' line on the card
+
 ## Specs
 
 `test`:
