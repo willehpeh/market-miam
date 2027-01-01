@@ -29,6 +29,8 @@ export type RaisedDispute = {
   state: DisputeState;
 };
 
+export type Capture = 'captured' | 'declined';
+
 export type Checkout = {
   orderId: OrderId;
   marketDay: VendorMarketDay;
@@ -43,7 +45,7 @@ export type Checkout = {
 export abstract class Payments {
   abstract startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<Url>;
   abstract completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout>;
-  abstract capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
+  abstract capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Capture>;
   abstract release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder>;

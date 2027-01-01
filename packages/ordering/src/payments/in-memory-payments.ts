@@ -7,7 +7,7 @@ import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
 import { RefundRefusedError } from './refund-refused.error';
 import { ReleaseRefusedError } from './release-refused.error';
-import { Checkout, CompletedCheckout, DisputeState, IssuedRefund, PaidOrder, Payments, RaisedDispute, RefundState } from './payments';
+import { Capture, Checkout, CompletedCheckout, DisputeState, IssuedRefund, PaidOrder, Payments, RaisedDispute, RefundState } from './payments';
 
 type StartedCheckout = {
   accountId: string;
@@ -52,6 +52,7 @@ export class InMemoryPayments implements Payments {
   private readonly refunds = new Map<string, ShownRefund>();
   private readonly disputes = new Map<string, ShownDispute>();
   private readonly disputing = new Set<string>();
+  private readonly declined = new Set<string>();
   private reachable = true;
   private checkoutsAnsweredTogether: (() => void)[] = [];
   private checkoutsToAnswerTogether = 0;
@@ -66,6 +67,10 @@ export class InMemoryPayments implements Payments {
 
   comeBack(): void {
     this.reachable = true;
+  }
+
+  declineCapturesOf(paymentId: string): void {
+    this.declined.add(paymentId);
   }
 
   complete(checkoutId: string, page: CompletedPage): void {
@@ -132,15 +137,19 @@ export class InMemoryPayments implements Payments {
     return new Url(address);
   }
 
-  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Capture> {
     this.refuseIfUnreachable();
     if (this.released.some((hold) => hold.paymentId === paymentId.value())) {
       throw new CaptureRefusedError(paymentId);
+    }
+    if (this.declined.has(paymentId.value())) {
+      return 'declined';
     }
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
     if (this.disputing.has(paymentId.value())) {
       this.showDispute({ disputeId: `du_${this.disputes.size + 1}`, paymentId: paymentId.value(), amount: this.totalOf(paymentId), state: 'open' });
     }
+    return 'captured';
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
