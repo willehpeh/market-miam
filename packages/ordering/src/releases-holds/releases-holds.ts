@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { OrderCancelled, OrderExpired, OrderNotPlaced, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderWithdrawn, PaymentId } from '../order';
+import { OrderCancelled, OrderExpired, OrderLeftUnpaid, OrderNotPlaced, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderWithdrawn, PaymentId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 
@@ -10,12 +10,12 @@ export class ReleasesHolds implements Processor {
 
   async process({
     payload: { accountId, paymentId },
-  }: StoredEvent<OrderNotPlaced | OrderRefusedByClosing | OrderRefusedForSoldOutDish | OrderCancelled | OrderExpired | OrderWithdrawn>): Promise<Command<unknown>[]> {
+  }: StoredEvent<OrderNotPlaced | OrderRefusedByClosing | OrderRefusedForSoldOutDish | OrderCancelled | OrderExpired | OrderWithdrawn | OrderLeftUnpaid>): Promise<Command<unknown>[]> {
     await this.payments.release(new PaymentAccountId(accountId), new PaymentId(paymentId));
     return [];
   }
 
   eventTypes(): string[] {
-    return ['OrderNotPlaced', 'OrderRefusedByClosing', 'OrderRefusedForSoldOutDish', 'OrderCancelled', 'OrderExpired', 'OrderWithdrawn'];
+    return ['OrderNotPlaced', 'OrderRefusedByClosing', 'OrderRefusedForSoldOutDish', 'OrderCancelled', 'OrderExpired', 'OrderWithdrawn', 'OrderLeftUnpaid'];
   }
 }
