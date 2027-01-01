@@ -52,8 +52,8 @@
   --font-mono: var(--mm-font-mono);
 
   /* ---- Tailwind-only knobs (no plain-CSS consumer) ---- */
-  /* mono is for data and badges — small + tracked. Not for prose or headings:
-     at this size the tracking that makes a date block scan makes a sentence work. */
+  /* labels and badges: small capitals in the sans, tracked. The customer and vendor apps
+     no longer use the mono; the admin app and the website still do. */
   --tracking-kicker: 0.14em;
   --tracking-label:  0.10em;
 
@@ -118,8 +118,8 @@
   /* date blocks and badges — customer-frontend only. The vendor app dropped its
      eyebrows: above a heading they repeated it, and alone they were unreadable. */
   .kicker {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: var(--tracking-kicker);
     text-transform: uppercase;
@@ -127,7 +127,7 @@
   }
   /* uppercase field label */
   .field-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: var(--tracking-label);
@@ -208,7 +208,7 @@
     padding: 0 0.375rem;
     border-radius: var(--radius-pill);
     background: var(--color-brand);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;

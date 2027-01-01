@@ -28,7 +28,7 @@ import { MarketViewModel } from '../storefront-view-model';
             <li class="flex justify-between gap-3 py-0.5 text-sm">
               <span class="min-w-0 break-words text-ink">{{ item.name }}</span>
               @if (item.price.label(); as label) {
-                <span class="shrink-0 font-mono text-ink-soft">{{ label }}</span>
+                <span class="shrink-0 tabular-nums text-ink-soft">{{ label }}</span>
               }
             </li>
           }
