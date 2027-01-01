@@ -1,7 +1,7 @@
 import { RanOut } from '../order';
 import { OrderEmail, OrderEmailSnapshot } from './order-email';
 
-export type OrderEndedReason = 'closed' | 'expired' | 'cancelled' | 'withdrawn' | 'released' | 'not-placed';
+export type OrderEndedReason = 'closed' | 'expired' | 'cancelled' | 'withdrawn' | 'released' | 'payment-refused' | 'not-placed';
 
 type Ending = { reason: OrderEndedReason } | { reason: 'sold-out'; soldOut: RanOut };
 

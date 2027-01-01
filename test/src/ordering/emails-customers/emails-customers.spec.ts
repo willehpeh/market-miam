@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn } from '../order-events';
+import { orderLeftUnpaid, dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Emails Customers', () => {
@@ -104,6 +104,7 @@ describe('Emails Customers', () => {
     { ending: orderCancelled(), reason: 'cancelled' },
     { ending: orderWithdrawn(), reason: 'withdrawn' },
     { ending: orderReleased(), reason: 'released' },
+    { ending: orderLeftUnpaid(), reason: 'payment-refused' },
   ])('tells the customer of an order ended by $ending.type that it ended, as $reason', async ({ ending, reason }) => {
     given(orderPlaced(), ending);
 
