@@ -31,7 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: the dashboard and its setup steps; onboarding's welcome; the catalogue's list and the
+- Vendor app, left to grill: onboarding's welcome; the catalogue's list and the
   form that adds a dish; the markets' list and the form that adds a schedule; the menu editor, the bilan and the
   closed notice of a market day; the price editor; the storefront's form; the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
@@ -102,6 +102,20 @@ place of their fixed 16 px.
 
 Only slice 3 changes what the screen does. The `neutral` class arrives with the first slice that uses it, and
 *Saisir un code* moves to it then; the tickets' radius goes with slice 2.
+
+## The dashboard: decisions (2027-01-01)
+
+Built and live with the decisions, all four in one run:
+
+1. **With a market running today, the next market's button is an outline**; it is green when no market runs today,
+   planning then being the next action. Two markets today keep a green button each. Rejected: an ink button (two
+   filled buttons on the screen).
+2. **Today's new orders are counted on today's card alone.** The count was looked up by market, so the same
+   market's next day showed it too.
+3. **The shared card takes the tickets' light shadow**, on every screen that sits in it. Rejected: a hairline with
+   no shadow (a fourth kind of edge). The shadow's warm tint is left: it is shared with the customer app.
+4. *Votre vitrine est prête !* keeps its mark on the word's line, with an ordinary non-breaking space: the narrow
+   one has no width in the heading's face.
 
 ## Where the build stands
 
