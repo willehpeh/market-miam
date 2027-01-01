@@ -31,7 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: onboarding's welcome; the catalogue's list and the
+- Vendor app, left to grill: the catalogue's list and the
   form that adds a dish; the markets' list and the form that adds a schedule; the menu editor, the bilan and the
   closed notice of a market day; the price editor; the storefront's form; the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
@@ -117,6 +117,13 @@ Built and live with the decisions, all four in one run:
    no shadow (a fourth kind of edge). The shadow's warm tint is left: it is shared with the customer app.
 4. *Votre vitrine est prête !* keeps its mark on the word's line, with an ordinary non-breaking space: the narrow
    one has no width in the heading's face.
+
+## Onboarding's welcome: removed (2027-01-02)
+
+The screen only linked to the dashboard, whose setup card does the same job, and its text had fallen behind the
+product: nothing on ordering, a promise of ten minutes that was never measured. Every signed-in vendor now lands on
+the dashboard. Rejected: rewriting its copy, or keeping it with ink icons. An old link to `/onboarding` meets the
+app's handling of an unknown address, which was not checked.
 
 ## Where the build stands
 

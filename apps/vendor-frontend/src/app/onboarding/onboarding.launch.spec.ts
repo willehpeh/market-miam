@@ -58,8 +58,6 @@ import { Share } from '../core/share';
 import { FakeShare } from '../core/fake.share';
 
 const EMPTY = { name: '', description: '', phone: '', imageReference: '', subdomain: null };
-const PHOTO_ONLY = { name: '', description: '', phone: '', imageReference: 'v1/storefronts/acme/cover-photo', subdomain: null };
-const NAMED = { name: 'La Table de Margaux', description: 'Cuisine de marché', phone: '', imageReference: '', subdomain: null };
 
 describe('Onboarding launch', () => {
   let httpCtrl: HttpTestingController;
@@ -109,40 +107,12 @@ describe('Onboarding launch', () => {
     return { view, auth, router };
   }
 
-  it('sends a vendor with an empty storefront to the welcome screen', async () => {
+  it('sends a vendor with an empty storefront to the dashboard, where the setup steps are', async () => {
     const { view, auth, router } = await launch();
     auth.login();
 
     httpCtrl.expectOne('/api/vendors').flush(null);
     httpCtrl.expectOne('/api/storefront').flush(EMPTY);
-    await view.fixture.whenStable();
-
-    expect(router.url).toBe('/onboarding');
-  });
-
-  it('sends a vendor who has named their storefront to the dashboard', async () => {
-    const { view, auth, router } = await launch();
-    auth.login();
-
-    httpCtrl.expectOne('/api/vendors').flush(null);
-    httpCtrl.expectOne('/api/storefront').flush(NAMED);
-    await view.fixture.whenStable();
-
-    expect(router.url).toBe('/dashboard');
-    httpCtrl.expectOne('/api/catalogue').flush({ items: [] });
-    httpCtrl.expectOne('/api/market-schedules').flush({ schedules: [] });
-    httpCtrl.expectOne('/api/market-days/upcoming').flush({ marketDays: [] });
-    httpCtrl.expectOne('/api/market-days/unrated').flush({ marketDays: [] });
-    httpCtrl.expectOne('/api/legal-identity').flush(null, { status: 404, statusText: 'Not Found' });
-  });
-
-  // The steps card names what is still missing; a half-filled form does not.
-  it('sends a vendor who has only added a photo to the dashboard', async () => {
-    const { view, auth, router } = await launch();
-    auth.login();
-
-    httpCtrl.expectOne('/api/vendors').flush(null);
-    httpCtrl.expectOne('/api/storefront').flush(PHOTO_ONLY);
     await view.fixture.whenStable();
 
     expect(router.url).toBe('/dashboard');
@@ -159,10 +129,6 @@ describe('Onboarding launch', () => {
 
     httpCtrl.expectOne('/api/vendors').flush(null);
     httpCtrl.expectOne('/api/storefront').flush(EMPTY);
-    await view.fixture.whenStable();
-    expect(router.url).toBe('/onboarding');
-
-    fireEvent.click(screen.getByRole('link', { name: /créer ma vitrine/i }));
     await view.fixture.whenStable();
     expect(router.url).toBe('/dashboard');
     httpCtrl.expectOne('/api/catalogue').flush({ items: [] });
@@ -218,6 +184,11 @@ describe('Onboarding launch', () => {
     httpCtrl.expectOne('/api/storefront').flush(EMPTY);
     await view.fixture.whenStable();
 
-    expect(router.url).toBe('/onboarding');
+    expect(router.url).toBe('/dashboard');
+    httpCtrl.expectOne('/api/catalogue').flush({ items: [] });
+    httpCtrl.expectOne('/api/market-schedules').flush({ schedules: [] });
+    httpCtrl.expectOne('/api/market-days/upcoming').flush({ marketDays: [] });
+    httpCtrl.expectOne('/api/market-days/unrated').flush({ marketDays: [] });
+    httpCtrl.expectOne('/api/legal-identity').flush(null, { status: 404, statusText: 'Not Found' });
   });
 });
