@@ -98,13 +98,10 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
    may not read accounts. At its closure Stripe recorded one event, `v2.core.account.closed`, which production's
    accounts destination sends since 2026-12-31, on the owner's word. An account never onboarded was closed; one with
    card payments active not tried
-2. a view rebuilt by a migration, refilled by the old version still running during the deploy, in the old shape: a
-   versioned checkpoint and table, or the rewind once the old instance is gone. Before the next migration that rewinds
-   one
-3. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+2. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-4. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+3. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
    2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
    - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
      back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
@@ -127,34 +124,34 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
      list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
      section always shown; a row and its *Erase*; the unreadable state
    - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-5. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+4. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-6. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+5. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-7. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+6. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-8. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+7. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
-9. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
+8. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
     until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-10. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-11. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+10. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-12. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+11. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-13. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+12. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
     fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
     times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an
     alarm for a payment account registration left open beyond a few minutes, which only Stripe's confirmation or a
@@ -301,6 +298,16 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 
 **Event sourcing**
 
+* a view rebuilt by a migration, refilled in the old shape by the old instance still running during the deploy —
+  when a migration next rewinds a checkpoint, which `tools/migrations/rewound-checkpoints.test.mjs` refuses until
+  this is built (decided 2027-01-01). The window is the new instance's replay, seconds on today's log. Chosen in
+  principle: an epoch on each checkpoint row, read by an instance at boot, required unchanged by every advance, and
+  raised by the migration with its rewind, so the old instance's writes roll back with its refused advance while
+  its reads go on. With it: a refused epoch counted as a failure on the health route, since a deploy that fails
+  after its migration leaves the old instance unable to refill the view; the test then requiring the epoch in each
+  rewinding migration; `Subscriptions.rebuild()` never raising it, or the other instance is shut out for good. It
+  protects from the second deploy on. Rejected: a versioned table and checkpoint per rebuild, paid at every
+  rebuild; a second rebuild on a timer; a rebuild by hand
 * a larger Postgres plan, `basic-1gb` at $19 a month against $6 — when real orders arrive or a storefront read passes
   500 ms again: since the pool of 26 December none did, the slowest 197 ms, and the database uses a fifth of its
   256 MB; about 4% of SELECTs still take 60 ms or more, the database's own (measured 2026-12-27)
