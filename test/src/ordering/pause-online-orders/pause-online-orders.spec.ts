@@ -1,14 +1,7 @@
-import { Instant } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
+import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseUntilDayEnd, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-
-class PauseUntilDayEnd implements PauseLength {
-  endFrom(_: Instant, dayEnd?: Instant): Instant | undefined {
-    return dayEnd;
-  }
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
