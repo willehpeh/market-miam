@@ -115,6 +115,7 @@ describe('OrderPage', () => {
     ['the vendor could not take', { state: 'expired', lines: LINES, total: 3800 }],
     ['refused for a dish sold out', { state: 'refused', soldOut: { name: 'Pizza' }, lines: LINES, total: 3800 }],
     ['not collected', { state: 'not-collected', lines: LINES, total: 3800 }],
+    ['the bank refused to pay', { state: 'unpaid', lines: LINES, total: 3800 }],
   ] as const)('describes the heading of an order %s by what happened to the money', async (_, followed) => {
     await open(new FakeOrderFacade().with(followed));
 
@@ -133,6 +134,7 @@ describe('OrderPage', () => {
     ['refused for a dish sold out', { state: 'refused', soldOut: { name: 'Pizza' }, lines: LINES, total: 3800 }],
     ['not placed for a dish sold out', { state: 'not-placed', reason: 'sold-out' }],
     ['not placed while ordering is closed', { state: 'not-placed', reason: 'closed' }],
+    ['the bank refused to pay', { state: 'unpaid', lines: LINES, total: 3800 }],
     ['not found', { state: 'not-found' }],
   ] as const)('leads back to the storefront from the page of an order %s, besides its header', async (_, followed) => {
     const page = await open(new FakeOrderFacade().with(followed));

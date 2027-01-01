@@ -18,6 +18,7 @@ export type PlacedState =
   | 'expired'
   | 'withdrawn'
   | 'released'
+  | 'unpaid'
   | 'refused-by-closing'
   | 'refunded'
   | 'forfeited'
