@@ -10,5 +10,6 @@ export abstract class Orders {
   abstract enterCode(marketId: string, code: string): Observable<CodeAnswer>;
   abstract onlineOrdersPause(marketId: string): Observable<OnlineOrdersPauseView>;
   abstract pauseOnlineOrders(marketId: string, minutes?: number): Observable<void>;
+  abstract pauseOnlineOrdersUntilDayEnd(marketId: string): Observable<void>;
   abstract resumeOnlineOrders(marketId: string): Observable<void>;
 }

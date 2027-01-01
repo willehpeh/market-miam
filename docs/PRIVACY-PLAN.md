@@ -74,6 +74,13 @@ légale* as its basis and is kept for the page's life plus 5 years (ADR 0056). E
 personnes et de données, destinataires, transferts hors UE, durée de conservation, and
 the art. 32 security measures — which is where crypto-shredding gets written down.
 
+Drafted 2027-01-01 from this plan and the two policies, with the sub-processor register of §3, as one workbook
+kept outside the repository, which is public; its points to confirm are marked, the owner's to review. Read that
+day: Stripe's, Honeycomb's, Render's, Brevo's and Tally's DPAs are published and need only a dated copy; Auth0's
+and Cloudinary's for a free plan were not established; Better Stack is not in §3 and is to check. Cloudflare,
+which carries the traffic, is Render's sub-processor, not Market Miam's: there is no account with it (the owner,
+2027-01-01).
+
 ### 3. Sub-processor register + DPAs
 
 Render, Auth0 (Okta), Cloudinary and Honeycomb for the product, all US companies; Brevo
@@ -89,9 +96,8 @@ Honeycomb 60 days, Cloudinary up to 1 year (90 days online), Brevo 30 days (a ru
 logs and email previews, set 2026-10-31; its default is forever). The DPAs themselves are still
 to be filed, Brevo's included. Brevo hosts in the EU (GCP Belgium and OVH France, by its own forum),
 so Market Miam transfers nothing to it; its own sub-processors, some reportedly American, are its DPA's
-business — read that list when filing it. Its legal entity is to be confirmed against the DPA in the
-account: the policy names Sendinblue SAS (Paris), which Brevo's French privacy policy names, but a
-2022 German DPA names Sendinblue GmbH (Berlin).
+business — read that list when filing it. Its legal entity is the French one: its terms of use of
+1 October 2025, whose appendix 3 is the DPA, name Brevo SAS, RCS Paris 498 019 298 (read 2027-01-01).
 
 ## Open questions
 

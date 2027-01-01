@@ -1,11 +1,11 @@
-import { Clock, Instant } from '@market-miam/common';
+import { Clock, Instant, Option } from '@market-miam/common';
 import { context } from '@opentelemetry/api';
 import { getRPCMetadata } from '@opentelemetry/core';
 import { StorefrontAnswer, Storefronts } from './storefronts';
 
 const SECONDS_CACHED = 30;
 
-type CachedAnswer = { answer: Promise<StorefrontAnswer | undefined>; until: Instant };
+type CachedAnswer = { answer: Promise<Option<StorefrontAnswer>>; until: Instant };
 
 export class StorefrontCache implements Storefronts {
   private readonly cached = new Map<string, CachedAnswer>();
@@ -15,7 +15,7 @@ export class StorefrontCache implements Storefronts {
     private readonly clock: Clock,
   ) {}
 
-  at(subdomain: string): Promise<StorefrontAnswer | undefined> {
+  at(subdomain: string): Promise<Option<StorefrontAnswer>> {
     const now = this.clock.now();
     const asRegistered = subdomain.toLowerCase();
     const cached = this.cached.get(asRegistered);
@@ -24,12 +24,13 @@ export class StorefrontCache implements Storefronts {
     return hit ? cached.answer : this.computedAt(asRegistered, now);
   }
 
-  private computedAt(subdomain: string, now: Instant): Promise<StorefrontAnswer | undefined> {
+  private computedAt(subdomain: string, now: Instant): Promise<Option<StorefrontAnswer>> {
     const answer = this.storefronts.at(subdomain);
     this.cached.set(subdomain, { answer, until: now.plusMinutes(SECONDS_CACHED / 60) });
     return answer.then(
       (storefront) => {
-        if (storefront?.status !== 'published') {
+        const published = storefront.map(({ status }) => status === 'published').orElse(() => false);
+        if (!published) {
           this.cached.delete(subdomain);
         }
         return storefront;

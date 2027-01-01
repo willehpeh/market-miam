@@ -17,6 +17,7 @@ const LegalIdentityBody = z.object({
   contactEmail: z.string(),
   phone: z.string(),
   vatRegime: z.string(),
+  vatNumber: z.string().nullable(),
   mediatorName: z.string().nullable(),
   mediatorUrl: z.string().nullable(),
   legalForm: z.string().nullable(),
@@ -34,13 +35,12 @@ export class LegalIdentityController {
     private readonly queries: QueryGateway,
   ) {}
 
-  // What the vendor typed, for their form: SIREN and TVA number are derived, never edited.
+  // What the vendor typed, for their form: the SIREN is derived, never edited.
   @Get()
   @UseGuards(JwtAuthGuard)
   async view(@CurrentVendor() vendor: VerifiedVendor): Promise<LegalIdentity> {
-    const view = await this.queries.execute(new FindVendorLegalIdentity(vendor.vendorId.value()));
-    if (!view) throw new NotFoundException();
-    const { siren, vatNumber, ...provided } = view;
+    const identity = await this.queries.execute(new FindVendorLegalIdentity(vendor.vendorId.value()));
+    const { siren, ...provided } = identity.orElse(() => { throw new NotFoundException(); });
     return provided;
   }
 
@@ -61,6 +61,7 @@ export class LegalIdentityController {
         body.contactEmail,
         body.phone,
         body.vatRegime,
+        body.vatNumber,
         body.mediatorName,
         body.mediatorUrl,
         body.legalForm,

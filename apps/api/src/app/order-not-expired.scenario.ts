@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { UnansweredOrdersStore } from '@market-miam/ordering';
+import { OrderId, UnansweredOrdersStore } from '@market-miam/ordering';
 import { eventually } from './testing/api-postgres-app';
 import { FakeClock } from './testing/fake-clock';
 import { Production } from './testing/production';
@@ -98,7 +98,7 @@ describe('An order the expiries’ sweep cannot expire', () => {
   });
 
   it('answers ok again on the first pass after the list no longer holds that order', async () => {
-    await app.get(UnansweredOrdersStore).remove(ORDER_NO_BOOK_RECORDED);
+    await app.get(UnansweredOrdersStore).remove(new OrderId(ORDER_NO_BOOK_RECORDED));
 
     sweepTime.aMinutePasses();
 

@@ -28,11 +28,6 @@ export class Siret {
     return this._siret.slice(0, 9);
   }
 
-  vatNumber(): string {
-    const key = (12 + 3 * (Number(this.siren()) % 97)) % 97;
-    return `FR${String(key).padStart(2, '0')}${this.siren()}`;
-  }
-
   // ponytail: La Poste's establishments (SIREN 356 000 000) use a different check; no traiteur has one.
   private static passesLuhn(digits: string): boolean {
     const sum = [...digits].reverse().reduce((total, char, index) => {

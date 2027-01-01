@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
+import { catchError, concat, concatMap, exhaustMap, first, ignoreElements, interval, map, merge, Observable, of, share, switchMap, take, takeUntil, tap, timer, withLatestFrom } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount, ServedPaymentAccount, StripeLink } from './payment-account';
@@ -8,6 +8,8 @@ import { AccountTokens } from './account-tokens';
 import {
   Connect,
   ConnectFailure,
+  ConnectionResumed,
+  ConnectionTakingLonger,
   ContinueOnStripe,
   ContinueOnStripeFailure,
   LoadPaymentAccount,
@@ -15,11 +17,13 @@ import {
   LoadPaymentAccountSuccess,
   OpenStripe,
   OpenStripeFailure,
+  ResumeConnection,
   paymentAccountFeature,
 } from './payment-account.state';
 
 const ASK_EVERY = 2_000;
-const GIVE_UP_AFTER = 30_000;
+const SLOW_AFTER = 30_000;
+const THEN_ASK_EVERY = 10_000;
 
 @Injectable()
 export class PaymentAccountEffects {
@@ -38,6 +42,25 @@ export class PaymentAccountEffects {
           catchError(() => of(LoadPaymentAccountFailure())),
         ),
       ),
+    ),
+  );
+
+  resumeConnection$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResumeConnection),
+      switchMap(() =>
+        this.paymentAccount.view().pipe(
+          concatMap((account) => [LoadPaymentAccountSuccess({ account }), ...(account.registration === 'started' ? [ConnectionResumed()] : [])]),
+          catchError(() => of(LoadPaymentAccountFailure())),
+        ),
+      ),
+    ),
+  );
+
+  connectionResumed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ConnectionResumed),
+      exhaustMap(() => this.onceSettled()),
     ),
   );
 
@@ -62,11 +85,7 @@ export class PaymentAccountEffects {
       exhaustMap(([{ details, registrationId }, publishableKey]) =>
         this.tokens.make(details, publishableKey).pipe(
           switchMap((accountToken) => this.paymentAccount.register(registrationId, accountToken)),
-          switchMap(() => this.settledRegistration()),
-          concatMap((account) => [
-            LoadPaymentAccountSuccess({ account }),
-            account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
-          ]),
+          switchMap(() => this.onceSettled()),
           catchError(() => of(ConnectFailure())),
         ),
       ),
@@ -81,11 +100,23 @@ export class PaymentAccountEffects {
     );
   }
 
+  private onceSettled(): Observable<Action> {
+    const settled = this.settledRegistration().pipe(share());
+    return merge(
+      timer(SLOW_AFTER).pipe(map(() => ConnectionTakingLonger()), takeUntil(settled)),
+      settled.pipe(
+        concatMap((account) => [
+          LoadPaymentAccountSuccess({ account }),
+          account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
+        ]),
+      ),
+    ).pipe(catchError(() => of(ConnectFailure())));
+  }
+
   private settledRegistration(): Observable<ServedPaymentAccount> {
-    return interval(ASK_EVERY).pipe(
+    return concat(interval(ASK_EVERY).pipe(take(SLOW_AFTER / ASK_EVERY)), interval(THEN_ASK_EVERY)).pipe(
       switchMap(() => this.paymentAccount.view()),
       first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
-      timeout({ first: GIVE_UP_AFTER }),
     );
   }
 }

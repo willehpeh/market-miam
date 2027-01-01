@@ -6,6 +6,7 @@ import { EventLog } from '../testing/event-log';
 import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
+import { Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
 import { TUESDAY } from '../testing/planned-tuesday';
@@ -45,6 +46,18 @@ describe('What becomes of an order’s hold', () => {
     await app.get(Subscriptions).drain();
 
     expect(payments.capturedPayments()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
+  });
+
+  it('reads an accepted order whose capture the bank declines as unpaid, for the vendor and the customer, its hold released', async () => {
+    payments.declineCapturesOf('pi_test_1');
+    await app.get(Subscriptions).drain();
+    await vendor.acceptOrder('market-1', 'order-1').expect(204);
+
+    await app.get(Subscriptions).drain();
+
+    expect((await vendor.todaysOrders('market-1').expect(200)).body).toEqual([expect.objectContaining({ orderId: 'order-1', state: 'unpaid' })]);
+    expect((await new Visitor(app).order('acme', 'market-1', TUESDAY, 'order-1').expect(200)).body).toMatchObject({ state: 'unpaid' });
+    expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
 
   it('refunds a payment captured by hand', async () => {

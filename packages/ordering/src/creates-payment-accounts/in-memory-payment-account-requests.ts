@@ -17,7 +17,7 @@ export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
-    const subdomain = this.storefronts.subdomainOf(new VendorId(started.vendorId));
+    const subdomain = this.storefronts.subdomainOf(started.vendorId);
     return subdomain === undefined
       ? new UndeliverableRequest(started, this.clock)
       : new DeliverableRequest(started, this.addresses.home(subdomain), this.accounts, this.clock);

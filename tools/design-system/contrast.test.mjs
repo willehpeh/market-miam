@@ -8,11 +8,6 @@ const WHITE = '#ffffff';
 
 const TOKENS = readFileSync(new URL('../../packages/design-system/tokens.css', import.meta.url), 'utf8');
 
-function coloursOf(selector) {
-  const [, block] = new RegExp(selector.source + '\\s*\\{([^}]*)\\}').exec(TOKENS);
-  return Object.fromEntries([...block.matchAll(/--mm-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex]));
-}
-
 const TEXT_ON_ITS_BACKGROUNDS = [
   ['ink', 'canvas'],
   ['ink', 'surface'],
@@ -44,11 +39,20 @@ class Palette {
   }
 
   static terracotta() {
-    return new Palette(coloursOf(/:root/));
+    return Palette.declaredUnder(/:root/);
   }
 
   static stand() {
-    return new Palette({ ...coloursOf(/:root/), ...coloursOf(/\[data-theme="stand"\]/) });
+    return Palette.terracotta().overlaidWith(Palette.declaredUnder(/\[data-theme="stand"\]/));
+  }
+
+  static declaredUnder(selector) {
+    const [, block] = new RegExp(selector.source + '\\s*\\{([^}]*)\\}').exec(TOKENS);
+    return new Palette(Object.fromEntries([...block.matchAll(/--mm-([a-z-]+):\s*(#[0-9a-f]{6})/g)].map(([, name, hex]) => [name, hex])));
+  }
+
+  overlaidWith(palette) {
+    return new Palette({ ...this.colours, ...palette.colours });
   }
 
   unreadable(pairs) {

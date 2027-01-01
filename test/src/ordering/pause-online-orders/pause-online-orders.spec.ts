@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
+import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseUntilDayEnd, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 
@@ -42,6 +42,16 @@ describe('Pause Online Orders', () => {
         type: 'OnlineOrdersPaused',
         payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z' },
       }),
+    ]);
+  });
+
+  it('pauses online orders to the end of the day, recording the instant its market ends', async () => {
+    tradingDays.endAt('2026-11-21T12:00:00.000Z');
+
+    await pauseAt('2026-11-21T10:00:00.000Z', new PauseUntilDayEnd());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ pausedAt: '2026-11-21T10:00:00.000Z', until: '2026-11-21T12:00:00.000Z' }) }),
     ]);
   });
 
@@ -93,6 +103,16 @@ describe('Pause Online Orders', () => {
     await expect(pauseAt('2026-11-21T10:00:00.000Z', new PauseForMinutes(20))).rejects.toThrow(MarketDayNotTodayError);
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('ends a timed pause set before the market opens that many minutes after its opening, not after now', async () => {
+    tradingDays.openAt('2026-11-21T07:00:00.000Z');
+
+    await pauseAt('2026-11-21T06:00:00.000Z', new PauseForMinutes(20));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ pausedAt: '2026-11-21T06:00:00.000Z', until: '2026-11-21T07:20:00.000Z' }) }),
+    ]);
   });
 
   it('pauses a day whose market has not yet opened', async () => {

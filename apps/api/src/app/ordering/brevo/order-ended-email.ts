@@ -39,6 +39,8 @@ export class OrderEndedEmail implements EmailWords {
         return 'Commande annulée';
       case 'released':
         return 'Commande annulée';
+      case 'payment-refused':
+        return 'Paiement refusé';
       default:
         return reason satisfies never;
     }
@@ -61,6 +63,8 @@ export class OrderEndedEmail implements EmailWords {
         return `${stall.name} ne peut plus prendre de paiement en ligne : votre commande pour ${day} est annulée.`;
       case 'released':
         return `Votre banque a annulé la réservation du paiement : votre commande pour ${day} est annulée.`;
+      case 'payment-refused':
+        return `Votre banque a refusé le paiement : votre commande pour ${day} est annulée.`;
       case 'not-placed':
         return `${stall.name} n'a pas pu prendre votre commande pour ${day}. Sa page vous dit pourquoi.`;
       default:

@@ -67,19 +67,29 @@ function at(time: string): FakeNow {
 }
 
 function pausedUntilNoon(orders = new FakeOrdersFacade()): FakeOrdersFacade {
-  orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T10:00:00.000Z' });
+  orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T10:00:00.000Z' });
   orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
 
 function pausedUntilResumed(orders = new FakeOrdersFacade()): FakeOrdersFacade {
-  orders.pausing('market-1', { kind: 'until-resumed' });
+  orders.pausing('market-1', { kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
   orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
 
 function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
+}
+
+function openBeforeTheMarket(orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })), paymentAccount: takingOrders(), orders, now: at('07:30') });
+}
+
+function heldUntilAQuarterPastEight(orders = new FakeOrdersFacade()): FakeOrdersFacade {
+  orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T05:30:00.000Z', until: '2026-08-15T06:15:00.000Z' });
+  orders.loadOnlineOrdersPause('market-1');
+  return orders;
 }
 
 function openHearing(sound: FakeOrderSound, wakeLock = new FakeScreenWakeLock()): Promise<LiveScreenPageObject> {
@@ -570,6 +580,15 @@ describe('LiveScreen', () => {
     expect(page.queryOrdersToPrepare()).toBeInTheDocument();
     const order = within(page.ordersToPrepare()).getByRole('article');
     expect(order).toHaveTextContent('Paiement annulé. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('keeps an accepted order whose payment the bank refused under À préparer, alerting the vendor, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'unpaid', acceptedAt: '11:40' }));
+
+    expect(page.queryOrdersToPrepare()).toBeInTheDocument();
+    const order = within(page.ordersToPrepare()).getByRole('article');
+    expect(within(order).getByRole('alert')).toHaveTextContent(/\S/);
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
@@ -1232,6 +1251,126 @@ describe('LiveScreen', () => {
     expect(page.queryPauseButton()).toBeNull();
   });
 
+  it('offers, in the menu, to push back the start of orders before the market opens', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })), paymentAccount: takingOrders() });
+
+    page.openOtherActions();
+
+    expect(page.queryLateOpeningEntry()).toBeInTheDocument();
+  });
+
+  it.each([
+    ['once the market trades', day({ phase: 'trading' }), takingOrders()],
+    ['while the account takes no payments', day({ phase: 'due' }), new FakePaymentAccountFacade()],
+  ])('offers no pushing back of the start of orders %s', async (_, view, paymentAccount) => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(view), paymentAccount, orders: todaysOrders({ number: 1, state: 'paid' }) });
+
+    page.openOtherActions();
+
+    expect(page.queryLateOpeningEntry()).toBeNull();
+  });
+
+  it('opens the late opening’s sheet from the menu, on a quarter of an hour after the market’s opening, whatever the phone’s time', async () => {
+    const page = await openBeforeTheMarket();
+
+    page.openLateOpening();
+
+    expect(page.queryLateOpeningSheet()).toBeInTheDocument();
+    expect(page.lateOpeningAtATime()).toBeChecked();
+    expect(page.lateOpeningTime()).toHaveTextContent('8h15');
+  });
+
+  it('steps the late opening by 5 minutes, never sooner than 5 minutes after the market’s opening', async () => {
+    const page = await openBeforeTheMarket();
+    page.openLateOpening();
+
+    page.openOrdersLater();
+    expect(page.lateOpeningTime()).toHaveTextContent('8h20');
+
+    page.openOrdersSooner().openOrdersSooner().openOrdersSooner();
+    expect(page.lateOpeningTime()).toHaveTextContent('8h05');
+    expect(page.openOrdersSoonerButton()).toBeDisabled();
+  });
+
+  it('sends, on Confirmer, a pause of the minutes chosen after the market’s opening, the sheet closing', async () => {
+    const orders = new FakeOrdersFacade();
+    const page = await openBeforeTheMarket(orders);
+
+    page.openLateOpening().openOrdersLater().confirmLateOpening();
+
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: 20 }]);
+    expect(page.queryLateOpeningSheet()).toBeNull();
+  });
+
+  it('sends a pause with no end once an opening by hand is chosen', async () => {
+    const orders = new FakeOrdersFacade();
+    const page = await openBeforeTheMarket(orders);
+    page.openLateOpening();
+    expect(page.queryOpenOrdersByHand()).toBeInTheDocument();
+
+    page.openOrdersByHand().confirmLateOpening();
+
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: undefined }]);
+  });
+
+  it('closes the late opening’s sheet on Annuler, sending nothing', async () => {
+    const orders = new FakeOrdersFacade();
+    const page = await openBeforeTheMarket(orders);
+    page.openLateOpening();
+    expect(page.queryCancelLateOpening()).toBeInTheDocument();
+
+    page.cancelLateOpening();
+
+    expect(orders.pauses()).toEqual([]);
+    expect(page.queryLateOpeningSheet()).toBeNull();
+  });
+
+  it('says, before the market opens, from when a late opening lets orders in, offering to modify it where a pause offers to resume', async () => {
+    const page = await openBeforeTheMarket(heldUntilAQuarterPastEight());
+
+    expect(page.queryLateOpeningBanner()).toHaveTextContent('8h15');
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryModifyLateOpening()).toBeInTheDocument();
+
+    page.modifyLateOpening();
+
+    expect(page.queryLateOpeningSheet()).toBeInTheDocument();
+  });
+
+  it('restores the normal time from the sheet of a late opening already set, sending the resumption, the sheet closing', async () => {
+    const orders = heldUntilAQuarterPastEight();
+    const page = await openBeforeTheMarket(orders);
+    page.modifyLateOpening();
+    expect(page.queryRestoreNormalTime()).toBeInTheDocument();
+
+    page.restoreNormalTime();
+
+    expect(orders.resumptions()).toEqual([{ marketId: 'market-1' }]);
+    expect(page.queryLateOpeningSheet()).toBeNull();
+  });
+
+  it('offers no restoring of the normal time while no late opening is set', async () => {
+    const page = await openBeforeTheMarket();
+
+    page.openLateOpening();
+
+    expect(page.queryRestoreNormalTime()).toBeNull();
+  });
+
+  it('offers, once the market has opened with a late opening still holding orders, to open them now, sending the resumption', async () => {
+    const orders = heldUntilAQuarterPastEight();
+
+    const page = await openOnATradingDay(orders, at('08:05'));
+
+    expect(page.queryLateOpeningBanner()).toHaveTextContent('8h15');
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryOpenOrdersNow()).toBeInTheDocument();
+
+    page.openOrdersNow();
+
+    expect(orders.resumptions()).toEqual([{ marketId: 'market-1' }]);
+  });
+
   it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
     const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
 
@@ -1288,6 +1427,17 @@ describe('LiveScreen', () => {
     expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: undefined }]);
   });
 
+  it('sends a pause to the day’s end once the end of the market is chosen', async () => {
+    const orders = new FakeOrdersFacade();
+    const page = await openOnATradingDay(orders, at('11:50'));
+    page.openPause();
+    expect(page.queryPauseUntilDayEnd()).toBeInTheDocument();
+
+    page.pauseUntilDayEnd().confirmPause();
+
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', until: 'day-end' }]);
+  });
+
   it('closes the pause’s sheet on Annuler, sending nothing', async () => {
     const orders = new FakeOrdersFacade();
     const page = await openOnATradingDay(orders);
@@ -1305,6 +1455,18 @@ describe('LiveScreen', () => {
     expect(page.queryPauseBanner()).toHaveTextContent('en pause jusqu’à 12h');
     expect(page.queryResumeButton()).toBeInTheDocument();
     expect(page.queryPauseButton()).toBeNull();
+  });
+
+  it('says a pause that runs to the market’s end is the end of orders, where a shorter one is a pause, Reprendre offered for both', async () => {
+    const orders = new FakeOrdersFacade();
+    orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T11:00:00.000Z' });
+    orders.loadOnlineOrdersPause('market-1');
+
+    const page = await openOnATradingDay(orders, at('11:50'));
+
+    expect(page.queryOrdersEndedBanner()).toBeInTheDocument();
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryResumeButton()).toBeInTheDocument();
   });
 
   it('says the orders of a pause until resumed are paused, with no end', async () => {

@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
 
-// What the vendor typed (ADR 0054): SIREN and TVA number are derived by the API, never sent.
+// What the vendor typed (ADR 0054): the SIREN is derived by the API, never sent.
 export interface LegalIdentityView {
   siret: string;
   legalName: string;
@@ -10,6 +10,7 @@ export interface LegalIdentityView {
   contactEmail: string;
   phone: string;
   vatRegime: string;
+  vatNumber: string | null;
   mediatorName: string | null;
   mediatorUrl: string | null;
   legalForm: string | null;

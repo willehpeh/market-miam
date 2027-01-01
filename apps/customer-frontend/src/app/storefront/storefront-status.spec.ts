@@ -46,6 +46,18 @@ describe('The storefront’s status', () => {
     expect(statusOf([paused])).toEqual({ tone: 'paused', headline: 'Commandes en pause jusqu’à 12h15', detail: TODAY_AT_LICES });
   });
 
+  it('says online orders are over once a pause runs to the market’s end, where a shorter one says until when', () => {
+    const stopped = lices({ inProgress: true, pause: { kind: 'timed', until: '2026-12-22T12:00:00.000Z' } });
+
+    expect(statusOf([stopped])).toEqual({ tone: 'paused', headline: 'Fin des commandes en ligne', detail: TODAY_AT_LICES });
+  });
+
+  it('says nothing of a late opening before the market opens: the day’s status, as with no pause', () => {
+    const heldPastTheOpening = lices({ pause: { kind: 'timed', until: '2026-12-22T07:15:00.000Z' } });
+
+    expect(statusOf([heldPastTheOpening])).toEqual(statusOf([lices()]));
+  });
+
   it('says orders are paused, with no time, until the stall resumes them', () => {
     const paused = lices({ inProgress: true, pause: { kind: 'until-resumed' } });
 

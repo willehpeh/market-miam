@@ -1,5 +1,5 @@
 import { Queryable } from '@market-miam/event-sourcing';
-import { VendorMarketDaySnapshot } from '../order';
+import { VendorMarketDaySnapshot, OrderId } from '../order';
 import { UncollectedOrder } from './uncollected-order';
 import { UncollectedOrders } from './uncollected-orders';
 import { UncollectedOrdersStore } from './uncollected-orders.store';
@@ -16,8 +16,8 @@ export class PostgresUncollectedOrders implements UncollectedOrders, Uncollected
     );
   }
 
-  async remove(orderId: string): Promise<void> {
-    await this.db.query('DELETE FROM uncollected_orders WHERE order_id = $1', [orderId]);
+  async remove(orderId: OrderId): Promise<void> {
+    await this.db.query('DELETE FROM uncollected_orders WHERE order_id = $1', [orderId.value()]);
   }
 
   async days(): Promise<VendorMarketDaySnapshot[]> {

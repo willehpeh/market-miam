@@ -7,6 +7,7 @@ export const legalIdentity = (vatRegime: 'franchise' | 'assujetti') => ({
   contactEmail: 'contact@chez-marie.fr',
   phone: '06 12 34 56 78',
   vatRegime,
+  vatNumber: vatRegime === 'assujetti' ? 'FR44732829320' : null,
   mediatorName: 'CM2C',
   mediatorUrl: 'https://www.cm2c.net',
   legalForm: 'SARL',

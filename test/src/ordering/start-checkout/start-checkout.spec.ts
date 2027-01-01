@@ -22,7 +22,7 @@ import {
 import { EmptyValueError } from '@market-miam/common';
 import { VatRate, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { pausedUntilResumed, pauseStream } from '../pause-events';
+import { pausedUntil, pausedUntilResumed, pauseStream } from '../pause-events';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 
 const TODAY = '2026-11-21';
@@ -186,6 +186,7 @@ describe('Start Checkout', () => {
     ['not-taking-orders', 'from a vendor who has declared no VAT regime', days => days.withoutVatRegime()],
     ['not-taking-orders', 'from a vendor who charges VAT and has set no usual rate', days => days.withoutUsualVatRate()],
     ['paused', 'while the vendor has paused online orders', () => givenOnlineOrdersPaused()],
+    ['paused', 'while a timed pause, as one counted from the market’s opening, has yet to end', () => store.seedWith(pauseStream(), [pausedUntil(`${TODAY}T10:15:00.000Z`)], { vendorId: 'vendor-id' })],
     ['paused', 'while paused, before a dish sold out', days => { givenOnlineOrdersPaused(); days.markSoldOut('another-dish-id'); }],
     ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.withoutVatRegime(); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {

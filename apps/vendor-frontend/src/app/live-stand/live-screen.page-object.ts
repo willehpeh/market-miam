@@ -377,6 +377,78 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(screen.getByRole('button', { name: 'Autres actions' }));
   }
 
+  queryLateOpeningEntry(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Repousser le début des commandes' });
+  }
+
+  openLateOpening(): this {
+    this.openOtherActions();
+    return this.press(screen.getByRole('button', { name: 'Repousser le début des commandes' }));
+  }
+
+  queryLateOpeningSheet(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Repousser le début des commandes' });
+  }
+
+  lateOpeningAtATime(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('radio', { name: 'Commandes à partir de' });
+  }
+
+  lateOpeningTime(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('status');
+  }
+
+  openOrdersLaterButton(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('button', { name: 'Cinq minutes de plus' });
+  }
+
+  openOrdersLater(): this {
+    return this.press(this.openOrdersLaterButton());
+  }
+
+  openOrdersSoonerButton(): HTMLElement {
+    return within(this.lateOpeningSheet()).getByRole('button', { name: 'Cinq minutes de moins' });
+  }
+
+  openOrdersSooner(): this {
+    return this.press(this.openOrdersSoonerButton());
+  }
+
+  queryOpenOrdersByHand(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('radio', { name: 'Ouverture manuelle' });
+  }
+
+  queryCancelLateOpening(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Annuler' });
+  }
+
+  cancelLateOpening(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Annuler' }));
+  }
+
+  openOrdersByHand(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('radio', { name: 'Ouverture manuelle' }));
+  }
+
+  confirmLateOpening(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Confirmer' }));
+  }
+
+  queryRestoreNormalTime(): HTMLElement | null {
+    const sheet = this.queryLateOpeningSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Rétablir l’heure normale' });
+  }
+
+  restoreNormalTime(): this {
+    return this.press(within(this.lateOpeningSheet()).getByRole('button', { name: 'Rétablir l’heure normale' }));
+  }
+
+  private lateOpeningSheet(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Repousser le début des commandes' });
+  }
+
   touchTheBoard(): this {
     fireEvent.pointerDown(this.board());
     return this;
@@ -553,6 +625,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Reprise manuelle' }));
   }
 
+  queryPauseUntilDayEnd(): HTMLElement | null {
+    const sheet = this.queryPauseSheet();
+    return sheet && within(sheet).queryByRole('radio', { name: 'Jusqu’à la fin du marché' });
+  }
+
+  pauseUntilDayEnd(): this {
+    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Jusqu’à la fin du marché' }));
+  }
+
   cancelPause(): this {
     return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Annuler' }));
   }
@@ -570,6 +651,32 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
   }
 
+  queryLateOpeningBanner(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /commandes à partir de|ouverture manuelle/i });
+  }
+
+  queryModifyLateOpening(): HTMLElement | null {
+    const banner = this.queryLateOpeningBanner();
+    return banner && within(banner).queryByRole('button', { name: 'Modifier' });
+  }
+
+  modifyLateOpening(): this {
+    return this.press(screen.getByRole('button', { name: 'Modifier' }));
+  }
+
+  queryOpenOrdersNow(): HTMLElement | null {
+    const banner = this.queryLateOpeningBanner();
+    return banner && within(banner).queryByRole('button', { name: 'Ouvrir maintenant' });
+  }
+
+  openOrdersNow(): this {
+    return this.press(screen.getByRole('button', { name: 'Ouvrir maintenant' }));
+  }
+
+  queryOrdersEndedBanner(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /fin des commandes/i });
+  }
+
   queryPauseBanner(): HTMLElement | null {
     return screen.queryByRole('region', { name: /en pause/i });
   }
@@ -583,7 +690,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryResumeButton(): HTMLElement | null {
-    const banner = this.queryPauseBanner();
+    const banner = this.queryPauseBanner() ?? this.queryOrdersEndedBanner();
     return banner && within(banner).queryByRole('button', { name: 'Reprendre' });
   }
 

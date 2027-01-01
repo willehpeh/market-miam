@@ -32,6 +32,7 @@ import {
   UnitOfWork,
 } from '@market-miam/event-sourcing';
 import { Subscriptions } from './subscriptions';
+import { WorkInFlight } from '../shutdown/work-in-flight';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
@@ -249,6 +250,7 @@ class RunningSubscriptions {
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
+        WorkInFlight,
         CurrentLineage,
         ...consumers,
         { provide: Events, useValue: store },
@@ -447,6 +449,40 @@ describe('Subscriptions', () => {
     await running.settle();
 
     expect(running.projection().handledPositions()).toEqual([1, 2]);
+  });
+
+  it('lets a read in flight finish before it has shut down', async () => {
+    const running = await RunningSubscriptions.pokedByTheStore({ backstop: 30_000 });
+    const projection = running.projection();
+    projection.handleLater();
+    await running.append(thing());
+    let shutDown = false;
+
+    const shuttingDown = running.shutDown().then(() => (shutDown = true));
+    await running.settle();
+    const shutDownMidRead = shutDown;
+    projection.finishHandling();
+    await shuttingDown;
+
+    expect(shutDownMidRead).toBe(false);
+    expect(projection.handledPositions()).toEqual([1]);
+  });
+
+  it('shuts down after 25 seconds though a read is still in flight, naming the subscription still reading', async () => {
+    const logger = new FakeLogger();
+    const running = await RunningSubscriptions.pokedByTheStore({ backstop: 30_000, logger });
+    running.projection().handleLater();
+    await running.append(thing());
+    let shutDown = false;
+
+    void running.shutDown().then(() => (shutDown = true));
+    await running.waitFor(24_000);
+    const shutDownBeforeTheLimit = shutDown;
+    await running.waitFor(1_000);
+
+    expect(shutDownBeforeTheLimit).toBe(false);
+    expect(shutDown).toBe(true);
+    expect(logger.logs()).toContainEqual(expect.stringContaining('fake-projection'));
   });
 
   it('delivers nothing once shut down', async () => {

@@ -18,6 +18,9 @@ import { ListedOrder } from './listed-order';
       @case ('released') {
         Paiement annulé. Rien n’est débité.
       }
+      @case ('unpaid') {
+        Paiement refusé
+      }
       @case ('expired') {
         Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
       }

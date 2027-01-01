@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coûts récurrents et seuil de rentabilité</title>
+<meta name="description" content="Estimation des coûts mensuels de Market Miam selon le nombre de traiteurs, et du nombre de traiteurs qui les couvre.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page narrow">
+  <nav class="site-nav" aria-label="Pages"><a href="index.html">Documents</a><a href="avocat.html">Avocat</a><a href="expert-comptable.html">Expert-comptable</a><a href="couts.html" aria-current="page">Coûts</a></nav>
+
+  <header>
+    <p class="kicker">Market Miam · Commande en ligne</p>
+    <h1>Coûts récurrents et seuil de rentabilité</h1>
+    <p class="lead">
+      Ce que Market Miam coûte chaque mois selon le nombre de traiteurs abonnés, et le nombre de traiteurs qui couvre
+      ces coûts. Ce sont des estimations : les prix ont été relevés sur les pages des fournisseurs, l'usage par
+      traiteur est supposé.
+    </p>
+    <p class="meta">Établi le 31 décembre 2026 · William Alexander, <a href="mailto:contact@marketmiam.fr">contact@marketmiam.fr</a></p>
+  </header>
+
+  <section aria-labelledby="resume">
+    <h2 id="resume">En bref</h2>
+    <div class="prose">
+      <ul>
+        <li>Les services coûtent environ 18 % du chiffre d'affaires à 5 traiteurs, puis 7 à 9 % à partir de 20.</li>
+        <li>Avec l'expert-comptable et une assurance, <strong>les coûts sont couverts entre 5 et 7 traiteurs</strong>,
+          selon le prix de l'assurance.</li>
+        <li>À partir de 50 traiteurs, le premier poste est l'encaissement des abonnements par Stripe. Le prélèvement
+          SEPA le divise par deux.</li>
+        <li>Ce seuil ne rémunère pas le travail de l'éditeur et ne compte ni les impôts ni les cotisations.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="hypotheses">
+    <h2 id="hypotheses">Hypothèses</h2>
+    <div class="prose">
+      <ul>
+        <li>Un abonnement de 50 € HT par mois et par traiteur (60 € TTC), sans commission.</li>
+        <li>Un traiteur reçoit environ 120 commandes par mois, et chaque commande envoie quatre emails au client : 480
+          emails par traiteur et par mois.</li>
+        <li>L'abonnement est encaissé par Stripe, par carte.</li>
+        <li>Les prix en dollars sont comptés à 1 $ pour 1 €, pour simplifier.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="services">
+    <h2 id="services">Les services, par mois</h2>
+    <p class="intro">Montants arrondis, en euros.</p>
+    <div class="table-scroll"><table>
+      <thead>
+        <tr><th>Traiteurs</th><th>Render</th><th>Brevo</th><th>Honeycomb</th><th>Cloudinary</th><th>Stripe</th><th>Total</th><th>Chiffre d'affaires HT</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>5</td><td>26</td><td>9</td><td>0</td><td>0</td><td>8</td><td>≈ 45</td><td>250</td></tr>
+        <tr><td>20</td><td>26</td><td>32</td><td>0</td><td>0</td><td>31</td><td>≈ 90</td><td>1&nbsp;000</td></tr>
+        <tr><td>50</td><td>80</td><td>≈ 45</td><td>0</td><td>0</td><td>79</td><td>≈ 205</td><td>2&nbsp;500</td></tr>
+        <tr><td>100</td><td>115</td><td>≈ 65</td><td>0</td><td>0 à 99</td><td>157</td><td>≈ 335 à 435</td><td>5&nbsp;000</td></tr>
+        <tr><td>250</td><td>200</td><td>≈ 110</td><td>0 à 150</td><td>99</td><td>393</td><td>≈ 800 à 950</td><td>12&nbsp;500</td></tr>
+      </tbody>
+    </table></div>
+
+    <article class="brief" id="render">
+      <div class="brief-head"><span class="brief-id">Render</span><h3>L'hébergement</h3></div>
+      <ul>
+        <li>Aujourd'hui, environ 26 $ par mois : l'API (7 $), les vitrines (7 $), la base de données (6 $), son disque
+          de 15 Go (4,50 $) et quatre noms de domaine au-delà des deux inclus (1 $).</li>
+        <li>Les vitrines des traiteurs passent toutes par un seul domaine générique : un traiteur de plus n'ajoute
+          aucun domaine.</li>
+        <li>À partir de 50 traiteurs, l'estimation suppose une API et une base plus grandes et l'offre Pro (25 $).
+          Aucune charge n'a été mesurée : ces paliers sont supposés.</li>
+      </ul>
+    </article>
+
+    <article class="brief" id="brevo">
+      <div class="brief-head"><span class="brief-id">Brevo</span><h3>Les emails aux clients</h3></div>
+      <ul>
+        <li>Le compte est sur l'offre gratuite, limitée à 300 emails par jour. Cinq traiteurs un samedi chargé
+          l'atteignent : l'offre Starter (9 $ pour 5 000 emails par mois) est nécessaire dès le départ.</li>
+        <li>La page de Brevo n'affiche pas les paliers suivants. Les 32 $ pour 20 000 emails et 82 $ pour 100 000
+          viennent d'un tiers, et les montants à 50, 100 et 250 traiteurs en sont déduits.</li>
+      </ul>
+    </article>
+
+    <article class="brief" id="honeycomb">
+      <div class="brief-head"><span class="brief-id">Honeycomb</span><h3>La surveillance de l'API</h3></div>
+      <ul>
+        <li>Mesuré en décembre 2026 : 972 248 événements, pour 20 millions gratuits par mois, soit environ 5 %.</li>
+        <li>Presque tout vient d'un fond fixe qui ne dépend pas du nombre de traiteurs.</li>
+        <li>À environ 100 000 événements par traiteur actif et par mois, chiffre supposé, l'offre gratuite suffit
+          jusque vers 190 traiteurs. Au-delà, 150 $ par mois, ou un échantillonnage plus fort.</li>
+      </ul>
+    </article>
+
+    <article class="brief" id="stripe">
+      <div class="brief-head"><span class="brief-id">Stripe</span><h3>L'encaissement des abonnements</h3></div>
+      <ul>
+        <li>Par carte, sur 60 € TTC : 1,5 % + 0,25 € pour une carte européenne standard, plus 0,7 % pour Stripe
+          Billing, soit 1,57 € par traiteur et par mois. Une carte premium coûte 2,35 €.</li>
+        <li>Par prélèvement SEPA : 0,35 € plus Billing, soit 0,77 €. À 250 traiteurs, 193 € au lieu de 393 €.</li>
+        <li>Le prélèvement est plus lent, et le payeur peut le faire annuler par sa banque pendant huit semaines. Les
+          deux moyens peuvent être proposés, le prélèvement en premier.</li>
+        <li>Les paiements des commandes ne coûtent rien à Market Miam : Stripe prélève ses frais sur le compte du
+          traiteur.</li>
+      </ul>
+    </article>
+
+    <article class="brief" id="autres">
+      <div class="brief-head"><span class="brief-id">Autres</span><h3>Les services qui restent gratuits</h3></div>
+      <ul>
+        <li>Auth0 : gratuit jusqu'à 25 000 utilisateurs actifs par mois, et seuls les traiteurs se connectent.</li>
+        <li>Cloudinary : gratuit tant que les photos et le trafic tiennent dans 25 crédits par mois, puis 99 $.
+          L'usage actuel n'a pas été relevé.</li>
+        <li>GitHub Actions, Better Stack, Cloudflare et Linear : offres gratuites. Le nom de domaine coûte environ 1 €
+          par mois.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section aria-labelledby="fixes">
+    <h2 id="fixes">Les frais fixes</h2>
+    <div class="table-scroll"><table>
+      <thead>
+        <tr><th>Poste</th><th>Par mois</th><th>Remarque</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Expert-comptable</td><td>135 € HT</td><td>Montant connu.</td></tr>
+        <tr><td>Assurance</td><td>60 à 140 €</td><td>Supposé, sans devis : responsabilité civile professionnelle et cyber.</td></tr>
+        <tr><td>Marque</td><td>0 €</td><td>Déjà payée.</td></tr>
+      </tbody>
+    </table></div>
+
+    <article class="brief" id="assurance">
+      <div class="brief-head"><span class="brief-id">Assurance</span><h3>Les garanties à demander</h3></div>
+      <ul>
+        <li><strong>Responsabilité civile professionnelle</strong>, métiers de l'informatique, avant les paiements
+          réels : le préjudice d'un traiteur causé par une faute du service, comme des commandes perdues pendant une
+          panne, un montant faux ou un allergène mal affiché.</li>
+        <li><strong>Cyber</strong>, peu après : la réponse à une attaque ou à une fuite de données, la notification à
+          la CNIL et aux clients, la remise en état. La responsabilité civile professionnelle ne couvre pas ces
+          dommages.</li>
+        <li>En option : la responsabilité civile d'exploitation et la protection juridique.</li>
+        <li>À vérifier dans le devis : l'activité décrite comme l'édition d'un logiciel de commande et de paiement
+          pour des traiteurs, avec l'affichage des allergènes ; le dommage corporel d'un client couvert ; le plafond
+          par sinistre et la franchise.</li>
+      </ul>
+    </article>
+  </section>
+
+  <section aria-labelledby="seuil">
+    <h2 id="seuil">Le seuil de rentabilité</h2>
+    <p class="intro">À 5 traiteurs, par mois.</p>
+    <div class="table-scroll"><table>
+      <tbody>
+        <tr><td>Chiffre d'affaires</td><td>250 € HT</td></tr>
+        <tr><td>Services</td><td>≈ 45 €</td></tr>
+        <tr><td>Expert-comptable</td><td>135 €</td></tr>
+        <tr><td>Assurance</td><td>60 à 140 €</td></tr>
+        <tr><td>Reste</td><td>+ 10 € à − 70 €</td></tr>
+      </tbody>
+    </table></div>
+    <div class="prose">
+      <p>Chaque traiteur de plus apporte environ 46 € une fois payés ses propres frais Stripe et ses emails. Les coûts
+        sont donc couverts à 5 traiteurs avec l'assurance la moins chère, et à 7 avec la plus chère.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="hors">
+    <h2 id="hors">Ce qui n'est pas compté</h2>
+    <div class="prose">
+      <ul>
+        <li>Le travail de l'éditeur : l'assistance, l'accueil de chaque traiteur, le développement.</li>
+        <li>Le premier mois offert à chaque traiteur, et les départs.</li>
+        <li>Les honoraires de l'avocat, payés une fois, et les outils de développement.</li>
+        <li>Les impôts et les cotisations sociales.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="sources">
+    <h2 id="sources">Sources</h2>
+    <p class="intro">Pages consultées le 31 décembre 2026.</p>
+    <div class="prose">
+      <ul>
+        <li><a href="https://render.com/pricing">Render</a>, et les offres relevées dans le compte.</li>
+        <li><a href="https://www.brevo.com/pricing/">Brevo</a>, et pour les paliers
+          <a href="https://www.sendx.io/blog/brevo-pricing-plans-costs-alternatives-2026">SendX</a>.</li>
+        <li><a href="https://www.honeycomb.io/pricing">Honeycomb</a>, et l'usage relevé dans le compte.</li>
+        <li><a href="https://stripe.com/fr/pricing">Stripe</a> et
+          <a href="https://stripe.com/fr/billing/pricing">Stripe Billing</a>.</li>
+        <li><a href="https://cloudinary.com/pricing">Cloudinary</a>, <a href="https://auth0.com/pricing">Auth0</a>,
+          <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">GitHub Actions</a>,
+          <a href="https://betterstack.com/pricing">Better Stack</a>.</li>
+        <li>Assurance : les fiches d'Hiscox sur les
+          <a href="https://www.hiscox.fr/courtage/sites/courtage/files/documents/TEC0623%20-%20M%C3%A9mo%20produit%20-%20M%C3%A9tiers%20de%20l%E2%80%99informatique%20et%20du%20Digital.pdf">métiers de l'informatique</a>
+          et sur <a href="https://www.hiscox.fr/courtage/sites/courtage/files/documents/CDH0623%20-%20M%C3%A9mo%20produit%20-%20CyberClear.pdf">CyberClear</a>.
+          Aucun tarif public pour un éditeur de logiciel.</li>
+      </ul>
+    </div>
+    <p class="aside">Non vérifié : le délai et les frais d'annulation d'un prélèvement SEPA, les paliers de Brevo
+      au-delà de 5 000 emails, et les tailles de serveur supposées à partir de 50 traiteurs.</p>
+  </section>
+
+  <footer>
+    Market Miam — William Alexander · <a href="mailto:contact@marketmiam.fr">contact@marketmiam.fr</a> · Document de
+    travail, mis à jour au fil des décisions.
+  </footer>
+</main>
+</body>
+</html>

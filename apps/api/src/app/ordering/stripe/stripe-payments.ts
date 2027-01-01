@@ -3,6 +3,7 @@ import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
   Amount,
+  Capture,
   CaptureRefusedError,
   Checkout,
   CheckoutId,
@@ -44,6 +45,7 @@ type StripePaidPage = {
 
 const ALREADY_REFUNDED = 'charge_already_refunded';
 const CAPTURED = 'succeeded';
+const CARD_OR_HOLD_GONE = ['card_declined', 'charge_expired_for_capture', 'capture_charge_authorization_expired'];
 const RELEASED = 'canceled';
 
 export class StripePayments implements Payments {
@@ -62,13 +64,23 @@ export class StripePayments implements Payments {
     return new Url(url);
   }
 
-  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Capture> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, {
       form: new StripeForm(),
       idempotencyKey: this.keyOfThisTry('capture', paymentId),
       account: accountId.value(),
     });
-    await this.throwUnlessDone(response, (refusal) => refusal.foundThePayment(CAPTURED), (code) => new CaptureRefusedError(paymentId, code));
+    if (response.ok) {
+      return 'captured';
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (refusal.foundThePayment(CAPTURED)) {
+      return 'captured';
+    }
+    if (refusal.hasCode(...CARD_OR_HOLD_GONE)) {
+      return 'declined';
+    }
+    throw refusal.asError((code) => new CaptureRefusedError(paymentId, code));
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -77,7 +89,14 @@ export class StripePayments implements Payments {
       idempotencyKey: this.keyOfThisTry('release', paymentId),
       account: accountId.value(),
     });
-    await this.throwUnlessDone(response, (refusal) => refusal.foundThePayment(RELEASED), (code) => new ReleaseRefusedError(paymentId, code));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!refusal.foundThePayment(RELEASED)) {
+      throw refusal.asError((code) => new ReleaseRefusedError(paymentId, code));
+    }
+    refusal.noteAs('hold already gone', { 'payment.id': paymentId.value() });
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -86,7 +105,13 @@ export class StripePayments implements Payments {
       idempotencyKey: this.keyOfThisTry('refund', paymentId),
       account: accountId.value(),
     });
-    await this.throwUnlessDone(response, (refusal) => refusal.hasCode(ALREADY_REFUNDED), (code) => new RefundRefusedError(paymentId, code));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!refusal.hasCode(ALREADY_REFUNDED)) {
+      throw refusal.asError((code) => new RefundRefusedError(paymentId, code));
+    }
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -128,16 +153,6 @@ export class StripePayments implements Payments {
 
   private keyOfThisTry(call: string, paymentId: PaymentId): string {
     return `${call}-${paymentId.value()}-${randomUUID()}`;
-  }
-
-  private async throwUnlessDone(response: Response, alreadyDone: (refusal: StripeRefusal) => boolean, refused: (code?: string) => Error): Promise<void> {
-    if (response.ok) {
-      return;
-    }
-    const refusal = await StripeRefusal.readFrom(response);
-    if (!alreadyDone(refusal)) {
-      throw refusal.asError(refused);
-    }
   }
 
   private async paymentIntent(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaymentIntent> {

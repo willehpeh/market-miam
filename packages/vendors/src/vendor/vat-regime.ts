@@ -1,11 +1,20 @@
 import { DomainError } from '@market-miam/common';
 import { Siret } from './siret';
+import { VatNumber } from './vat-number';
 
 export class InvalidVatRegimeError extends DomainError {
   override readonly name = 'InvalidVatRegimeError';
 
   constructor() {
     super('TVA regime must be assujetti or franchise');
+  }
+}
+
+export class MissingVatNumberError extends DomainError {
+  override readonly name = 'MissingVatNumberError';
+
+  constructor() {
+    super('A vendor charging TVA must give a TVA number');
   }
 }
 
@@ -27,7 +36,13 @@ export class VatRegime {
   }
 
   // Under the franchise en base (art. 293 B du CGI) there is no TVA number to publish.
-  vatNumberFor(siret: Siret): string | null {
-    return this._regime === 'franchise' ? null : siret.vatNumber();
+  published(vatNumber: string | null, siret: Siret): string | null {
+    if (this._regime === 'franchise') {
+      return null;
+    }
+    if (vatNumber === null) {
+      throw new MissingVatNumberError();
+    }
+    return new VatNumber(vatNumber, siret).value();
   }
 }

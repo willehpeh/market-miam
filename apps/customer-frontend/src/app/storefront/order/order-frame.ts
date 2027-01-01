@@ -9,6 +9,7 @@ export type OrderFrame =
   | 'not-collected'
   | 'cancelled-by-you'
   | 'not-taken'
+  | 'payment-refused'
   | 'ran-out'
   | 'sold-out'
   | 'ordering-closed'
@@ -28,6 +29,7 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed' | 'ref
   expired: 'not-taken',
   withdrawn: 'not-taken',
   released: 'not-taken',
+  unpaid: 'payment-refused',
   'refused-by-closing': 'not-taken',
   refunded: 'refunded',
   forfeited: 'refunded',
@@ -36,7 +38,7 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed' | 'ref
   'not-found': 'not-found',
 };
 
-const FRAMES_LEADING_BACK: OrderFrame[] = ['cancelled-by-you', 'not-taken', 'ran-out', 'sold-out', 'ordering-closed', 'not-found'];
+const FRAMES_LEADING_BACK: OrderFrame[] = ['cancelled-by-you', 'not-taken', 'payment-refused', 'ran-out', 'sold-out', 'ordering-closed', 'not-found'];
 
 export function leadsBackToTheStorefront(frame: OrderFrame): boolean {
   return FRAMES_LEADING_BACK.includes(frame);

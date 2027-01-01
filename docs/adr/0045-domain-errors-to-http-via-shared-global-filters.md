@@ -1,6 +1,7 @@
 # 0045. Domain errors reach HTTP through one shared filter list
 
 Date: 2026-08-10 · Status: Accepted · Amended 2026-11-16 — each error declares its name; none is read from its class
+· Amended 2026-12-31 — a view that is not there is answered as an `Option`, not thrown
 
 Records a decision in force since the API's first controllers, referenced by
 ADRs 0031 and 0033 before it had a number, and extended during menu du jour
@@ -51,3 +52,23 @@ answered 500 — nothing boots `AppModule` in a test, so nothing would notice.
 - Test/production filter parity is structural, not disciplinary — the shared
   list is the fix for the slice-4 near-miss, and adding a filter anywhere
   else should fail review.
+
+## Amendment, 2026-12-31: a missing view is an outcome
+
+A thrown error is for a rule that was broken. A view that is not there is an expected answer: an order its webhook
+has not placed yet, four in five on the demo storefront, left an error span each time `FindOrderForCustomer` threw
+`UnknownOrderError`.
+
+- **A query answers an `Option` of its view**, a `Some` or a `None` (`common`), and its controller unwraps it into
+  the 404: `order.orElse(() => { throw new NotFoundException(); })`. The controller sends one message and holds no
+  check. So do the customer's order, the vendor's market day, storefront and legal identity, and the public
+  storefront's port.
+- **A command refused still throws**, and a `@Catch` filter still gives it its status: `CancelOrder` on an order the
+  book does not know answers 404 through `UnknownOrderFilter`.
+- **`Option` stays small**: `orElse`, `map` and `Option.of`. A caller that would reach inside to act on the value
+  wants an object of its own with two kinds, not another method.
+
+Rejected: a thrown refusal and a filter for a missing view, for the error span; a `Result` everywhere or Effect,
+refusals being thrown from inside aggregates and a throw rolling the transaction back (ADR 0036); an interceptor
+turning every empty answer into a 404, the rule hidden away from its route; a Null Object view, which would be sent
+as an empty view with a 200.

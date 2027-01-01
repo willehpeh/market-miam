@@ -1,3 +1,4 @@
+import { WorkInFlight } from '../shutdown/work-in-flight';
 import { Clock, DateClock } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication, Logger } from '@nestjs/common';
@@ -137,6 +138,8 @@ class StubCheckpoints implements Checkpoints {
   }
 }
 
+const SHUTDOWN_LIMIT_MS = 25_000;
+
 describe('Stuck-subscription health', () => {
   let app: INestApplication;
 
@@ -146,7 +149,9 @@ describe('Stuck-subscription health', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    const closed = app.close();
+    await vi.advanceTimersByTimeAsync(SHUTDOWN_LIMIT_MS);
+    await closed;
     vi.useRealTimers();
   });
 
@@ -156,6 +161,7 @@ describe('Stuck-subscription health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
+        WorkInFlight,
         Sweeps,
         { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
         CurrentLineage,

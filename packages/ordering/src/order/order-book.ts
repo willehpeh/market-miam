@@ -1,5 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Instant } from '@market-miam/common';
+import { Instant, Option } from '@market-miam/common';
 import { DayClosedByHand, DayReopened, OrderEvent, OrderPlaced, OrderNotPlaced, UnmatchedCodeEntered, WrongCodeAlarmTripped } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
@@ -107,7 +107,7 @@ export class OrderBook extends Aggregate {
     if (this._payments.hasCaptured(orderId)) {
       return;
     }
-    if (!this.checkedOutOrder(orderId).isAccepted()) {
+    if (!this.checkedOutOrder(orderId).awaitsPayment()) {
       this.recordCaptureByHand(orderId, amount, takenAt);
       return;
     }
@@ -179,6 +179,17 @@ export class OrderBook extends Aggregate {
     this.raiseFromPlacedOrders();
   }
 
+  recordCaptureRefusal(orderId: OrderId, refusedAt: Instant) {
+    const order = this.placedOrder(orderId);
+    if (!order.awaitsPayment()) {
+      return;
+    }
+    this._payments.recordCaptureRefusal(orderId, refusedAt);
+    this.raiseFrom(this._payments);
+    order.leaveUnpaid(refusedAt);
+    this.raiseFromPlacedOrders();
+  }
+
   customerEmailOf(orderId: OrderId): string | undefined {
     return this._placedOrders.get(orderId.value())?.customerEmail;
   }
@@ -191,8 +202,8 @@ export class OrderBook extends Aggregate {
     return this.placedOrder(orderId).receipt();
   }
 
-  orderForCustomer(orderId: OrderId, at: Instant): OrderForCustomer {
-    return this.checkedOutOrder(orderId).forCustomerAt(at);
+  orderForCustomer(orderId: OrderId, at: Instant): Option<OrderForCustomer> {
+    return Option.of(this._checkedOutOrders.get(orderId.value())?.forCustomerAt(at));
   }
 
   streamId(): string {
@@ -228,6 +239,7 @@ export class OrderBook extends Aggregate {
       case 'OrderForfeitedByVendor':
       case 'OrderRefundedInFull':
       case 'OrderDisputed':
+      case 'OrderLeftUnpaid':
         this.placedOrderOf(event.payload).apply(event);
         break;
       case 'PaymentTaken': {
@@ -243,6 +255,7 @@ export class OrderBook extends Aggregate {
       case 'PaymentDisputed':
       case 'DisputeWon':
       case 'DisputeLost':
+      case 'CaptureRefused':
         this._payments.apply(event);
         break;
       case 'PaymentRefunded':

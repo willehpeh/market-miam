@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Option } from '@market-miam/common';
 import { FindVendorStorefront } from './find-vendor-storefront';
 import { VendorStorefrontView } from './vendor-storefront-view';
 import { VendorStorefrontViews } from './vendor-storefront-views';
@@ -7,7 +8,7 @@ import { VendorStorefrontViews } from './vendor-storefront-views';
 export class FindVendorStorefrontHandler implements IQueryHandler<FindVendorStorefront> {
   constructor(private readonly views: VendorStorefrontViews) {}
 
-  execute({ vendorId }: FindVendorStorefront): Promise<VendorStorefrontView | undefined> {
-    return this.views.findByVendor(vendorId);
+  async execute({ vendorId }: FindVendorStorefront): Promise<Option<VendorStorefrontView>> {
+    return Option.of(await this.views.findByVendor(vendorId));
   }
 }

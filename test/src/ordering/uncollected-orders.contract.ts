@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { UncollectedOrders, UncollectedOrdersStore } from '@market-miam/ordering';
+import { OrderId, UncollectedOrders, UncollectedOrdersStore } from '@market-miam/ordering';
 
 type Store = UncollectedOrders & UncollectedOrdersStore;
 
@@ -26,7 +26,7 @@ export function uncollectedOrdersContract(name: string, create: () => Store): vo
     it('no longer lists a day whose one order was removed', async () => {
       await orders.add(uncollected('order-1'));
 
-      await orders.remove('order-1');
+      await orders.remove(new OrderId('order-1'));
 
       expect(await orders.days()).toEqual([]);
     });

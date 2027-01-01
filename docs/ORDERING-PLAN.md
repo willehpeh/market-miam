@@ -60,8 +60,9 @@ cancellations and refunds are v1 calls, where a key keeps its first answer for 2
 0068): each try goes under a key of its own, the payment's ID then a random part, and is safe by the payment's state,
 Stripe refusing what is already done, six calls at once included (sandbox, 2026-12-30). A payment already captured,
 a hold already released and a payment already refunded in full are done, whoever did it. A refused account creation
-is recorded through a command (*Step 1: the payment account*); a capture, cancellation or refund refused for another
-cause fails, and its event is set aside for the operator after seven tries (ADR 0082), the payment's fate reaching
+is recorded through a command (*Step 1: the payment account*); a capture the bank declines, or whose authorization expired, is
+recorded by its processor, the one exception to this rule (*R2 on capture*); a capture, cancellation or refund
+refused for another cause fails, and its event is set aside for the operator after seven tries (ADR 0082), the payment's fate reaching
 the log by its own webhook (Q5): for a hold released when its capture was wanted, a payment taken when its release
 was, or a payment disputed, the operator dismisses it.
 
@@ -75,8 +76,12 @@ command: that command's write waits on Stripe, the append lock does not (*Step 1
 processor sends the customer their code.
 
 Q6, decided 2026-10-31: the vendor prepares as soon as they accept, without waiting for *payment taken*, which
-usually shows 5 to 10 seconds later. A refused capture is set aside and alerts the operator (ADR 0082); an alert on
-the vendor's screen waits on Q5. *Remis sans code* is refused for an order whose payment isn't taken: only a paid order has a code to
+usually shows 5 to 10 seconds later. A capture Stripe answers with `card_declined`, `charge_expired_for_capture` or
+`capture_charge_authorization_expired` leaves the order unpaid at once (2027-01-01): the processor records *capture
+refused* itself, no webhook reporting it (Q5), the order is *left unpaid*, its hold released, the customer told on
+the status page and by email, never why the bank refused, and the vendor shown the alert of an order fallen
+through, not to prepare, until dismissed. A payment that still arrives is refunded. Any other refused capture is set
+aside and alerts the operator (ADR 0082), so a fault in a request cannot end every order. *Remis sans code* is refused for an order whose payment isn't taken: only a paid order has a code to
 lose.
 
 ### R3. Stripe onboarding is prefilled from the mentions légales
@@ -126,7 +131,7 @@ Events in italics; *whenever X, then Y* is a policy; Stripe's outcomes are recor
 |---|---|---|---|---|
 | 1 | Vendor, once | The vendor connects Stripe: *Stripe account connected and able to take payments* (*Step 1: the payment account*, below) | Account onboarding · account status updates | R3, R4, Q10 |
 | 2 | Customer · vendor | The customer picks dishes on the storefront and goes to Stripe Checkout: the card is **authorised, not charged**, and *order placed*, card held, comes from Stripe's webhook. Whenever an order arrives for a sold-out dish, or for a closed or ended day, refuse it. The order appears on the vendor's live screen: number, dishes, status, **never the code**. *Online orders paused*, for a set time or until *resumed*, held in Market Days | Checkout | R1 |
-| 3a | Vendor | *Order accepted* → the hold captured → *payment taken*, from Stripe's webhook. Whenever the payment is taken, send the customer their code, to them only: status page and email (*R2 on capture*) | Capture the hold | R2, Q5 |
+| 3a | Vendor | *Order accepted* → the hold captured → *payment taken*, from Stripe's webhook; or *capture refused* → *order left unpaid*, from the processor. Whenever the payment is taken, send the customer their code, to them only: status page and email (*R2 on capture*) | Capture the hold | R2, Q5 |
 | 3b | Vendor · customer · clock | *Order refused for a dish sold out* (ADR 0085), *cancelled by the customer*, or *no answer within 15 minutes*, capped at the day's end time: the hold is cancelled, nothing charged, the customer emailed; *hold released*, from Stripe's webhook. Whenever the payment account is disabled, refuse its held orders | Cancel the hold | R1, R2, R4 |
 | 4 | Vendor | At the stall the customer gives the code and the vendor types it; the server matches it against the day's paid orders: *order collected*, and the screen shows that order's dishes. A lost code: the vendor picks a paid order, *order collected without the code*, its own event, and the customer is emailed at once, so a false hand-over is visible to the real customer | — | Q7 |
 | 5 | Clock, at the day's end time | *Market day ended*. *Remaining holds released*, from Stripe's webhook. *No-show*: paid, never collected, and the vendor keeps the money. Whenever a day closed by hand ends without reopening, refund its paid orders not collected instead. *The day's customer details erased*: its key shredded at midnight, Paris time (*5, the day's key*) | Cancel the remaining holds · refunds | R2 |
@@ -192,7 +197,7 @@ changed (a processor, a command).
 - **When the account stops taking payments** (Q11, decided 2026-10-31): the storefront stays up and takes no new
   orders. Held orders are withdrawn and their holds released (2026-12-13: withdrawn, not refused, as the vendor didn't
   refuse; a payment completing after is not placed). An accepted order whose capture Stripe then refuses
-  is set aside and alerts the operator (ADR 0082); an alert on the vendor's screen waits on Q5. The vendor sees a banner on the live screen, and a push when the
+  is left unpaid, or set aside for the operator, as *R2 on capture* says. The vendor sees a banner on the live screen, and a push when the
   vendor app is installed on the Home Screen: iPadOS 16.4 or later, with a web app manifest and a service worker
   the app doesn't have yet.
 - **Our legal identity and Stripe's** (Q9, decided 2026-10-31). We can't read the account's identity once the first
@@ -213,8 +218,8 @@ Stormed on 2026-10-31, at sticky-note level, and added to while building. The ba
 | Step | Decided |
 |---|---|
 | 2 | An order for a sold-out dish, or for a day closed or ended while the customer was in Checkout, is refused automatically. An order is never partly filled, so one sold-out dish refuses it whole. A dish marked sold out also refuses every order still awaiting an answer that contains it, the only way a vendor refuses one (2026-12-31, ADR 0085) |
-| 2, rush | The vendor can pause new orders without closing the day, for a set time with a default on the screen, or until they resume. A timed pause records when it ends and needs no timer; only a pause until resumed needs *Online orders resumed*. An order whose Checkout began before the pause still goes through. The pause is Ordering's, on a stream of its own per vendor's market day, read by Checkout beside the book and by the screens from Ordering; Checkout refuses with a reason of its own, `paused` (2026-12-20, ADR 0067). In the vendor app, *Pause* sits in the live screen's header while the day takes orders: 15 minutes by default, in steps of 5, up to the day's end time, a rush rarely needing more and a forgotten pause costing little; the banner says until when, beside blocked payments too, and a timed pause's banner goes on the phone's clock (2026-12-18, live-mode decision 77) |
-| 2, when | Orders are taken while the market trades, its hours by the clock, not before it opens: an order at 6 a.m. for an 8 a.m. market would time out while the vendor sets up. Opening earlier can come if vendors ask (2026-11-15). Before opening, Checkout refuses with a reason of its own, not yet open, kept apart from a day the vendor closed (2026-11-26). An order is for today, by the server's clock; the customer sends no date (2026-11-27) |
+| 2, rush | The vendor can pause new orders without closing the day, for a set time with a default on the screen, or until they resume. A timed pause records when it ends and needs no timer; only a pause until resumed needs *Online orders resumed*. An order whose Checkout began before the pause still goes through. The pause is Ordering's, on a stream of its own per vendor's market day, read by Checkout beside the book and by the screens from Ordering; Checkout refuses with a reason of its own, `paused` (2026-12-20, ADR 0067). In the vendor app, *Pause* sits in the live screen's header while the day takes orders: 15 minutes by default, in steps of 5, up to the day's end time, a rush rarely needing more and a forgotten pause costing little; the banner says until when, beside blocked payments too, and a timed pause's banner goes on the phone's clock (2026-12-18, live-mode decision 77). A pause can be set before the market opens, from the live screen's menu, as a late opening: a timed one counts from the opening time, 15 minutes meaning opening + 15, and one until resumed means the vendor opens orders by hand; its banner offers to modify it before the market opens and to open orders at once after, the day's pause saying when it was set so the two are told apart. A third length, to the day's end, stops orders for the rest of the market, the server working out the instant; the vendor can still resume. The storefront then says online orders are over and that the stall is still at the market, from the pause's end and the market's, with no event of its own (2026-12-31) |
+| 2, when | Orders are taken while the market trades, its hours by the clock, not before it opens: an order at 6 a.m. for an 8 a.m. market would time out while the vendor sets up. Opening earlier can come if vendors ask (2026-11-15). Before opening, Checkout refuses with a reason of its own, not yet open, kept apart from a day the vendor closed (2026-11-26). An order is for today, by the server's clock; the customer sends no date (2026-11-27). A vendor running late pushes the start back with a pause set before the opening (*2, rush*); orders opening only once the vendor arrives was rejected, a vendor who forgets taking no orders all day (2026-12-31) |
 | 2, price | Checkout prices the order from Market Days' menu at that moment; the order then records what Stripe holds, so a price changed in between never reaches it (2026-11-15). Market Days answers what is on sale now and at the price the storefront shows, in one answer, so the page charges what the customer saw (2026-11-26) |
 | 2, Checkout | A Checkout page lives 30 minutes, the least Stripe allows. An order refused after its hold then comes only from a page opened in the day's last 30 minutes, and a pause lets through at most 30 minutes of pages begun before it (2026-11-22) |
 | 2, identity | An order's ID is ours, made when the customer taps pay and recorded nowhere before the hold (R1). Stripe carries it back on every event about the order, refunds and disputes included; a payment without it is not ours (2026-11-22) |
@@ -539,8 +544,9 @@ the brief.
   usually answers `card_declined`, sometimes with the issuer's `decline_code`; no event comes before the try and none
   is for a failed capture; `payment_intent.payment_failed` may follow if the payment moves to a failed state, and
   nothing if it stays `requires_capture`. So the call's error is the signal, and the processor recording the refusal
-  itself is an exception to R2, to build (backlog, *a refused capture*); until then, a refused capture fails, is set
-  aside after seven tries and alerts the operator, who runs it again or dismisses it (ADR 0082, 2026-12-27). A connected account on the full Dashboard can edit a payment's
+  itself is an exception to R2, built 2027-01-01 (*R2 on capture*); `payment_intent.payment_failed` is not
+  subscribed, to look for after the first real refusal. No Stripe page read says which codes a capture answers, nor
+  what becomes of the hold after a declined capture, and the sandbox cannot decline one. A connected account on the full Dashboard can edit a payment's
   metadata by API with its own key, the payment being its own object; whether the Dashboard's screen offers it is not
   documented (same reply; *Flow*, *2, identity*). Read
   [Place a hold](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method),

@@ -43,6 +43,10 @@ export class MarketDay {
     return this.view.startTime ? formatTime(this.view.startTime) : '';
   }
 
+  startsAt(): string | undefined {
+    return this.view.startTime;
+  }
+
   endsAt(): string | undefined {
     return this.view.endTime;
   }
@@ -86,6 +90,10 @@ export class MarketDay {
 
   isTrading(): boolean {
     return this.view.phase === 'trading';
+  }
+
+  awaitsItsOpening(): boolean {
+    return this.view.phase === 'due' && !this.isClosed();
   }
 
   isOpenForOrders(): boolean {

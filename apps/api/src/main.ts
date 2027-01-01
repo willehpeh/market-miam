@@ -1,5 +1,5 @@
 // MUST be first: installs OpenTelemetry before any instrumented lib loads.
-import './tracing';
+import { flushSpans } from './tracing';
 
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -23,6 +23,15 @@ async function bootstrap() {
   Logger.log(
     `🚀 Application is running on: http://localhost:${port}/${globalPrefix}`,
   );
+  const stop = async (signal: string) => {
+    Logger.log(`${signal} received: finishing the work in flight`);
+    await app.close();
+    await flushSpans();
+    Logger.log('Stopped');
+    process.exit(0);
+  };
+  process.once('SIGTERM', stop);
+  process.once('SIGINT', stop);
 }
 
 bootstrap().catch((error) => {

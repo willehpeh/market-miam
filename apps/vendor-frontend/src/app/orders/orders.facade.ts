@@ -18,5 +18,6 @@ export abstract class OrdersFacade {
   abstract handOverWithoutCode(marketId: string, orderId: string): void;
   abstract enterCode(marketId: string, code: string): void;
   abstract pauseOnlineOrders(marketId: string, minutes?: number): void;
+  abstract pauseOnlineOrdersUntilDayEnd(marketId: string): void;
   abstract resumeOnlineOrders(marketId: string): void;
 }

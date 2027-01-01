@@ -1,3 +1,4 @@
+import { Option } from '@market-miam/common';
 import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
@@ -16,7 +17,7 @@ class StubQueryGateway implements QueryGateway {
     this.answers = [
       [new FindStall('vendor-1', 'belleville'), { name: 'Chez Marie', market: 'Marché de Belleville' }],
       [new FindSubdomainOfVendor('vendor-1'), 'chez-marie'],
-      [new FindVendorLegalIdentity('vendor-1'), legalContact && { contactEmail: legalContact }],
+      [new FindVendorLegalIdentity('vendor-1'), Option.of(legalContact ? { contactEmail: legalContact } : undefined)],
     ];
   }
 

@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
-import { Email, Instant, Url } from '@market-miam/common';
+import { Email, Instant, Option, Url } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { Amount, OrderId, OrderToAnswer, VendorEmails } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
@@ -25,7 +25,7 @@ class StubQueryGateway implements QueryGateway {
 
   async execute<R>(query: Query<R>): Promise<R> {
     const known = isDeepStrictEqual(query, new FindVendorLegalIdentity('vendor-1')) && this.legalContact !== undefined;
-    return (known ? { contactEmail: this.legalContact } : undefined) as R;
+    return Option.of(known ? { contactEmail: this.legalContact } : undefined) as R;
   }
 }
 

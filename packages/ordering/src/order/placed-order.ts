@@ -2,7 +2,7 @@ import { Instant } from '@market-miam/common';
 import { Amount } from './amount';
 import { CheckedOutOrder } from './checked-out-order';
 import { CollectionCode } from './collection-code';
-import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderLeftUnpaid, OrderNotCollected, OrderRefundedInFull, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -36,7 +36,8 @@ export type PlacedOrderEvent =
   | OrderNotCollected
   | OrderForfeitedByVendor
   | OrderRefundedInFull
-  | OrderDisputed;
+  | OrderDisputed
+  | OrderLeftUnpaid;
 
 export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
   private _accepted = false;
@@ -156,6 +157,14 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     this._raisedEvents.push({
       type: 'OrderReleased',
       payload: { ...this._day.marketDay(), orderId: this._id.value(), paymentId: this._hold.paymentId, releasedAt: releasedAt.value() },
+      version: 1,
+    });
+  }
+
+  leaveUnpaid(leftUnpaidAt: Instant) {
+    this._raisedEvents.push({
+      type: 'OrderLeftUnpaid',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, leftUnpaidAt: leftUnpaidAt.value() },
       version: 1,
     });
   }
@@ -280,11 +289,14 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
       case 'OrderDisputed':
         this._ending = 'disputed';
         break;
+      case 'OrderLeftUnpaid':
+        this._closure = 'unpaid';
+        break;
     }
   }
 
-  isAccepted(): boolean {
-    return this._accepted;
+  awaitsPayment(): boolean {
+    return this._accepted && !this.isClosed('unpaid');
   }
 
   refund(refundId: RefundId, payment: CapturedPayment) {

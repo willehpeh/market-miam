@@ -1,6 +1,6 @@
 import { Command } from '@nestjs/cqrs';
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { vendorIdFrom } from '@market-miam/shared-kernel';
+import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
 import { PaymentAccountRegistrationStarted } from '../merchant/events';
 import { AccountToken, RegistrationId } from '../payment-accounts';
 import { PaymentAccountRequests } from './payment-account-requests';
@@ -11,7 +11,7 @@ export class CreatesPaymentAccounts implements Processor {
 
   async process(event: StoredEvent<PaymentAccountRegistrationStarted>): Promise<Command<unknown>[]> {
     const { registrationId, accountToken } = event.payload;
-    const started = { vendorId: vendorIdFrom(event), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
+    const started = { vendorId: new VendorId(vendorIdFrom(event)), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
     return (await this.accountRequests.prepare(started)).deliver();
   }
 

@@ -8,7 +8,6 @@ export class PublicStorefrontController {
   @Get(':subdomain')
   async view(@Param('subdomain') subdomain: string): Promise<StorefrontAnswer> {
     const storefront = await this.storefronts.at(subdomain);
-    if (!storefront) throw new NotFoundException();
-    return storefront;
+    return storefront.orElse(() => { throw new NotFoundException(); });
   }
 }

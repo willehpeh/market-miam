@@ -36,7 +36,8 @@ Vendors' queries for that are `FindVendorAtSubdomain`, `FindSubdomainOfVendor`, 
 vendor who provides the legal identity and publishes at once is not refused by a lagging view.
 
 **A value that crosses is plain, and each context has its own object for it.** The VAT regime crosses as a
-string. Vendors' `VatRegime` validates it and derives the VAT number; Market Days' refuses rates under the
+string. Vendors' `VatRegime` validates it, and a vendor charging VAT enters their VAT number, which `VatNumber` checks
+(2027-01-01; derived from the SIRET before); Market Days' refuses rates under the
 franchise or before a regime is declared; Ordering's `VatStanding` decides whether a vendor takes orders and whether
 its lines carry a rate.
 

@@ -175,3 +175,9 @@ A capture, a release or a refund Stripe refuses throws the port's `CaptureRefuse
 aside (ADR 0082). The contract refuses the capture of a released hold and the release of a taken payment, on the
 in-memory adapter, the HTTP fake and the sandbox (checked 2026-12-27); a repeat under the same key still answers as
 the first did. The `capture refused`, `release refused` and `refund refused` spans are gone.
+
+## Amendment (2027-01-01): a capture answers its outcome
+
+`capture` answers `captured` or `declined`, a capture the bank declines or whose authorization expired (ADR 0082,
+amended); any other refusal still throws `CaptureRefusedError`. The sandbox cannot decline a capture, so the HTTP
+fake alone carries the case.

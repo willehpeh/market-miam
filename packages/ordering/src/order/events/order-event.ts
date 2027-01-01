@@ -26,6 +26,8 @@ import { OrderRefundedInFull } from './order-refunded-in-full';
 import { OrderReleased } from './order-released';
 import { OrderCapturedByHand } from './order-captured-by-hand';
 import { OrderDisputed } from './order-disputed';
+import { CaptureRefused } from './capture-refused';
+import { OrderLeftUnpaid } from './order-left-unpaid';
 
 export type OrderEvent =
   | OrderPlaced
@@ -55,4 +57,6 @@ export type OrderEvent =
   | OrderRefundedInFull
   | OrderReleased
   | OrderCapturedByHand
-  | OrderDisputed;
+  | OrderDisputed
+  | CaptureRefused
+  | OrderLeftUnpaid;

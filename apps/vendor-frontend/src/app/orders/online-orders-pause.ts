@@ -1,6 +1,6 @@
 import { formatTime } from '../core/french-date';
 
-export type OnlineOrdersPauseView = { kind: 'timed'; until: string } | { kind: 'until-resumed' } | { kind: 'none' };
+export type OnlineOrdersPauseView = { kind: 'timed'; since: string; until: string } | { kind: 'until-resumed'; since: string } | { kind: 'none' };
 
 export const NO_PAUSE: OnlineOrdersPauseView = { kind: 'none' };
 
@@ -12,7 +12,7 @@ export class OnlineOrdersPause {
   isPausedAt(time: string): boolean {
     switch (this.view.kind) {
       case 'timed':
-        return this.endsAt(this.view.until) > time;
+        return this.parisTimeOf(this.view.until) > time;
       case 'until-resumed':
         return true;
       case 'none':
@@ -20,11 +20,19 @@ export class OnlineOrdersPause {
     }
   }
 
-  until(): string | undefined {
-    return this.view.kind === 'timed' ? formatTime(this.endsAt(this.view.until)) : undefined;
+  wasSetBefore(time: string | undefined): boolean {
+    return this.view.kind !== 'none' && time !== undefined && this.parisTimeOf(this.view.since) < time;
   }
 
-  private endsAt(until: string): string {
-    return PARIS_TIME.format(new Date(until));
+  lastsUntil(time: string | undefined): boolean {
+    return this.view.kind === 'timed' && this.parisTimeOf(this.view.until) === time;
+  }
+
+  until(): string | undefined {
+    return this.view.kind === 'timed' ? formatTime(this.parisTimeOf(this.view.until)) : undefined;
+  }
+
+  private parisTimeOf(instant: string): string {
+    return PARIS_TIME.format(new Date(instant));
   }
 }

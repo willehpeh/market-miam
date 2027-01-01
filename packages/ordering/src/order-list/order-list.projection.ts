@@ -12,6 +12,7 @@ import {
   OrderExpired,
   OrderForfeitedByVendor,
   OrderId,
+  OrderLeftUnpaid,
   OrderNotCollected,
   OrderPlaced,
   OrderRefundedInFull,
@@ -39,6 +40,7 @@ export class OrderListProjection implements Projection {
     | OrderExpired
     | OrderWithdrawn
     | OrderReleased
+    | OrderLeftUnpaid
     | OrderCapturedByHand
     | OrderRefusedByClosing
     | OrderRefusedForSoldOutDish
@@ -58,6 +60,7 @@ export class OrderListProjection implements Projection {
     OrderExpired: this.movesTo('expired'),
     OrderWithdrawn: this.movesTo('withdrawn'),
     OrderReleased: this.movesTo('released'),
+    OrderLeftUnpaid: this.movesTo('unpaid'),
     OrderCapturedByHand: this.movesTo('captured-by-hand'),
     OrderRefusedByClosing: this.movesTo('refused-by-closing'),
     OrderRefusedForSoldOutDish: this.movesTo('refused'),

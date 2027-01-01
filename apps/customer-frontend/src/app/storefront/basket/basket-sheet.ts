@@ -121,14 +121,19 @@ import { PricedLine } from './priced-line';
               <path d="M9 5v14M15 5v14" />
             </svg>
             <div>
-              <p class="text-base font-bold">
-                @if (pause.resumesAt; as time) {
-                  Commandes en pause jusqu’à {{ time }}
-                } @else {
-                  Commandes en pause
-                }
-              </p>
-              <p class="mt-1 text-sm">Gardez votre panier : vous pourrez commander à la reprise.</p>
+              @if (pause.lastsToTheClose) {
+                <p class="text-base font-bold">Fin des commandes en ligne</p>
+                <p class="mt-1 text-sm">{{ storefront()?.name }} est au marché jusqu’à {{ pause.resumesAt }}.</p>
+              } @else {
+                <p class="text-base font-bold">
+                  @if (pause.resumesAt; as time) {
+                    Commandes en pause jusqu’à {{ time }}
+                  } @else {
+                    Commandes en pause
+                  }
+                </p>
+                <p class="mt-1 text-sm">Gardez votre panier : vous pourrez commander à la reprise.</p>
+              }
             </div>
           </div>
         }

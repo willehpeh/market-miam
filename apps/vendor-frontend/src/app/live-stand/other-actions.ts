@@ -27,6 +27,12 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
               Modifier le menu
             </a>
           }
+          @if (offersLateOpening()) {
+            <button type="button" class="row" (click)="showLateOpening()">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i>
+              Repousser le début des commandes
+            </button>
+          }
           <div>
             <button type="button" class="row" [disabled]="!ordersInHand().isClear()" [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'" (click)="closeStand.emit()">
               <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -66,12 +72,19 @@ export class OtherActions {
   readonly closeLabel = input.required<string>();
   readonly ordersInHand = input.required<OrdersInHand>();
   readonly offersDishes = input(false);
+  readonly offersLateOpening = input(false);
   readonly soldOutCount = input(0);
   readonly editorLink = input.required<readonly string[]>();
   readonly openDishes = output<void>();
   readonly closeStand = output<void>();
+  readonly openLateOpening = output<void>();
 
   protected readonly open = signal(false);
+
+  protected showLateOpening(): void {
+    this.open.set(false);
+    this.openLateOpening.emit();
+  }
 
   protected showDishes(): void {
     this.open.set(false);

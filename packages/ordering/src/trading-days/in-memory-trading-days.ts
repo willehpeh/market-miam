@@ -25,12 +25,13 @@ class OfferedDish {
 }
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Omit<Stand, 'endsAt' | 'menu' | 'vatStanding'> = { today: true, closed: false, opened: true, ended: false };
+  private readonly stand: Omit<Stand, 'opensAt' | 'endsAt' | 'menu' | 'vatStanding'> = { today: true, closed: false, opened: true, ended: false };
   private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
   private vatRegime: string | undefined = 'assujetti';
   private usualVatRateSet = true;
   private endsAt?: Instant;
+  private opensAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
     this.dishes.set(dishId, new OfferedDish(name, unitPrice, [], vatRate));
@@ -75,6 +76,11 @@ export class InMemoryTradingDays implements TradingDays {
     this.stand.opened = false;
   }
 
+  openAt(instant: string): void {
+    this.opensAt = new Instant(instant);
+    this.stand.opened = false;
+  }
+
   withoutVatRegime(): void {
     this.vatRegime = undefined;
   }
@@ -99,6 +105,7 @@ export class InMemoryTradingDays implements TradingDays {
       ...this.stand,
       vatStanding: VatStandings.from(this.vatRegime, this.usualVatRateSet),
       menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => dish.offeringsAs(dishId))),
+      opensAt: this.opensAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.startOfDay())),
       endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
   }

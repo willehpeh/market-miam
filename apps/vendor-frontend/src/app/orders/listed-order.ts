@@ -93,7 +93,7 @@ export class ListedOrder {
   }
 
   awaitsDismissal(): boolean {
-    return ['cancelled', 'expired', 'released', 'captured-by-hand', 'withdrawn'].includes(this.view.state);
+    return ['cancelled', 'expired', 'released', 'unpaid', 'captured-by-hand', 'withdrawn'].includes(this.view.state);
   }
 
   fellThroughOnceAccepted(): boolean {

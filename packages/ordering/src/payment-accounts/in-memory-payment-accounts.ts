@@ -40,7 +40,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
       }
       if (this.accountsMadeFor(registrationId).length === 0) {
         const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
-        this.accounts.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl.value() });
+        this.accounts.set(accountId, { accountId, vendorId: vendorId.value(), registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl.value() });
       }
       return Promise.resolve('created');
     });

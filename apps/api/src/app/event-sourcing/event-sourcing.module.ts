@@ -26,6 +26,7 @@ import { TracingQueryGateway } from './tracing/query-gateway';
 import { EventsSetAside } from './events-set-aside';
 import { PERSISTED_EVENTS } from './persisted-events';
 import { SweepsModule } from '../sweeps/sweeps.module';
+import { WorkInFlightModule } from '../shutdown/work-in-flight.module';
 import { Subscriptions } from './subscriptions';
 
 // The leaf adapter ApplicationEventStore wraps. One token for "whatever store the
@@ -49,7 +50,7 @@ export class EventSourcingModule {
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, SweepsModule, ...layers.flatMap((layer) => layer.imports ?? [])],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, SweepsModule, WorkInFlightModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       providers: [
         ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
         {

@@ -1,3 +1,4 @@
+import { WorkInFlight } from '../shutdown/work-in-flight';
 import { Clock, DateClock } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication, Logger } from '@nestjs/common';
@@ -41,6 +42,8 @@ class Shipper implements Processor {
   }
 }
 
+const SHUTDOWN_LIMIT_MS = 25_000;
+
 describe('Sweep health', () => {
   let app: INestApplication;
   let pass: () => Promise<SweepFailure[]>;
@@ -55,6 +58,7 @@ describe('Sweep health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
+        WorkInFlight,
         CurrentLineage,
         Sweeps,
         { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
@@ -79,7 +83,9 @@ describe('Sweep health', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    const closed = app.close();
+    await vi.advanceTimersByTimeAsync(SHUTDOWN_LIMIT_MS);
+    await closed;
     vi.useRealTimers();
   });
 

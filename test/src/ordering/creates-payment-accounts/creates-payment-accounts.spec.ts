@@ -16,7 +16,7 @@ import {
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
 } from '@market-miam/ordering';
-import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { VendorScopedEvents, VendorId } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
@@ -29,7 +29,7 @@ const NOW = '2026-11-16T09:00:05.000Z';
 describe('Creates Payment Accounts', () => {
   const registration = TestStartPaymentAccountRegistration.valid();
   const requested: Registration = {
-    vendorId: registration.vendorId,
+    vendorId: new VendorId(registration.vendorId),
     registrationId: new RegistrationId(registration.registrationId),
     accountToken: new AccountToken(registration.accountToken),
     businessUrl: STOREFRONT_HOME,

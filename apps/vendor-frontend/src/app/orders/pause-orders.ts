@@ -3,6 +3,8 @@ import { Now } from '../core/now';
 import { OrdersFacade } from './orders.facade';
 import { PauseLength } from './pause-length';
 
+type PauseEnd = 'timed' | 'resumed' | 'day-end';
+
 @Component({
   selector: 'mm-pause-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,7 +22,7 @@ import { PauseLength } from './pause-length';
         <div class="space-y-2">
           <div class="choice flex-wrap">
             <label class="flex grow items-center gap-3">
-              <input type="radio" name="pause-length" class="size-5" [checked]="!untilResumed()" aria-describedby="pause-resumes" (change)="untilResumed.set(false)" />
+              <input type="radio" name="pause-length" class="size-5" [checked]="chosenEnd() === 'timed'" aria-describedby="pause-resumes" (change)="chosenEnd.set('timed')" />
               Pendant
             </label>
             <div class="flex items-center gap-2">
@@ -32,14 +34,21 @@ import { PauseLength } from './pause-length';
               @if (length().lastsToTheEnd()) {
                 reprise à la fin du marché
               } @else {
-                reprise automatique à {{ length().resumesAt() }}
+                reprise automatique à {{ length().endsAt() }}
               }
             </p>
           </div>
           <label class="choice">
-            <input type="radio" name="pause-length" [checked]="untilResumed()" (change)="untilResumed.set(true)" />
+            <input type="radio" name="pause-length" [checked]="chosenEnd() === 'resumed'" (change)="chosenEnd.set('resumed')" />
             Reprise manuelle
           </label>
+          <div class="choice flex-wrap">
+            <label class="flex grow items-center gap-3">
+              <input type="radio" name="pause-length" class="size-5" [checked]="chosenEnd() === 'day-end'" aria-describedby="pause-ends-orders" (change)="chosenEnd.set('day-end')" />
+              Jusqu’à la fin du marché
+            </label>
+            <p id="pause-ends-orders" class="basis-full pl-8 text-sm text-ink-soft">fin des commandes pour aujourd’hui</p>
+          </div>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
           <button type="button" class="quiet text-base" (click)="sheet.close()">Annuler</button>
@@ -57,12 +66,18 @@ export class PauseOrders {
   readonly marketEndsAt = input<string>();
 
   private readonly chosen = signal(PauseLength.OFFERED_FIRST);
-  protected readonly untilResumed = signal(false);
+  protected readonly chosenEnd = signal<PauseEnd>('timed');
 
   protected readonly length = computed(() => new PauseLength(this.chosen(), this.now.time()(), this.marketEndsAt()));
 
+  private readonly sending: Record<PauseEnd, () => void> = {
+    timed: () => this.orders.pauseOnlineOrders(this.marketId(), this.length().minutes()),
+    resumed: () => this.orders.pauseOnlineOrders(this.marketId()),
+    'day-end': () => this.orders.pauseOnlineOrdersUntilDayEnd(this.marketId()),
+  };
+
   protected pause(): void {
-    this.orders.pauseOnlineOrders(this.marketId(), this.untilResumed() ? undefined : this.length().minutes());
+    this.sending[this.chosenEnd()]();
   }
 
   protected shorten(): void {

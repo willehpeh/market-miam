@@ -1,4 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
+import { Option } from '@market-miam/common';
 import { FindVendorLegalIdentity } from './find-vendor-legal-identity';
 import { VendorLegalIdentityView } from './vendor-legal-identity-view';
 import { VendorLegalIdentityViews } from './vendor-legal-identity-views';
@@ -7,7 +8,7 @@ import { VendorLegalIdentityViews } from './vendor-legal-identity-views';
 export class FindVendorLegalIdentityHandler implements IQueryHandler<FindVendorLegalIdentity> {
   constructor(private readonly views: VendorLegalIdentityViews) {}
 
-  execute(query: FindVendorLegalIdentity): Promise<VendorLegalIdentityView | undefined> {
-    return this.views.findByVendor(query.vendorId);
+  async execute(query: FindVendorLegalIdentity): Promise<Option<VendorLegalIdentityView>> {
+    return Option.of(await this.views.findByVendor(query.vendorId));
   }
 }

@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
 import {
+  captureRefused,
   dayClosedByHand,
   holdReleased,
   orderAccepted,
@@ -12,6 +13,7 @@ import {
   orderDisputed,
   orderExpired,
   orderForfeitedByVendor,
+  orderLeftUnpaid,
   orderNotCollected,
   orderNotPlaced,
   orderPlaced,
@@ -149,6 +151,7 @@ describe('OrderList', () => {
     ['expired', [orderExpired()]],
     ['withdrawn', [orderWithdrawn()]],
     ['released', [holdReleased(), orderReleased()]],
+    ['unpaid', [orderAccepted(), captureRefused(), orderLeftUnpaid()]],
     ['captured-by-hand', [paymentCapturedByHand(), orderCapturedByHand()]],
     ['refused-by-closing', [dayClosedByHand(), orderRefusedByClosing()]],
     ['refused', [orderRefusedForSoldOutDish()]],

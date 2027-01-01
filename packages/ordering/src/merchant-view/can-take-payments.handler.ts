@@ -12,7 +12,7 @@ export class CanTakePaymentsHandler implements IQueryHandler<CanTakePayments> {
 
   async execute({ subdomain }: CanTakePayments): Promise<boolean> {
     const vendor = await this.storefronts.vendorPublishingAt(new Subdomain(subdomain));
-    const view = await this.views.findByVendor(vendor.value());
+    const view = await this.views.findByVendor(vendor);
     return view?.canTakePayments ?? false;
   }
 }

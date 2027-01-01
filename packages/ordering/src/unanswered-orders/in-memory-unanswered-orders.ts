@@ -1,3 +1,4 @@
+import { OrderId } from '../order';
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { UnansweredOrder } from './unanswered-order';
@@ -11,8 +12,8 @@ export class InMemoryUnansweredOrders implements UnansweredOrders, UnansweredOrd
     this.orders.push(order);
   }
 
-  async remove(orderId: string): Promise<void> {
-    this.orders = this.orders.filter((order) => order.orderId !== orderId);
+  async remove(orderId: OrderId): Promise<void> {
+    this.orders = this.orders.filter((order) => order.orderId !== orderId.value());
   }
 
   async pastAnswerBy(now: Instant): Promise<UnansweredOrder[]> {

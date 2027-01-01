@@ -140,6 +140,39 @@ describe('ConnectStripeScreen', () => {
     expect(page.queryLoader()).toBeInTheDocument();
   });
 
+  it('shows the connection under way, and no button, on a page loaded while a registration is open', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+
+    expect(page.queryLoader()).toBeInTheDocument();
+    expect(page.queryContinueOnStripe()).not.toBeInTheDocument();
+  });
+
+  it('describes the connection under way as taking longer once it does', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    const describedAtFirst = page.queryLoader()?.getAttribute('aria-describedby');
+
+    paymentAccount.takeLonger();
+    page.detectChanges();
+
+    expect(describedAtFirst).toBeNull();
+    expect(page.queryLoader()).toHaveAccessibleDescription();
+  });
+
+  it('offers the button, and shows no connection under way, on a page loaded after a registration failed', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
+
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+
+    expect(page.queryContinueOnStripe()).toBeInTheDocument();
+    expect(page.queryLoader()).not.toBeInTheDocument();
+  });
+
   it('says when the connection failed', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.goUnreachable();

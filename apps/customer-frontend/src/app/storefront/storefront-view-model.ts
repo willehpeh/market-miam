@@ -64,7 +64,7 @@ export type MarketViewModel = {
   pause?: PauseViewModel;
 };
 
-export type PauseViewModel = { resumesAt: string | null };
+export type PauseViewModel = { resumesAt: string | null; lastsToTheClose: boolean };
 
 export type StorefrontViewModel =
   | {
@@ -181,19 +181,21 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
     items: market.items.map(item => ({ ...toItemViewModel(item, featured, new SoldOutVariants(market.soldOutVariantIds[item.itemId] ?? [])), soldOut: market.soldOutItemIds.includes(item.itemId) })),
-    pause: pauseOf(market.pause),
+    pause: pauseOf(market.pause, market.endTime),
   };
 }
 
-function pauseOf(pause?: OnlineOrdersPause): PauseViewModel | undefined {
+function pauseOf(pause: OnlineOrdersPause | undefined, marketEnd: string | undefined): PauseViewModel | undefined {
   if (!pause) {
     return undefined;
   }
   switch (pause.kind) {
-    case 'timed':
-      return { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))) };
+    case 'timed': {
+      const resumes = PARIS_TIME.format(new Date(pause.until));
+      return { resumesAt: formatHour(resumes), lastsToTheClose: resumes === marketEnd };
+    }
     case 'until-resumed':
-      return { resumesAt: null };
+      return { resumesAt: null, lastsToTheClose: false };
     case 'none':
       return undefined;
   }

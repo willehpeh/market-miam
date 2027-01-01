@@ -1,8 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
+import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
+import { captureRefused, orderLeftUnpaid, dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -29,11 +29,16 @@ describe('Find Order For Customer', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const findAt = (now: string, subdomain = 'acme-bakery') =>
+  const lookUpAt = (now: string, subdomain = 'acme-bakery') =>
     new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt(TODAY, now))
       .execute(new FindOrderForCustomer(subdomain, 'market-id', TODAY, 'order-id'));
 
+  const findAt = async (now: string, subdomain?: string) =>
+    (await lookUpAt(now, subdomain)).orElse(() => expect.fail('the order is not yet known'));
+
   const find = () => findAt(`${TODAY}T11:45:00.000Z`);
+
+  const findOr = async (alternative: string) => (await lookUpAt(`${TODAY}T11:45:00.000Z`)).orElse(() => alternative);
 
   it('answers an order awaiting an answer', async () => {
     given(orderPlaced());
@@ -101,6 +106,7 @@ describe('Find Order For Customer', () => {
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],
     ['released', [orderPlaced(), holdReleased(), orderReleased()]],
+    ['unpaid', [orderPlaced(), orderAccepted(), captureRefused(), orderLeftUnpaid()]],
     ['captured-by-hand', [orderPlaced(), paymentCapturedByHand(), orderCapturedByHand()]],
     ['refused-by-closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
     ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
@@ -150,10 +156,10 @@ describe('Find Order For Customer', () => {
     expect(answer).not.toHaveProperty('code');
   });
 
-  it('refuses an order the book never heard of', async () => {
+  it('answers an order its webhook has not placed yet as not yet known, beside one that was placed', async () => {
     given(orderPlaced({ orderId: 'another-order-id' }));
 
-    await expect(find()).rejects.toThrow(UnknownOrderError);
+    await expect(findOr('not yet known')).resolves.toBe('not yet known');
   });
 
   it('refuses a storefront not published', async () => {
