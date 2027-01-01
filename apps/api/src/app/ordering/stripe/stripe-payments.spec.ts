@@ -86,9 +86,9 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
-  it('answers a capture the bank declines as declined, and takes nothing', async () => {
+  it.each(['card_declined', 'charge_expired_for_capture', 'capture_charge_authorization_expired'])('answers a capture Stripe refuses as %s as declined, and takes nothing', async (code) => {
     const paymentId = await aHeldPayment();
-    stripe.declineCapturesOf(paymentId.value());
+    stripe.declineCapturesOf(paymentId.value(), code);
 
     expect(await payments.capture(ACCOUNT_ID, paymentId)).toBe('declined');
 

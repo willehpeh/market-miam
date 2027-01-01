@@ -63,10 +63,9 @@ How it was built, for the owner to question:
 
 - the payments port answers a capture as `captured` or `declined`, and still throws for any other refusal; the
   processor asks for `RecordCaptureRefused` on `declined`, taking the time from the clock
-- `declined` is Stripe's `card_declined` alone. Stripe's error-codes page names `charge_expired_for_capture` and
-  `capture_charge_authorization_expired` for an authorization that expired, and no page read says which codes a
-  capture answers, nor what becomes of the hold after a declined capture: those two codes, and
-  `payment_intent_unexpected_state` with the payment cancelled, stay set aside until the owner says
+- `declined` is Stripe's `card_declined`, `charge_expired_for_capture` and `capture_charge_authorization_expired`
+  (owner, 2027-01-01); `payment_intent_unexpected_state` stays set aside, covering states that are no refusal. No
+  Stripe page read says which codes a capture answers, nor what becomes of the hold after a declined capture
 - a release that finds the hold already gone writes a span, `hold already gone`, with the payment; one that finds
   the hold writes none
 - a payment arriving for an order left unpaid is recorded as captured by hand, which the existing processor refunds
