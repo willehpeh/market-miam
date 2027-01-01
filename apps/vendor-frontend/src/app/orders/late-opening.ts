@@ -19,7 +19,7 @@ import { PauseLength } from './pause-length';
             </label>
             <div class="flex items-center gap-2">
               <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" [disabled]="delay().isShortest()" (click)="chosen.set(delay().shorter().minutes())">–</button>
-              <output class="w-16 text-center font-bold tabular-nums">{{ delay().resumesAt() }}</output>
+              <output class="w-16 text-center font-bold tabular-nums">{{ delay().endsAt() }}</output>
               <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" [disabled]="delay().lastsToTheEnd()" (click)="chosen.set(delay().longer().minutes())">+</button>
             </div>
             <p id="late-opening-delay" class="basis-full pl-8 text-sm text-ink-soft">{{ delay().minutes() }} min après l’ouverture du marché</p>

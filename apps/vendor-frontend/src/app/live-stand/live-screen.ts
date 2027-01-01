@@ -286,9 +286,10 @@ export class LiveScreen {
   protected readonly lateOpening = viewChild(LateOpening);
   protected readonly offersLateOpening = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.awaitsItsOpening() ?? false));
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
-  private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
+  private readonly todaysPause = computed(() => new OnlineOrdersPause(this.pause()));
+  private readonly paused = computed(() => this.today() !== undefined && this.todaysPause().isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
-  protected readonly ordersHeld = computed(() => this.paused() && !this.today()?.hasEnded() && new OnlineOrdersPause(this.pause()).wasSetBefore(this.today()?.startsAt()));
+  protected readonly ordersHeld = computed(() => this.paused() && !this.today()?.hasEnded() && this.todaysPause().wasSetBefore(this.today()?.startsAt()));
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   protected readonly onBoard = computed(() => this.viewport.isWide()() && this.showsOrders());
   protected readonly dishesAreInTheMenu = computed(() => this.showsOrders() && !this.onBoard());

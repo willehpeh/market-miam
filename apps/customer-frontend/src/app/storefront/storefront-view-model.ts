@@ -190,8 +190,10 @@ function pauseOf(pause: OnlineOrdersPause | undefined, marketEnd: string | undef
     return undefined;
   }
   switch (pause.kind) {
-    case 'timed':
-      return { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))), lastsToTheClose: PARIS_TIME.format(new Date(pause.until)) === marketEnd };
+    case 'timed': {
+      const resumes = PARIS_TIME.format(new Date(pause.until));
+      return { resumesAt: formatHour(resumes), lastsToTheClose: resumes === marketEnd };
+    }
     case 'until-resumed':
       return { resumesAt: null, lastsToTheClose: false };
     case 'none':

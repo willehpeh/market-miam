@@ -31,7 +31,7 @@ export class PauseLength {
     return this.minutes() >= this.minutesLeft();
   }
 
-  resumesAt(): string {
+  endsAt(): string {
     const at = minutesInto(this.from) + this.minutes();
     return formatTime(`${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
   }
