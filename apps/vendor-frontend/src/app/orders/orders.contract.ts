@@ -40,8 +40,8 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
     });
 
     it.each<[string, OnlineOrdersPauseView]>([
-      ['timed', { kind: 'timed', until: '2026-08-15T10:10:00.000Z' }],
-      ['until resumed', { kind: 'until-resumed' }],
+      ['timed', { kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T10:10:00.000Z' }],
+      ['until resumed', { kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' }],
     ])('keeps the pause its market’s read answered, %s', (_, pause) => {
       const { orders, pauseRead } = create();
 
@@ -53,14 +53,14 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
     it('keeps each market’s pause apart', () => {
       const { orders, pauseRead } = create();
 
-      pauseRead('market-1', { kind: 'until-resumed' });
+      pauseRead('market-1', { kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
 
       expect(orders.onlineOrdersPause('market-2')()).toEqual({ kind: 'none' });
     });
 
     it('has no pause when its read fails', () => {
       const { orders, pauseRead, pauseReadFailed } = create();
-      pauseRead('market-1', { kind: 'until-resumed' });
+      pauseRead('market-1', { kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
 
       pauseReadFailed('market-1');
 

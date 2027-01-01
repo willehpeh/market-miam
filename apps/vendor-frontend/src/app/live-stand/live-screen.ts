@@ -88,7 +88,7 @@ import { Viewport } from '../core/viewport';
           <mm-order-sound-config />
         }
         @if (ordersHeld()) {
-          <mm-orders-held [marketId]="marketDay.marketId()" (modify)="lateOpening()?.open()" />
+          <mm-orders-held [marketId]="marketDay.marketId()" [marketOpen]="marketDay.isTrading()" (modify)="lateOpening()?.open()" />
         } @else if (ordersPaused()) {
           <mm-orders-paused [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
         }
@@ -288,7 +288,7 @@ export class LiveScreen {
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
-  protected readonly ordersHeld = computed(() => this.paused() && (this.today()?.awaitsItsOpening() ?? false));
+  protected readonly ordersHeld = computed(() => this.paused() && !this.today()?.hasEnded() && new OnlineOrdersPause(this.pause()).wasSetBefore(this.today()?.startsAt()));
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   protected readonly onBoard = computed(() => this.viewport.isWide()() && this.showsOrders());
   protected readonly dishesAreInTheMenu = computed(() => this.showsOrders() && !this.onBoard());

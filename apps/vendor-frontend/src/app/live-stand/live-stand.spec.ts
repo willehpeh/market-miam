@@ -70,8 +70,8 @@ describe('The live stand, over HTTP', () => {
 
     dayAnswered({ phase: 'trading' });
 
-    api.expectOne(PAUSE).flush({ kind: 'until-resumed' });
-    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed' });
+    api.expectOne(PAUSE).flush({ kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
+    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
   });
 
   it('reads no pause for a day that is not today', () => {
@@ -90,8 +90,8 @@ describe('The live stand, over HTTP', () => {
     vi.advanceTimersByTime(60_000);
     dayAnswered({ phase: 'trading' });
 
-    api.expectOne(PAUSE).flush({ kind: 'until-resumed' });
-    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed' });
+    api.expectOne(PAUSE).flush({ kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
+    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
   });
   it('starts reading a market’s orders as it opens, for a vendor who stayed on the dashboard', () => {
     TestBed.inject(Store).dispatch(

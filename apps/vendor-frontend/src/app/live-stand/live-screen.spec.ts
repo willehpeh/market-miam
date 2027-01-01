@@ -67,13 +67,13 @@ function at(time: string): FakeNow {
 }
 
 function pausedUntilNoon(orders = new FakeOrdersFacade()): FakeOrdersFacade {
-  orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T10:00:00.000Z' });
+  orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T10:00:00.000Z' });
   orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
 
 function pausedUntilResumed(orders = new FakeOrdersFacade()): FakeOrdersFacade {
-  orders.pausing('market-1', { kind: 'until-resumed' });
+  orders.pausing('market-1', { kind: 'until-resumed', since: '2026-08-15T09:00:00.000Z' });
   orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
@@ -87,7 +87,7 @@ function openBeforeTheMarket(orders = new FakeOrdersFacade()): Promise<LiveScree
 }
 
 function heldUntilAQuarterPastEight(orders = new FakeOrdersFacade()): FakeOrdersFacade {
-  orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T06:15:00.000Z' });
+  orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T05:30:00.000Z', until: '2026-08-15T06:15:00.000Z' });
   orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
@@ -1349,10 +1349,7 @@ describe('LiveScreen', () => {
   });
 
   it('offers, once the market has opened with a late opening still holding orders, to open them now, sending the resumption', async () => {
-    const setBeforeTheOpening = { kind: 'timed', since: '2026-08-15T05:30:00.000Z', until: '2026-08-15T06:15:00.000Z' } as const;
-    const orders = new FakeOrdersFacade();
-    orders.pausing('market-1', setBeforeTheOpening);
-    orders.loadOnlineOrdersPause('market-1');
+    const orders = heldUntilAQuarterPastEight();
 
     const page = await openOnATradingDay(orders, at('08:05'));
 
@@ -1453,7 +1450,7 @@ describe('LiveScreen', () => {
 
   it('says a pause that runs to the market’s end is the end of orders, where a shorter one is a pause, Reprendre offered for both', async () => {
     const orders = new FakeOrdersFacade();
-    orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T11:00:00.000Z' });
+    orders.pausing('market-1', { kind: 'timed', since: '2026-08-15T09:00:00.000Z', until: '2026-08-15T11:00:00.000Z' });
     orders.loadOnlineOrdersPause('market-1');
 
     const page = await openOnATradingDay(orders, at('11:50'));
