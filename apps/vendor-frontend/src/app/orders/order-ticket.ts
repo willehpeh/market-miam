@@ -39,7 +39,7 @@ import { ReadyOrders } from './ready-orders';
           <button type="button" class="min-h-11 bg-transparent p-0 text-base font-bold whitespace-nowrap text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="confirmation.ask()">Remis sans code</button>
           <mm-hand-over-confirmation #confirmation class="contents" [marketId]="marketId()" [order]="order()" />
         }
-        <button type="button" class="quiet text-base ml-auto px-4 py-2" (click)="ready.add(order())">Prête</button>
+        <button type="button" class="text-base ml-auto px-6 py-2" (click)="ready.add(order())">Prête</button>
       </div>
     }
   `,
@@ -54,6 +54,6 @@ export class OrderTicket {
     if (this.order().fellThroughOnceAccepted()) {
       return 'border-l-danger bg-danger-soft';
     }
-    return this.order().isPaid() ? 'border-2 border-brand bg-surface' : 'border-l-line-strong bg-surface';
+    return this.order().isPaid() ? 'border-2 border-action bg-surface' : 'border-l-line-strong bg-surface';
   });
 }
