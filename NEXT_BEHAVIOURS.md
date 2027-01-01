@@ -49,11 +49,16 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    screens' 640 px cap; the late opening's sheet on a phone, its stepper under *Commandes à partir de* at 390 px, and
    a late opening set on a demo stall the evening before, watched across the opening hour: *Modifier* turning into
    *Ouvrir maintenant*, orders starting at the chosen time (landed 2027-01-01, never seen on a device)
-5. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
-    api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
-    `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
-    `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076); `v2.core.account.closed` among the
-    event types of the live accounts destination, at the swap, as in production's sandbox since 2026-12-31
+5. the owner, outside the repo — the art. 30 register and the sub-processor register, drafted 2027-01-01 as one
+   workbook kept outside the repository (`docs/PRIVACY-PLAN.md` §2–3): to download, read once, and settle its marked
+   points, the prospects' legal basis and retention, and who is controller for orders, which waits on the lawyer's C1;
+   the DPAs: a dated copy of Stripe's, Honeycomb's, Render's with its trust page, Brevo's terms of use and Tally's,
+   what covers a free plan at Auth0 and at Cloudinary, Stripe's and Tally's contracting entities read from the
+   accounts, Brevo's own sub-processors read, and whether Better Stack receives anything personal; on Render, the
+   api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox, not checked (accounts: the
+   platform's thin `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin
+   events to `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076); `v2.core.account.closed`
+   among the event types of the live accounts destination, at the swap, as in production's sandbox since 2026-12-31
 6. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
 7. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
