@@ -21,6 +21,10 @@ paymentAccountContract('the store', () => {
       paymentAccount.load();
       api.expectOne('/api/payment-account').flush(answer);
     },
+    resumeAnswered: (answer) => {
+      paymentAccount.resumeConnection();
+      api.expectOne('/api/payment-account').flush(answer);
+    },
     continueUnanswered: () => {
       paymentAccount.continueOnStripe();
       api.expectOne('/api/payment-account/onboarding-link').flush(null, { status: 502, statusText: 'Bad Gateway' });
@@ -168,6 +172,34 @@ describe('Connecting to Stripe', () => {
     api.match(ONBOARDING_LINK).forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
 
     expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
+  });
+
+  it('asks the api again after resuming on a registration still open', () => {
+    paymentAccount.resumeConnection();
+    answer('started');
+
+    vi.advanceTimersByTime(2000);
+
+    expect(api.match('/api/payment-account')).toHaveLength(1);
+  });
+
+  it('carries the vendor on to Stripe once a resumed registration is confirmed', () => {
+    paymentAccount.resumeConnection();
+    answer('started');
+
+    poll('confirmed');
+    api.match(ONBOARDING_LINK).forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+
+    expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
+  });
+
+  it('asks the api no more after resuming with no registration open', () => {
+    paymentAccount.resumeConnection();
+    answer('not-started');
+
+    vi.advanceTimersByTime(2000);
+
+    expect(api.match('/api/payment-account')).toHaveLength(0);
   });
 
   it('says the connection failed when Stripe refuses the token', () => {

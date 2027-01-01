@@ -9,6 +9,10 @@ paymentAccountContract('the fake', () => {
       paymentAccount.answering(answer);
       paymentAccount.load();
     },
+    resumeAnswered: (answer) => {
+      paymentAccount.answering(answer);
+      paymentAccount.resumeConnection();
+    },
     continueUnanswered: () => {
       paymentAccount.goUnreachable();
       paymentAccount.continueOnStripe();

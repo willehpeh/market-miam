@@ -8,6 +8,7 @@ import { LegalIdentityView } from '../legal-identity/legal-identity';
 export interface PaymentAccountUnderTest {
   paymentAccount: PaymentAccountFacade;
   loadAnswered(answer: PaymentAccountView): void;
+  resumeAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
   connectAgain(): void;
@@ -99,6 +100,23 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       paymentAccount.connect(somePrefill, someRegistrationId);
 
       expect(paymentAccount.connecting()).toBe(true);
+    });
+
+    it('says the vendor is connecting once a connection is resumed on an open registration', () => {
+      const { paymentAccount, resumeAnswered } = create();
+
+      resumeAnswered({ canTakePayments: false, registration: 'started', awaitingDetails: false });
+
+      expect(paymentAccount.connecting()).toBe(true);
+    });
+
+    it('says the vendor is not connecting once a connection is resumed with no registration open', () => {
+      const { paymentAccount, resumeAnswered } = create();
+
+      resumeAnswered({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
+
+      expect(paymentAccount.connecting()).toBe(false);
+      expect(paymentAccount.registration()).toBe('failed');
     });
 
     it('says the connection to Stripe failed once connecting goes unanswered', () => {
