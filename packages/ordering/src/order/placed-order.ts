@@ -295,8 +295,8 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     }
   }
 
-  isAccepted(): boolean {
-    return this._accepted;
+  awaitsPayment(): boolean {
+    return this._accepted && !this.isClosed('unpaid');
   }
 
   refund(refundId: RefundId, payment: CapturedPayment) {

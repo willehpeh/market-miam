@@ -107,7 +107,7 @@ export class OrderBook extends Aggregate {
     if (this._payments.hasCaptured(orderId)) {
       return;
     }
-    if (!this.checkedOutOrder(orderId).isAccepted()) {
+    if (!this.checkedOutOrder(orderId).awaitsPayment()) {
       this.recordCaptureByHand(orderId, amount, takenAt);
       return;
     }
@@ -180,9 +180,13 @@ export class OrderBook extends Aggregate {
   }
 
   recordCaptureRefusal(orderId: OrderId, refusedAt: Instant) {
+    const order = this.placedOrder(orderId);
+    if (!order.awaitsPayment()) {
+      return;
+    }
     this._payments.recordCaptureRefusal(orderId, refusedAt);
     this.raiseFrom(this._payments);
-    this.placedOrder(orderId).leaveUnpaid(refusedAt);
+    order.leaveUnpaid(refusedAt);
     this.raiseFromPlacedOrders();
   }
 

@@ -4,7 +4,7 @@ import { OrderForCustomer } from './order-for-customer';
 import { RefundId } from './refund-id';
 
 export interface CheckedOutOrder {
-  isAccepted(): boolean;
+  awaitsPayment(): boolean;
   captureByHand(capturedAt: Instant): void;
   release(releasedAt: Instant): void;
   refundInFull(refundedAt: Instant): void;
