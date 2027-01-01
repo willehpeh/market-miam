@@ -157,7 +157,7 @@ export class FakeStripe {
   private loginLinks = 0;
   private server!: Server;
   private readonly usedTokens = new Set<string>();
-  private readonly declinedCaptures = new Set<string>();
+  private readonly declinedCaptures = new Map<string, string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private failingTheNextCall = false;
   private lastToken = 0;
@@ -275,8 +275,8 @@ export class FakeStripe {
     this.failingTheNextCall = true;
   }
 
-  declineCapturesOf(paymentId: string): void {
-    this.declinedCaptures.add(paymentId);
+  declineCapturesOf(paymentId: string, code = 'card_declined'): void {
+    this.declinedCaptures.set(paymentId, code);
   }
 
   expireHold(paymentId: string): void {
@@ -632,9 +632,10 @@ export class FakeStripe {
         },
       });
     }
-    if (this.declinedCaptures.has(paymentId)) {
+    const declined = this.declinedCaptures.get(paymentId);
+    if (declined) {
       return this.refuseToReplay(key, res, {
-        error: { type: 'card_error', code: 'card_declined', message: 'Your card was declined.', payment_intent: this.paymentAsReturned(page) },
+        error: { type: 'card_error', code: declined, message: 'Your card was declined.', payment_intent: this.paymentAsReturned(page) },
       }, 402);
     }
     page.paymentStatus = 'succeeded';

@@ -45,7 +45,7 @@ type StripePaidPage = {
 
 const ALREADY_REFUNDED = 'charge_already_refunded';
 const CAPTURED = 'succeeded';
-const DECLINED_BY_THE_BANK = 'card_declined';
+const CARD_OR_HOLD_GONE = ['card_declined', 'charge_expired_for_capture', 'capture_charge_authorization_expired'];
 const RELEASED = 'canceled';
 
 export class StripePayments implements Payments {
@@ -77,7 +77,7 @@ export class StripePayments implements Payments {
     if (refusal.foundThePayment(CAPTURED)) {
       return 'captured';
     }
-    if (refusal.hasCode(DECLINED_BY_THE_BANK)) {
+    if (refusal.hasCode(...CARD_OR_HOLD_GONE)) {
       return 'declined';
     }
     throw refusal.asError((code) => new CaptureRefusedError(paymentId, code));
