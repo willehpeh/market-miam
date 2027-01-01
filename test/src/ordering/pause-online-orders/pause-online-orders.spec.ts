@@ -95,6 +95,16 @@ describe('Pause Online Orders', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it('ends a timed pause set before the market opens that many minutes after its opening, not after now', async () => {
+    tradingDays.openAt('2026-11-21T07:00:00.000Z');
+
+    await pauseAt('2026-11-21T06:00:00.000Z', new PauseForMinutes(20));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ pausedAt: '2026-11-21T06:00:00.000Z', until: '2026-11-21T07:20:00.000Z' }) }),
+    ]);
+  });
+
   it('pauses a day whose market has not yet opened', async () => {
     tradingDays.beforeOpening();
 
