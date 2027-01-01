@@ -1348,6 +1348,23 @@ describe('LiveScreen', () => {
     expect(page.queryRestoreNormalTime()).toBeNull();
   });
 
+  it('offers, once the market has opened with a late opening still holding orders, to open them now, sending the resumption', async () => {
+    const setBeforeTheOpening = { kind: 'timed', since: '2026-08-15T05:30:00.000Z', until: '2026-08-15T06:15:00.000Z' } as const;
+    const orders = new FakeOrdersFacade();
+    orders.pausing('market-1', setBeforeTheOpening);
+    orders.loadOnlineOrdersPause('market-1');
+
+    const page = await openOnATradingDay(orders, at('08:05'));
+
+    expect(page.queryLateOpeningBanner()).toHaveTextContent('8h15');
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryOpenOrdersNow()).toBeInTheDocument();
+
+    page.openOrdersNow();
+
+    expect(orders.resumptions()).toEqual([{ marketId: 'market-1' }]);
+  });
+
   it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
     const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
 
