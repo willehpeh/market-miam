@@ -21,6 +21,7 @@ const TEXT_ON_ITS_BACKGROUNDS = [
   ['muted', 'surface-sunk'],
   ['placeholder', 'surface'],
   ['white', 'brand'],
+  ['white', 'action'],
   ['brand', 'surface'],
   ['brand', 'canvas'],
   ['brand', 'surface-sunk'],
