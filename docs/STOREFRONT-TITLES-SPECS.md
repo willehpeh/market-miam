@@ -40,4 +40,17 @@ Customer app only:
 Spec 1 asserts that the titles differ and name the stall, never their words, which are checked by eye. Each route
 carries its title beside its `indexed` flag.
 
+## Where the build stands
+
+The specs are built on the branch; nothing is on `main`. Lint, typecheck, tests and build passed on the affected
+projects, with the storefront's SSR check, on 2027-01-01. How it was built, for the owner to question:
+
+- each route carries its title in its `data`, beside `indexed`; the home page carries none and gets the stall's name
+  followed by *Market Miam*
+- the page's title and the card's title are now two values on the card, where one fed both
+- seen on the built server: the home page, the carte and the four legal and help pages are served with their own
+  `<title>`; the basket and an order's page are rendered in the browser by design, so the server serves them the
+  default title and no `noindex`, and both are set once the page runs. That was so before this item
+- an existing spec asserted the carte's exact title; it now asserts only that the title names the stall
+
 At the end: a refactor sweep; this file and the item deleted.
