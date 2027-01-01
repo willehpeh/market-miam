@@ -86,6 +86,12 @@ function openBeforeTheMarket(orders = new FakeOrdersFacade()): Promise<LiveScree
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })), paymentAccount: takingOrders(), orders, now: at('07:30') });
 }
 
+function heldUntilAQuarterPastEight(orders = new FakeOrdersFacade()): FakeOrdersFacade {
+  orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T06:15:00.000Z' });
+  orders.loadOnlineOrdersPause('market-1');
+  return orders;
+}
+
 function openHearing(sound: FakeOrderSound, wakeLock = new FakeScreenWakeLock()): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound, wakeLock });
 }
