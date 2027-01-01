@@ -227,15 +227,42 @@ describe('Connecting to Stripe', () => {
     expect(paymentAccount.connectionFailed()).toBe(true);
   });
 
-  it('says the connection failed when the registration stays unanswered for 30 seconds', () => {
-    connectAndRegister();
-    for (let polled = 0; polled < 14; polled++) {
+  function waitThirtySecondsOnAnOpenRegistration(): void {
+    for (let polled = 0; polled < 15; polled++) {
       poll('started');
     }
+  }
 
+  it('shows no failure, and the connection still under way, when the registration is still open after 30 seconds', () => {
+    connectAndRegister();
+
+    waitThirtySecondsOnAnOpenRegistration();
+
+    expect(paymentAccount.connectionFailed()).toBe(false);
+    expect(paymentAccount.connecting()).toBe(true);
+  });
+
+  it('asks the api every 10 seconds, no longer every 2, once 30 seconds have passed', () => {
+    connectAndRegister();
+    waitThirtySecondsOnAnOpenRegistration();
+
+    vi.advanceTimersByTime(8000);
+    const askedWithinEightSeconds = api.match('/api/payment-account').length;
     vi.advanceTimersByTime(2000);
 
-    expect(paymentAccount.connectionFailed()).toBe(true);
+    expect(askedWithinEightSeconds).toBe(0);
+    expect(api.match('/api/payment-account')).toHaveLength(1);
+  });
+
+  it('carries the vendor on to Stripe when the registration is confirmed after more than 30 seconds', () => {
+    connectAndRegister();
+    waitThirtySecondsOnAnOpenRegistration();
+
+    vi.advanceTimersByTime(10_000);
+    answer('confirmed');
+    api.match(ONBOARDING_LINK).forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+
+    expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
 
   it('registers under the registration ID it is given, again on retry', () => {
