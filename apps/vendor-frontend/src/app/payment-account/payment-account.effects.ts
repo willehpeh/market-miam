@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concat, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, take, tap, withLatestFrom } from 'rxjs';
+import { catchError, concat, concatMap, exhaustMap, first, ignoreElements, interval, map, merge, Observable, of, share, switchMap, take, takeUntil, tap, timer, withLatestFrom } from 'rxjs';
 import { Action, Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount, ServedPaymentAccount, StripeLink } from './payment-account';
@@ -9,6 +9,7 @@ import {
   Connect,
   ConnectFailure,
   ConnectionResumed,
+  ConnectionTakingLonger,
   ContinueOnStripe,
   ContinueOnStripeFailure,
   LoadPaymentAccount,
@@ -21,7 +22,7 @@ import {
 } from './payment-account.state';
 
 const ASK_EVERY = 2_000;
-const ASKS_BEFORE_SLOWING = 15;
+const SLOW_AFTER = 30_000;
 const THEN_ASK_EVERY = 10_000;
 
 @Injectable()
@@ -100,17 +101,20 @@ export class PaymentAccountEffects {
   }
 
   private onceSettled(): Observable<Action> {
-    return this.settledRegistration().pipe(
-      concatMap((account) => [
-        LoadPaymentAccountSuccess({ account }),
-        account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
-      ]),
-      catchError(() => of(ConnectFailure())),
-    );
+    const settled = this.settledRegistration().pipe(share());
+    return merge(
+      timer(SLOW_AFTER).pipe(map(() => ConnectionTakingLonger()), takeUntil(settled)),
+      settled.pipe(
+        concatMap((account) => [
+          LoadPaymentAccountSuccess({ account }),
+          account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
+        ]),
+      ),
+    ).pipe(catchError(() => of(ConnectFailure())));
   }
 
   private settledRegistration(): Observable<ServedPaymentAccount> {
-    return concat(interval(ASK_EVERY).pipe(take(ASKS_BEFORE_SLOWING)), interval(THEN_ASK_EVERY)).pipe(
+    return concat(interval(ASK_EVERY).pipe(take(SLOW_AFTER / ASK_EVERY)), interval(THEN_ASK_EVERY)).pipe(
       switchMap(() => this.paymentAccount.view()),
       first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
     );

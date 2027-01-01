@@ -11,6 +11,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private readonly awaiting = signal(false);
   private readonly failing = signal(false);
   private readonly connectingNow = signal(false);
+  private readonly slow = signal(false);
   private readonly openingNow = signal(false);
   private readonly openingFails = signal(false);
   private reachable = true;
@@ -20,6 +21,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   readonly awaitingDetails = this.awaiting.asReadonly();
   readonly connectionFailed = this.failing.asReadonly();
   readonly connecting = this.connectingNow.asReadonly();
+  readonly takingLonger = this.slow.asReadonly();
   readonly openingStripe = this.openingNow.asReadonly();
   readonly openingFailed = this.openingFails.asReadonly();
   continuedOnStripe = false;
@@ -27,6 +29,10 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
 
   answering(account: PaymentAccountView): void {
     this.answer = account;
+  }
+
+  takeLonger(): void {
+    this.slow.set(true);
   }
 
   goUnreachable(): void {

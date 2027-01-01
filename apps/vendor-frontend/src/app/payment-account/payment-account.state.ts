@@ -13,6 +13,8 @@ export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Pa
 export const ResumeConnection = createAction('[Payment Account] Resume Connection');
 export const ConnectionResumed = createAction('[Payment Account] Connection Resumed');
 
+export const ConnectionTakingLonger = createAction('[Payment Account] Connection Taking Longer');
+
 export const ContinueOnStripe = createAction('[Payment Account] Continue On Stripe');
 export const ContinueOnStripeFailure = createAction('[Payment Account] Continue On Stripe Failure');
 
@@ -28,6 +30,7 @@ export interface PaymentAccountState {
   awaitingDetails: boolean;
   connectionFailed: boolean;
   connecting: boolean;
+  takingLonger: boolean;
   openingStripe: boolean;
   openingFailed: boolean;
   publishableKey: string;
@@ -39,6 +42,7 @@ export const initialState: PaymentAccountState = {
   awaitingDetails: false,
   connectionFailed: false,
   connecting: false,
+  takingLonger: false,
   openingStripe: false,
   openingFailed: false,
   publishableKey: '',
@@ -57,7 +61,8 @@ export const paymentAccountFeature = createFeature({
     })),
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
-    on(Connect, (state) => ({ ...state, connecting: true, connectionFailed: false })),
+    on(Connect, (state) => ({ ...state, connecting: true, connectionFailed: false, takingLonger: false })),
+    on(ConnectionTakingLonger, (state) => ({ ...state, takingLonger: true })),
     on(ConnectionResumed, (state) => ({ ...state, connecting: true })),
     on(ConnectFailure, (state) => ({ ...state, connectionFailed: true, connecting: false })),
     on(OpenStripe, (state) => ({ ...state, openingStripe: true, openingFailed: false })),

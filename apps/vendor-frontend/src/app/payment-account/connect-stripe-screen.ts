@@ -28,8 +28,11 @@ import { RegistrationId } from './registration-id';
         <mm-stripe-unreachable (retry)="proceed()" />
       } @else if (paymentAccount.connecting()) {
         <div class="mx-auto grid h-32 place-items-center">
-          <mm-spinner label="Connexion à Stripe…" />
+          <mm-spinner label="Connexion à Stripe…" [describedBy]="paymentAccount.takingLonger() ? 'taking-longer' : null" />
         </div>
+        @if (paymentAccount.takingLonger()) {
+          <p id="taking-longer" class="text-center text-sm text-ink-soft">Stripe met plus de temps que d’habitude. Gardez cette page ouverte.</p>
+        }
       } @else if (accountOpened() || prefill()) {
         <button type="button" class="mt-6" (click)="proceed()">Continuer sur Stripe</button>
       }

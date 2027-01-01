@@ -242,6 +242,19 @@ describe('Connecting to Stripe', () => {
     expect(paymentAccount.connecting()).toBe(true);
   });
 
+  it('says the connection is taking longer only once the registration is still open after 30 seconds', () => {
+    connectAndRegister();
+    poll('started');
+    const takingLongerAtFirst = paymentAccount.takingLonger();
+
+    for (let polled = 0; polled < 14; polled++) {
+      poll('started');
+    }
+
+    expect(takingLongerAtFirst).toBe(false);
+    expect(paymentAccount.takingLonger()).toBe(true);
+  });
+
   it('asks the api every 10 seconds, no longer every 2, once 30 seconds have passed', () => {
     connectAndRegister();
     waitThirtySecondsOnAnOpenRegistration();
