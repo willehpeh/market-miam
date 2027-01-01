@@ -482,6 +482,13 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('button', { name });
   }
 
+  menuSwitches(): { dish: string | null; onSale: boolean }[] {
+    return screen
+      .queryAllByRole('switch')
+      .filter((row) => row.hasAttribute('data-item'))
+      .map((row) => ({ dish: row.textContent.trim(), onSale: row.getAttribute('aria-checked') === 'true' }));
+  }
+
   private soldOutGroup(): HTMLElement {
     return screen.getByRole('region', { name: /épuisé/i });
   }

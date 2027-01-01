@@ -1007,6 +1007,21 @@ describe('LiveScreen', () => {
     expect(page.querySoldOutGroup()).toBeNull();
   });
 
+  it('keeps a dish marked sold out in its place in the menu, its switch off, the others’ on', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1', 'item-2', 'item-3'] })),
+      catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin'), item('item-3', 'Clafoutis')),
+    });
+
+    page.markSoldOut('Tatin');
+
+    expect(page.menuSwitches()).toEqual([
+      { dish: 'Bourguignon', onSale: true },
+      { dish: 'Tatin', onSale: false },
+      { dish: 'Clafoutis', onSale: true },
+    ]);
+  });
+
   it('splits the rows: sold-out dishes sit in the épuisé group, not the active list', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-1']));
 
