@@ -26,8 +26,11 @@ Component-scoped SCSS remains available where utilities don't fit.
 ## Amendment, 2027-01-01: two palettes, a third typeface
 
 `tokens.css` holds two palettes. The default, under `:root`, is the customer app's terracotta, shared by the website.
-`[data-theme="stand"]` is the vendor app's, set once in its `index.html`: green for yes, yellow for waiting, red for
-stop, so that accepting, waiting and stopping are three colours at a stand, outdoors. There is no runtime switch: a
+`[data-theme="stand"]` is the vendor app's, set once in its `index.html`: green for a screen's next action and
+nothing else, yellow for waiting, red for stopping, every accent in ink on a slightly cold grey, so that what to do
+next is the one colour at a stand, outdoors. A palette therefore names an `action` colour, the filled button's, apart
+from its `brand`, the accents': the first stand palette made the brand green, every accent turned green with the
+buttons, and on a phone nothing could be made out. Terracotta gives the two one value. There is no runtime switch: a
 table of app and theme switched from the admin app was rejected, since one row would repaint every published
 storefront at once. The four accent themes and the density mode, which no app set, are gone; per-vendor accents
 (ADR 0003) would be designed against the palettes as they then stand.
