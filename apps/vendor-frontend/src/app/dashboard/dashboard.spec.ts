@@ -61,6 +61,7 @@ const anIdentity: LegalIdentityView = {
   contactEmail: 'contact@acme.fr',
   phone: '04 78 00 00 00',
   vatRegime: 'assujetti',
+  vatNumber: 'FR44732829320',
   mediatorName: null,
   mediatorUrl: null,
   legalForm: null,

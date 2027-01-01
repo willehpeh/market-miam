@@ -5,6 +5,7 @@ import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
 
 const SIRET = '73282932000074';
 const SIRET_IN_GROUPS = '732 829 320 00074';
+const ANOTHER_SIRET = '12345678900015';
 
 // An entrepreneur individuel's details: all the form asks of one but the TVA regime and the médiateur.
 const individual: VendorDetails = {
@@ -45,6 +46,7 @@ describe('LegalIdentityForm', () => {
       contactEmail: 'contact@margaux.fr',
       phone: '06 12 34 56 78',
       vatRegime: 'franchise',
+      vatNumber: null,
       mediatorName: 'CM2C',
       mediatorUrl: 'https://www.cm2c.net',
       legalForm: null,
@@ -142,6 +144,7 @@ describe('LegalIdentityForm', () => {
       contactEmail: 'contact@margaux.fr',
       phone: '04 78 00 00 00',
       vatRegime: 'assujetti',
+      vatNumber: 'FR44732829320',
       mediatorName: 'CM2C',
       mediatorUrl: 'https://www.cm2c.net',
       legalForm: 'SARL',
@@ -373,6 +376,77 @@ describe('LegalIdentityForm', () => {
       expect(legalIdentity.savedIdentity).toBeUndefined();
     },
   );
+
+  it('asks only a vendor charging VAT for their TVA number', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+    page.fillIn(individual);
+    const askedBeforeARegimeIsChosen = page.queryVatNumberField() !== null;
+
+    page.chooseAssujetti();
+    const askedOfAVendorChargingVat = page.queryVatNumberField() !== null;
+    page.chooseFranchise();
+
+    expect(askedBeforeARegimeIsChosen).toBe(false);
+    expect(askedOfAVendorChargingVat).toBe(true);
+    expect(page.queryVatNumberField()).toBeNull();
+  });
+
+  it('prefills the TVA number with the one the SIRET gives, in its groups', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.fillIn(individual).chooseAssujetti();
+
+    expect(page.vatNumberField()).toHaveValue('FR 44 732829320');
+  });
+
+  it('has the TVA number follow the SIRET until the vendor types their own, which then stays', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+    page.fillIn(individual).chooseAssujetti();
+
+    page.enterSiret(ANOTHER_SIRET);
+    const followingTheSiret = page.vatNumberField().value;
+    page.enterVatNumber('FR1A123456789').enterSiret(SIRET);
+
+    expect(followingTheSiret).toBe('FR 32 123456789');
+    expect(page.vatNumberField()).toHaveValue('FR 1A 123456789');
+  });
+
+  it('reopens a saved identity with the TVA number it recorded', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    legalIdentity.identity.set({ ...individual, vatRegime: 'assujetti', vatNumber: 'FR1A732829320', mediatorName: 'CM2C', mediatorUrl: 'https://www.cm2c.net', legalForm: null, shareCapital: null, registryCity: null, legalRepresentative: null });
+    page.detectChanges();
+
+    expect(page.vatNumberField()).toHaveValue('FR 1A 732829320');
+  });
+
+  it('saves the TVA number of a vendor charging VAT without its spaces, and none under the franchise', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    page.fillIn(individual).chooseAssujetti().nameMediator().save();
+    const savedChargingVat = legalIdentity.savedIdentity?.vatNumber;
+    page.chooseFranchise().save();
+
+    expect(savedChargingVat).toBe('FR44732829320');
+    expect(legalIdentity.savedIdentity?.vatNumber).toBeNull();
+  });
+
+  it.each([
+    ['a digit short', 'FR4473282932'],
+    ['of another SIREN', 'FR44732829321'],
+    ['emptied', ''],
+  ])('flags a TVA number %s when the vendor tries to save, and saves nothing', async (_, vatNumber) => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    page.fillIn(individual).chooseAssujetti().nameMediator().enterVatNumber(vatNumber).save();
+
+    expect(page.vatNumberField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.vatNumberField()).toHaveAccessibleDescription();
+    expect(legalIdentity.savedIdentity).toBeUndefined();
+  });
 
   it('will not save without a TVA regime', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();

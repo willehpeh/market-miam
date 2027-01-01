@@ -17,7 +17,7 @@ export class Attempt<Tried> {
     return tried !== null && read(tried) === value;
   }
 
-  flags(field: FieldState<string>, read: (tried: Tried) => string | undefined): boolean {
+  flags<Value>(field: FieldState<Value>, read: (tried: Tried) => Value | undefined): boolean {
     return field.invalid() && this.matches(field.value(), read);
   }
 }

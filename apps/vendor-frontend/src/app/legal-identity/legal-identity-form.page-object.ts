@@ -195,6 +195,22 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return this.press(this.franchiseRadio());
   }
 
+  chooseAssujetti(): this {
+    return this.press(this.assujettiRadio());
+  }
+
+  queryVatNumberField(): HTMLInputElement | null {
+    return screen.queryByLabelText(/tva intracommunautaire/i) as HTMLInputElement | null;
+  }
+
+  vatNumberField(): HTMLInputElement {
+    return screen.getByLabelText(/tva intracommunautaire/i) as HTMLInputElement;
+  }
+
+  enterVatNumber(vatNumber: string): this {
+    return this.type(this.vatNumberField(), vatNumber);
+  }
+
   // The médiateur, and the schemes suggested while none is named
 
   mediatorNameField(): HTMLInputElement {
