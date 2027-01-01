@@ -1232,6 +1232,25 @@ describe('LiveScreen', () => {
     expect(page.queryPauseButton()).toBeNull();
   });
 
+  it('offers, in the menu, to push back the start of orders before the market opens', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })), paymentAccount: takingOrders() });
+
+    page.openOtherActions();
+
+    expect(page.queryLateOpeningEntry()).toBeInTheDocument();
+  });
+
+  it.each([
+    ['once the market trades', day({ phase: 'trading' }), takingOrders()],
+    ['while the account takes no payments', day({ phase: 'due' }), new FakePaymentAccountFacade()],
+  ])('offers no pushing back of the start of orders %s', async (_, view, paymentAccount) => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(view), paymentAccount, orders: todaysOrders({ number: 1, state: 'paid' }) });
+
+    page.openOtherActions();
+
+    expect(page.queryLateOpeningEntry()).toBeNull();
+  });
+
   it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
     const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
 
