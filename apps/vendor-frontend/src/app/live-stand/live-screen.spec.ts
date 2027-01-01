@@ -583,6 +583,15 @@ describe('LiveScreen', () => {
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
+  it('keeps an accepted order whose payment the bank refused under À préparer, alerting the vendor, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'unpaid', acceptedAt: '11:40' }));
+
+    expect(page.queryOrdersToPrepare()).toBeInTheDocument();
+    const order = within(page.ordersToPrepare()).getByRole('article');
+    expect(within(order).getByRole('alert')).toHaveTextContent(/\S/);
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
   it('counts only the orders still to prepare under À préparer', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }, { number: 13, state: 'released', acceptedAt: '11:40' }));
 
