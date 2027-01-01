@@ -55,7 +55,7 @@ import { OrderFacade } from './order.facade';
           @case ('accepted') {
             <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
               <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">Commande acceptée</h1>
-              <p class="text-base text-ink">Le paiement passe, votre code arrive.</p>
+              <p class="text-base text-ink">Paiement en cours…</p>
             </section>
           }
           @case ('code') {
@@ -94,6 +94,11 @@ import { OrderFacade } from './order.facade';
           @case ('not-taken') {
             <app-order-outcome tone="sorry" heading="Commande refusée" money="Rien n'a été débité.">
               <p class="text-base text-ink">{{ vendor }} n'a pas pu accepter votre commande.</p>
+            </app-order-outcome>
+          }
+          @case ('payment-refused') {
+            <app-order-outcome tone="sorry" heading="Paiement refusé" money="Rien n'a été débité.">
+              <p class="text-base text-ink">Votre commande est annulée.</p>
             </app-order-outcome>
           }
           @case ('ran-out') {

@@ -17,6 +17,7 @@ describe('Order frame', () => {
     ['expired', placed('expired'), 'not-taken'],
     ['withdrawn', placed('withdrawn'), 'not-taken'],
     ['released', placed('released'), 'not-taken'],
+    ['unpaid', placed('unpaid'), 'payment-refused'],
     ['refused-by-closing', placed('refused-by-closing'), 'not-taken'],
     ['not-placed, sold-out', { state: 'not-placed', reason: 'sold-out' }, 'sold-out'],
     ['not-placed, closed', { state: 'not-placed', reason: 'closed' }, 'ordering-closed'],
