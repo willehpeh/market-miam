@@ -44,8 +44,9 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 - `ProvideVendorLegalIdentity` → `VendorLegalIdentityProvided`, full state, flat payload with
   `null` for absent optionals. Recording the same identity again raises nothing.
   An unregistered vendor is rejected.
-- Value objects: `Siret` (Luhn; derives SIREN and TVA), `VatRegime` (`assujetti` | `franchise`;
-  no TVA number under franchise), `LegalName`, `BusinessAddress` (street, five-digit code postal and town, ADR 0054's 2026-12-13 amendment), `ContactPhone` (required),
+- Value objects: `Siret` (Luhn; derives the SIREN), `VatRegime` (`assujetti` | `franchise`;
+  no TVA number under franchise), `VatNumber` (entered by a vendor charging VAT since 2027-01-01, prefilled by the
+  form from the SIRET: `FR`, two letters or digits, the vendor's own SIREN), `LegalName`, `BusinessAddress` (street, five-digit code postal and town, ADR 0054's 2026-12-13 amendment), `ContactPhone` (required),
   `Mediator` (name and site as a pair), `CompanyDetails` (all four or none).
 - Every field except `vendorId` sits in `vendorPersonalDataFields`. `vendorKeyScopes` encrypts them under
   `{vendorId}:legal`. It is passed to `SubjectKeys` and wired through
