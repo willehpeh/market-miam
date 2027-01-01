@@ -32,6 +32,14 @@ describe('Resume Online Orders', () => {
     ]);
   });
 
+  it('resumes a timed pause before its end, as one set ahead of the market’s opening', async () => {
+    given(pausedUntil('2026-11-21T07:20:00.000Z'));
+
+    await resumeAt('2026-11-21T06:30:00.000Z');
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ type: 'OnlineOrdersResumed' })]);
+  });
+
   it('records nothing for a day never paused', async () => {
     await resumeAt('2026-11-21T10:10:00.000Z');
 
