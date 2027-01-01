@@ -9,7 +9,7 @@ import { ListedOrder } from './listed-order';
     <h3 class="text-2xl leading-8 font-bold text-ink">
       n° {{ order().number() }}
       @if (order().customerName(); as name) {
-        <span class="inline-block text-lg font-normal">{{ name }}</span>
+        <span class="inline-block font-sans text-lg font-normal">{{ name }}</span>
       }
     </h3>
     <ng-content />

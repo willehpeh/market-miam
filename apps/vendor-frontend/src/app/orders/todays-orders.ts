@@ -32,7 +32,7 @@ import { RequestTicket } from './request-ticket';
       }
       @if (preparation().readyOrders().length) {
         <section aria-labelledby="ready-heading" class="mt-4 flex flex-col gap-3">
-          <h2 id="ready-heading" class="mt-2 text-sm font-bold tracking-wide text-success uppercase">Prêtes · {{ preparation().readyOrders().length }} · en attente du client</h2>
+          <h2 id="ready-heading" class="mt-2 text-sm font-bold tracking-wide text-brand uppercase">Prêtes · {{ preparation().readyOrders().length }} · en attente du client</h2>
           @for (order of preparation().readyOrders(); track order.orderId()) {
             <mm-ready-order [marketId]="marketId()" [order]="order" />
           }

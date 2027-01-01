@@ -5,12 +5,12 @@
      - Plain-CSS apps (Astro website) @import this and use var(--mm-*) directly.
    Change a brand value here → it changes everywhere.
 
-   Switch accent at runtime:  <html data-theme="olive">  (terracotta|olive|amber|plum)
+   The default is the customer app's terracotta. The vendor app sets <html data-theme="stand">.
    ============================================================================ */
 
 :root {
-  /* ---- brand (the accent triad, themeable) ---- */
-  --mm-brand:        #c0562f;
+  /* ---- brand ---- */
+  --mm-brand:        #af4e2b;
   --mm-brand-deep:   #7a3320;
   --mm-brand-soft:   #f4e3d8;
 
@@ -36,26 +36,37 @@
   /* ---- semantic status ---- */
   --mm-success:       #4a6b3a;
   --mm-success-soft:  #e8efdf;
-  --mm-warn:          #a06a16;
+  --mm-warn:          #926014;
   --mm-warn-soft:     #f6ead1;
   --mm-danger:        #b23b2e;
   --mm-danger-soft:   #f6e1dc;
 
   /* ---- type ---- */
   --mm-font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --mm-font-display: "Bricolage Grotesque", "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --mm-font-mono: "Space Mono", ui-monospace, monospace;
 }
 
-/* ---- accent themes (override only the brand triad) ---------------------- */
-[data-theme="terracotta"] {
-  --mm-brand: #c0562f; --mm-brand-deep: #7a3320; --mm-brand-soft: #f4e3d8;
-}
-[data-theme="olive"] {
-  --mm-brand: #6e7a3b; --mm-brand-deep: #414a20; --mm-brand-soft: #eaedda;
-}
-[data-theme="amber"] {
-  --mm-brand: #c0892c; --mm-brand-deep: #7a5616; --mm-brand-soft: #f6ead1;
-}
-[data-theme="plum"] {
-  --mm-brand: #834d6f; --mm-brand-deep: #4d2b43; --mm-brand-soft: #efe0ea;
+/* ---- stand: the vendor app's palette, green for yes, yellow for waiting, red for stop ---- */
+[data-theme="stand"] {
+  --mm-brand:        #1f7a4d;
+  --mm-brand-deep:   #124a2c;
+  --mm-brand-soft:   #d5ead9;
+
+  --mm-canvas:       #f4f7f2;
+  --mm-surface-sunk: #f4f7f2;
+
+  --mm-ink:          #14201a;
+  --mm-ink-soft:     #4b5a50;
+  --mm-muted:        #4b5a50;
+  --mm-placeholder:  #5d6c62;
+  --mm-line:         #dfe6dc;
+  --mm-line-strong:  #cfd8cb;
+
+  --mm-success:       #14532f;
+  --mm-success-soft:  #d5ead9;
+  --mm-warn:          #7a5a00;
+  --mm-warn-soft:     #ffd84d;
+  --mm-danger:        #b32712;
+  --mm-danger-soft:   #fbe0db;
 }

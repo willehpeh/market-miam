@@ -6,13 +6,21 @@ The brand, in three files, consumed by every app that has a face.
 |------|------------|----------------|
 | `tokens.css` | brand values as `--mm-*` custom properties | everyone — Tailwind apps via `theme.css`, the Astro site directly |
 | `theme.css` | maps the tokens into Tailwind v4's `@theme` so utilities generate, plus a base layer and a few component shortcuts | `vendor-frontend`, `customer-frontend` |
-| `fonts.css` | `@font-face` for the two typefaces, self-hosted | every app that renders text in them |
+| `fonts.css` | `@font-face` for the three typefaces, self-hosted | every app that renders text in them |
 
 All of it is rendered, from this source, by [`apps/design-showcase`](../../apps/design-showcase/README.md).
 
+## Palettes
+
+`tokens.css` holds two. The default, under `:root`, is the customer app's terracotta, which the
+website shares. `[data-theme="stand"]` is the vendor app's: green for yes, yellow for waiting, red
+for stop; the app sets the attribute in its `index.html`. `tools/design-system/contrast.test.mjs`
+holds each palette's text to 4.5:1 on every background it is set on: a new pairing of text and
+background joins its list.
+
 ## Fonts
 
-`fonts/` holds the two typefaces as `woff2`. They are **self-hosted, not linked from
+`fonts/` holds the three typefaces as `woff2`. They are **self-hosted, not linked from
 Google**: a `<link>` to `fonts.googleapis.com` sends every visitor's IP to a third party
 before the page has asked for anything, which LG München 2022 found unlawful — and a
 storefront is a page the *vendor* publishes and answers for.
@@ -20,10 +28,12 @@ storefront is a page the *vendor* publishes and answers for.
 | Family | Files | Notes |
 |--------|-------|-------|
 | Hanken Grotesk | `hanken-grotesk-{latin,latin-ext}.woff2` | Variable, `wght 100 900` — one file per subset covers every weight |
-| Space Mono | `space-mono-{400,700}-{latin,latin-ext}.woff2` | Static; only the two weights the design uses |
+| Bricolage Grotesque | `bricolage-grotesque-{latin,latin-ext}.woff2` | Headings. Variable, `wght 700 800` and its optical size; the weights below 700 are not fetched, so lighter text set inside a heading names `font-sans` |
+| Space Mono | `space-mono-{400,700}-{latin,latin-ext}.woff2` | Static; only the two weights the design uses. The admin app and the website only: the customer and vendor apps no longer use it |
 
-Both are under the SIL Open Font License 1.1, not the AGPL. `fonts/hanken-grotesk-OFL.txt` and
-`fonts/space-mono-OFL.txt` travel with the files, wherever they are copied.
+All three are under the SIL Open Font License 1.1, not the AGPL. `fonts/hanken-grotesk-OFL.txt`,
+`fonts/bricolage-grotesque-OFL.txt` and `fonts/space-mono-OFL.txt` travel with the files, wherever
+they are copied.
 
 Import `fonts.css` and the files come with it — the `url()`s are relative to that
 stylesheet and the bundler rewrites them, emitting hashed copies into the app's own
@@ -42,13 +52,13 @@ that was already true when the fonts came from Google.
 
 ### Refreshing them
 
-Fetched from Google Fonts v12 (Hanken) / v17 (Space Mono). Request the CSS with a browser
+Fetched from Google Fonts v12 (Hanken) / v10 (Bricolage) / v17 (Space Mono). Request the CSS with a browser
 `User-Agent` — without one Google serves legacy `ttf` instead of `woff2` — then download
 the URLs for the `latin` and `latin-ext` subsets only:
 
 ```sh
 curl -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36" \
-  "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Space+Mono:wght@400;700&display=swap"
+  "https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Space+Mono:wght@400;700&display=swap"
 ```
 
 The `unicode-range` values in `fonts.css` are Google's own, copied from that response.

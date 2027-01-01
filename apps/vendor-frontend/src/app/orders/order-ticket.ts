@@ -54,6 +54,6 @@ export class OrderTicket {
     if (this.order().fellThroughOnceAccepted()) {
       return 'border-l-danger bg-danger-soft';
     }
-    return this.order().isPaid() ? 'border-l-success bg-surface' : 'border-l-line-strong bg-surface';
+    return this.order().isPaid() ? 'border-2 border-brand bg-surface' : 'border-l-line-strong bg-surface';
   });
 }

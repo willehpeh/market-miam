@@ -19,7 +19,7 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
       <div class="mt-4 flex items-center gap-4 rounded-field border border-line bg-surface-sunk px-3 py-2.5">
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold text-ink">Prix sur la page&nbsp;Carte</p>
-          <span class="font-mono text-[0.65rem] font-bold uppercase tracking-label text-muted">
+          <span class="text-xs font-bold uppercase tracking-label text-muted">
             {{ vitrine.cartePricesVisible ? 'Affichés' : 'Masqués' }}
           </span>
         </div>
@@ -84,7 +84,7 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
                 <div class="min-w-0 flex-1">
                   <p class="break-words text-sm font-bold text-ink">{{ dish.name() }}</p>
                   @if (listing.formats.length > 1) {
-                    <p class="font-mono text-xs uppercase tracking-label text-muted">{{ listing.formats.length }} formats</p>
+                    <p class="text-xs uppercase tracking-label text-muted">{{ listing.formats.length }} formats</p>
                   }
                   @if (!dish.allergensDeclared()) {
                     <p class="mt-1 flex items-center gap-1.5 text-xs font-bold text-danger">
@@ -93,14 +93,14 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
                     </p>
                   }
                 </div>
-                <p class="shrink-0 whitespace-pre text-right font-mono text-sm font-bold text-ink">{{ listing.formats.length > 1 ? 'dès\n' : '' }}{{ listing.cheapest }}</p>
+                <p class="shrink-0 whitespace-pre text-right text-sm font-bold text-ink tabular-nums">{{ listing.formats.length > 1 ? 'dès\n' : '' }}{{ listing.cheapest }}</p>
               </div>
               @if (listing.formats.length > 1) {
                 <ul class="mt-3 space-y-1 border-t border-line pt-3">
                   @for (format of listing.formats; track format.name) {
                     <li class="flex justify-between gap-3 text-sm">
                       <span class="min-w-0 break-words text-ink-soft">{{ format.name }}</span>
-                      <span class="shrink-0 font-mono text-ink-soft">{{ format.price }}</span>
+                      <span class="shrink-0 tabular-nums text-ink-soft">{{ format.price }}</span>
                     </li>
                   }
                 </ul>

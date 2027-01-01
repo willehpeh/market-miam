@@ -11,10 +11,9 @@
    maps them into Tailwind's @theme so utilities generate. Plain-CSS consumers
    (Astro website) import tokens.css directly.
 
-   Fonts (Hanken Grotesk + Space Mono) are self-hosted: import fonts.css too,
+   Fonts (Hanken Grotesk, Bricolage Grotesque for headings, Space Mono) are self-hosted: import fonts.css too,
    from the same place. Nothing loads them from a CDN.
 
-   Switch density:  <html data-density="dense">
    ============================================================================ */
 
 @import "./tokens.css";
@@ -49,26 +48,22 @@
   --color-danger-soft:   var(--mm-danger-soft);
 
   --font-sans: var(--mm-font-sans);
+  --font-display: var(--mm-font-display);
   --font-mono: var(--mm-font-mono);
 
   /* ---- Tailwind-only knobs (no plain-CSS consumer) ---- */
-  /* mono is for data and badges — small + tracked. Not for prose or headings:
-     at this size the tracking that makes a date block scan makes a sentence work. */
+  /* labels and badges: small capitals in the sans, tracked. The customer and vendor apps
+     no longer use the mono; the admin app and the website still do. */
   --tracking-kicker: 0.14em;
   --tracking-label:  0.10em;
 
-  --radius-field: 9px;   /* inputs, buttons          */
-  --radius-card:  11px;  /* cards, panels            */
+  --radius-button: 100px; /* buttons: a pill         */
+  --radius-field:  12px;  /* inputs, choices, cells  */
+  --radius-card:   18px;  /* cards, panels           */
   --radius-pill:  100px;
 
   --shadow-soft:  0 1px 2px rgb(40 30 18 / 0.12);
   --shadow-frame: 0 2px 4px rgb(40 30 18 / 0.05), 0 24px 60px -20px rgb(40 30 18 / 0.28);
-}
-
-/* ---- density: dense tightens radii (pair with smaller padding utilities) - */
-[data-density="dense"] {
-  --radius-field: 6px;
-  --radius-card:  8px;
 }
 
 /* ---- base layer ---------------------------------------------------------- */
@@ -86,14 +81,14 @@
   h4,
   h5,
   h6 {
-    @apply font-bold tracking-tight;
+    @apply font-display font-bold tracking-tight;
   }
 
   button,
   input[type="button"],
   input[type="submit"],
   input[type="reset"] {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none font-bold;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     @apply disabled:pointer-events-none disabled:opacity-50;
@@ -123,8 +118,8 @@
   /* date blocks and badges — customer-frontend only. The vendor app dropped its
      eyebrows: above a heading they repeated it, and alone they were unreadable. */
   .kicker {
-    font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: var(--tracking-kicker);
     text-transform: uppercase;
@@ -132,7 +127,7 @@
   }
   /* uppercase field label */
   .field-label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: var(--tracking-label);
@@ -141,25 +136,25 @@
   }
   /* anchors dressed as buttons — the base layer above only reaches <button> */
   .btn-link {
-    @apply inline-flex items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-link-alt {
-    @apply inline-flex items-center justify-center gap-2 rounded-field border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
     @apply hover:bg-brand-soft active:bg-brand-soft active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* quiet filled control — pairs an <a> and a <button> that must look identical */
   .btn-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-field bg-canvas px-4 py-3 text-sm font-bold text-ink-soft no-underline shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button bg-canvas px-4 py-3 text-sm font-bold text-ink-soft no-underline shadow-none transition-colors;
     @apply hover:bg-line active:bg-line active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* neutral outline control — a secondary action that must read as a button without
      claiming the brand colour or the danger colour */
   .quiet {
-    @apply inline-flex items-center justify-center gap-2 rounded-field border border-line-strong bg-transparent px-4 py-3 text-sm font-bold text-ink-soft shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-line-strong bg-transparent px-4 py-3 text-sm font-bold text-ink-soft shadow-none transition-colors;
     @apply hover:bg-surface-sunk active:bg-surface-sunk active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
@@ -179,7 +174,7 @@
     color: var(--color-muted);
     box-shadow: none;
     padding: 0.375rem;
-    border-radius: var(--radius-field);
+    border-radius: var(--radius-button);
   }
   .icon-btn:hover:not(:disabled, [aria-disabled='true']) {
     color: var(--color-ink);
@@ -213,7 +208,7 @@
     padding: 0 0.375rem;
     border-radius: var(--radius-pill);
     background: var(--color-brand);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.75rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
@@ -406,7 +401,7 @@
     height: 48px;
     padding: 0;
     border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-field);
+    border-radius: var(--radius-button);
     background: var(--color-surface);
     box-shadow: none;
     font-size: 1.5rem;

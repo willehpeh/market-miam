@@ -52,9 +52,7 @@ export const colourGroups: TokenGroup[] = rootGroups
 
 export const fontTokens: Token[] = rootGroups.flatMap((group) => group.tokens).filter((token) => !isColour(token));
 
-export const accents: string[] = [...tokensCss.matchAll(/\[data-theme="([\w-]+)"\]/g)].map((match) => match[1]);
-
-export const densities: string[] = [...themeCss.matchAll(/\[data-density="([\w-]+)"\]/g)].map((match) => match[1]);
+export const palettes: string[] = [...tokensCss.matchAll(/\[data-theme="([\w-]+)"\]/g)].map((match) => match[1]);
 
 /** `--mm-brand` → `brand`, the suffix theme.css gives it for bg-/text-/border- utilities. */
 export function utilityFor(tokenName: string): string | undefined {
