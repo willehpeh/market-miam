@@ -23,6 +23,7 @@ import {
   RecordBilanSuccess, RefreshMarketDays, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
 } from './market-day.actions';
 
+const AN_HOUR_MS = 60 * 60_000;
 const SECONDS_BEFORE_ASKING_AGAIN = 15;
 
 @Injectable()
@@ -73,7 +74,7 @@ export class MarketDayEffects {
     this.actions$.pipe(
       ofType(LoadMarketDaysSuccess),
       map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
-      switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => RefreshMarketDays())) : EMPTY)),
+      switchMap((phases) => timer(Math.min(...phases, AN_HOUR_MS)).pipe(map(() => RefreshMarketDays()))),
     ),
   );
 
