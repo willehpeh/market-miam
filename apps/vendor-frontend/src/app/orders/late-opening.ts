@@ -14,7 +14,7 @@ import { PauseLength } from './pause-length';
         <div class="space-y-2">
           <div class="choice flex-wrap">
             <label class="flex grow items-center gap-3">
-              <input type="radio" name="late-opening" class="size-5" checked aria-describedby="late-opening-delay" />
+              <input type="radio" name="late-opening" class="size-5" [checked]="!byHand()" aria-describedby="late-opening-delay" (change)="byHand.set(false)" />
               Commandes à partir de
             </label>
             <div class="flex items-center gap-2">
@@ -24,6 +24,10 @@ import { PauseLength } from './pause-length';
             </div>
             <p id="late-opening-delay" class="basis-full pl-8 text-sm text-ink-soft">{{ delay().minutes() }} min après l’ouverture du marché</p>
           </div>
+          <label class="choice">
+            <input type="radio" name="late-opening" [checked]="byHand()" (change)="byHand.set(true)" />
+            Ouverture manuelle
+          </label>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
           <button type="button" (click)="confirm(); sheet.close()">Confirmer</button>
@@ -41,12 +45,13 @@ export class LateOpening {
 
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
   protected readonly chosen = signal(PauseLength.OFFERED_FIRST);
+  protected readonly byHand = signal(false);
 
   protected readonly marketOpening = computed(() => formatTime(this.marketOpensAt()));
   protected readonly delay = computed(() => new PauseLength(this.chosen(), this.marketOpensAt(), this.marketEndsAt()));
 
   protected confirm(): void {
-    this.orders.pauseOnlineOrders(this.marketId(), this.delay().minutes());
+    this.orders.pauseOnlineOrders(this.marketId(), this.byHand() ? undefined : this.delay().minutes());
   }
 
   open(): void {
