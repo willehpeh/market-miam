@@ -42,6 +42,8 @@ class Shipper implements Processor {
   }
 }
 
+const SHUTDOWN_LIMIT_MS = 25_000;
+
 describe('Sweep health', () => {
   let app: INestApplication;
   let pass: () => Promise<SweepFailure[]>;
@@ -81,7 +83,9 @@ describe('Sweep health', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    const closed = app.close();
+    await vi.advanceTimersByTimeAsync(SHUTDOWN_LIMIT_MS);
+    await closed;
     vi.useRealTimers();
   });
 

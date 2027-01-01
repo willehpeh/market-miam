@@ -1,17 +1,21 @@
-import { Inject, Injectable, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Inject, Injectable, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { SchedulerLike } from 'rxjs';
 import { Cadence } from './cadence';
 import { Sweep, SweepFailure, SweepStatus } from './sweep';
 import { SWEEP_SCHEDULER } from './sweep-scheduler';
+import { WorkInFlight } from '../shutdown/work-in-flight';
 
 @Injectable()
-export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
+export class Sweeps implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly registered: Sweep[] = [];
 
-  constructor(@Inject(SWEEP_SCHEDULER) private readonly scheduler: SchedulerLike) {}
+  constructor(
+    @Inject(SWEEP_SCHEDULER) private readonly scheduler: SchedulerLike,
+    private readonly inFlight: WorkInFlight,
+  ) {}
 
   register(name: string, cadence: Cadence, pass: () => Promise<SweepFailure[]>): Sweep {
-    const sweep = new Sweep(name, cadence, this.scheduler, pass);
+    const sweep = new Sweep(name, cadence, this.scheduler, () => this.inFlight.track(name, pass()));
     this.registered.push(sweep);
     return sweep;
   }
@@ -20,7 +24,7 @@ export class Sweeps implements OnApplicationBootstrap, OnApplicationShutdown {
     this.registered.forEach((sweep) => sweep.start());
   }
 
-  onApplicationShutdown(): void {
+  onModuleDestroy(): void {
     this.registered.forEach((sweep) => sweep.stop());
   }
 
