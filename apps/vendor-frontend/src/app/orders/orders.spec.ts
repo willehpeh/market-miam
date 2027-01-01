@@ -173,6 +173,14 @@ describe('The pause of online orders, over HTTP', () => {
     expect(JSON.parse(JSON.stringify(http.pauseSentFor('market-1').request.body))).toEqual({});
   });
 
+  it('posts a pause to the day’s end as a request of its own', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    (http.orders as unknown as { pauseOnlineOrdersUntilDayEnd(marketId: string): void }).pauseOnlineOrdersUntilDayEnd('market-1');
+
+    expect(JSON.parse(JSON.stringify(http.pauseSentFor('market-1').request.body))).toEqual({ until: 'day-end' });
+  });
+
   it('posts a resumption, then reads the pause again', () => {
     const http = new TodaysOrdersOverHttp();
 
