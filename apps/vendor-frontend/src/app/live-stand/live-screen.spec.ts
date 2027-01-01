@@ -1328,6 +1328,26 @@ describe('LiveScreen', () => {
     expect(page.queryLateOpeningSheet()).toBeInTheDocument();
   });
 
+  it('restores the normal time from the sheet of a late opening already set, sending the resumption, the sheet closing', async () => {
+    const orders = heldUntilAQuarterPastEight();
+    const page = await openBeforeTheMarket(orders);
+    page.modifyLateOpening();
+    expect(page.queryRestoreNormalTime()).toBeInTheDocument();
+
+    page.restoreNormalTime();
+
+    expect(orders.resumptions()).toEqual([{ marketId: 'market-1' }]);
+    expect(page.queryLateOpeningSheet()).toBeNull();
+  });
+
+  it('offers no restoring of the normal time while no late opening is set', async () => {
+    const page = await openBeforeTheMarket();
+
+    page.openLateOpening();
+
+    expect(page.queryRestoreNormalTime()).toBeNull();
+  });
+
   it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
     const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
 
