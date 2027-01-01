@@ -1,3 +1,4 @@
+import { WorkInFlight } from '../shutdown/work-in-flight';
 import { Clock, DateClock } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication, Logger } from '@nestjs/common';
@@ -55,6 +56,7 @@ describe('Sweep health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
+        WorkInFlight,
         CurrentLineage,
         Sweeps,
         { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
