@@ -22,6 +22,16 @@ Vendor app only:
 4. Page spec: while that wait goes on, the page says it is taking longer than usual.
 5. A pin: a registration the api says has failed still offers the button.
 
+## Where the build stands
+
+The five specs are built on the branch; nothing is on `main`. How it was built, for the owner to question:
+
+- the Connect Stripe screen alone resumes, through `resumeConnection()` on the facade (owner, 2027-01-01): any other
+  screen's load finding an open registration carries the vendor nowhere
+- a resumed wait that ends in a failed registration shows the same alert and retry as a connection that failed
+- the sentence after 30 seconds, not yet agreed: *Stripe met plus de temps que d’habitude. Gardez cette page
+  ouverte.*
+
 The dashboard's *Connecter Stripe* step is unchanged. At the end: a refactor sweep; this file and the item deleted.
 
 Wordings are checked by hand against the mock-ups, never asserted by a spec.
