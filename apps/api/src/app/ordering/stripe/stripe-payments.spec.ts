@@ -3,6 +3,7 @@ import { Url } from '@market-miam/common';
 import { CheckoutId, DisputeId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
+import { registerSpanCapture } from '../../testing/span-capture';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -19,6 +20,8 @@ import { StripePayments } from './stripe-payments';
 const ACCOUNT = 'acct_fake_1';
 const ACCOUNT_ID = new PaymentAccountId(ACCOUNT);
 
+const exporter = registerSpanCapture();
+
 
 describe('StripePayments on FakeStripe', () => {
   let stripe: FakeStripe;
@@ -27,6 +30,7 @@ describe('StripePayments on FakeStripe', () => {
   let payments: StripePayments;
 
   beforeEach(async () => {
+    exporter.reset();
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
     api = new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError());
@@ -82,6 +86,15 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
+  it('answers a capture the bank declines as declined, and takes nothing', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.declineCapturesOf(paymentId.value());
+
+    expect(await payments.capture(ACCOUNT_ID, paymentId)).toBe('declined');
+
+    expect(stripe.capturedPayments()).toEqual([]);
+  });
+
   it('captures a payment when tried again after Stripe answered 500', async () => {
     const paymentId = await aHeldPayment();
     stripe.failTheNextCall();
@@ -128,6 +141,19 @@ describe('StripePayments on FakeStripe', () => {
     await payments.release(ACCOUNT_ID, paymentId);
 
     expect(stripe.releasedHoldsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it('says on its trace that a release found the hold already gone, and nothing when it found one', async () => {
+    const found = await aHeldPayment();
+    const gone = await aHeldPayment();
+    stripe.expireHold(gone.value());
+
+    await payments.release(ACCOUNT_ID, found);
+    await payments.release(ACCOUNT_ID, gone);
+
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
+      { name: 'hold already gone', attributes: { 'payment.id': gone.value() } },
+    ]);
   });
 
   it('refunds a payment when tried again after Stripe answered 500', async () => {

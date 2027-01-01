@@ -106,13 +106,13 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });
 
-    it('keeps a payment taken when captured again, without throwing, as a processor repeating its event does', async () => {
+    it('answers a payment as captured when captured again, as a processor repeating its event does, and keeps it taken', async () => {
       const { payments, accountId, customer } = await create();
       const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
       const { order } = await payments.completedCheckout(accountId, checkoutId);
-      await payments.capture(accountId, order.paymentId);
+      expect(await payments.capture(accountId, order.paymentId)).toBe('captured');
 
-      await payments.capture(accountId, order.paymentId);
+      expect(await payments.capture(accountId, order.paymentId)).toBe('captured');
 
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });

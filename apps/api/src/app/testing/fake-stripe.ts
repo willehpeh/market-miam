@@ -157,6 +157,7 @@ export class FakeStripe {
   private loginLinks = 0;
   private server!: Server;
   private readonly usedTokens = new Set<string>();
+  private readonly declinedCaptures = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private failingTheNextCall = false;
   private lastToken = 0;
@@ -272,6 +273,10 @@ export class FakeStripe {
 
   failTheNextCall(): void {
     this.failingTheNextCall = true;
+  }
+
+  declineCapturesOf(paymentId: string): void {
+    this.declinedCaptures.add(paymentId);
   }
 
   expireHold(paymentId: string): void {
@@ -627,6 +632,11 @@ export class FakeStripe {
         },
       });
     }
+    if (this.declinedCaptures.has(paymentId)) {
+      return this.refuseToReplay(key, res, {
+        error: { type: 'card_error', code: 'card_declined', message: 'Your card was declined.', payment_intent: this.paymentAsReturned(page) },
+      }, 402);
+    }
     page.paymentStatus = 'succeeded';
     this.sendToReplay(key, res, this.paymentAsReturned(page));
     this.raiseOnAccount('v1.payment_intent.succeeded', page.account, this.paymentObject(paymentId));
@@ -735,11 +745,11 @@ export class FakeStripe {
     return true;
   }
 
-  private refuseToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
+  private refuseToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown, status = 400): void {
     if (typeof key === 'string') {
-      this.replies.set(key, { status: 400, body });
+      this.replies.set(key, { status, body });
     }
-    send(res, 400, body);
+    send(res, status, body);
   }
 
   private sendToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
