@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild, viewChildren } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -23,6 +23,7 @@ import { OtherActions } from './other-actions';
 import { Now } from '../core/now';
 import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
+import { LateOpening } from '../orders/late-opening';
 import { OrdersPaused } from '../orders/orders-paused';
 import { OnlineOrdersPause } from '../orders/online-orders-pause';
 import { OrderSoundConfig } from '../orders/order-sound-config';
@@ -33,7 +34,7 @@ import { Viewport } from '../core/viewport';
   selector: 'mm-live-screen',
   host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BilanDoor, Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
+  imports: [BilanDoor, Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, LateOpening, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -74,9 +75,14 @@ import { Viewport } from '../core/viewport';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
           @if (showsOrders()) {
-            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="dishesAreInTheMenu()" [soldOutCount]="epuises().length" [offersLateOpening]="offersLateOpening()" [editorLink]="editorLink" (openDishes)="openDishes()" (closeStand)="closeStand()" />
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="dishesAreInTheMenu()" [soldOutCount]="epuises().length" [offersLateOpening]="offersLateOpening()" [editorLink]="editorLink" (openDishes)="openDishes()" (closeStand)="closeStand()" (openLateOpening)="lateOpening()?.open()" />
           }
         </header>
+        @if (offersLateOpening()) {
+          @if (marketDay.startsAt(); as opensAt) {
+            <mm-late-opening [marketOpensAt]="opensAt" [marketEndsAt]="marketDay.endsAt()" />
+          }
+        }
         @if (takesOrders() && !onBoard()) {
           <mm-order-sound-config />
         }
@@ -274,6 +280,7 @@ export class LiveScreen {
   readonly showsOrders = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.showsOrders() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
+  protected readonly lateOpening = viewChild(LateOpening);
   protected readonly offersLateOpening = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.awaitsItsOpening() ?? false));
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
