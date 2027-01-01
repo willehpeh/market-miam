@@ -109,8 +109,20 @@ In priority order (ranked 2026-12-31).
      refusal shown to the customer; the request's sound or an email for the vendor; setting aside a release that
      finds no hold
    - for the lawyer's reading of A1: the CGV say the card is charged at acceptance, not what follows a refusal
-3. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
-   process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
+3. sweeps and subscriptions stopped cleanly at SIGTERM (found 2026-12-27; grilled 2027-01-01, specs not yet listed):
+   nothing calls `enableShutdownHooks` and `tracing.ts` exits the process, so a pass or a poll in flight is cut at a
+   deploy. The stop hooks exist on the subscriptions, the sweeps, the pool and the LISTEN connection, but SIGTERM
+   never reaches them, and those of the subscriptions and sweeps do not wait for work in flight while the pool
+   closes under it. A cut loses nothing, by ADR 0036 and 0084: it costs a repeated call and an error in the traces.
+   Decided:
+   - at SIGTERM the api starts no new work, lets the poll or pass in flight finish, closes the pool and the LISTEN
+     connection, flushes its spans, then exits
+   - it gives up after 25 seconds, saying what was still running, inside the 30 seconds Render waits before it
+     kills (Render's docs, read 2027-01-01); `maxShutdownDelaySeconds: 30` written into `render.yaml`, to confirm
+   - to look at while building: the customer-details sweep deletes keys then records the erasure, with no
+     transaction seen around the two; and the outside services' own timeouts against the 25 seconds
+   - rejected: waiting without a limit, Render's kill deciding; only routing SIGTERM to Nest, which removes the
+     abrupt exit and not the cut; a longer delay on Render; a limit of 10 seconds
 4. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067); an
