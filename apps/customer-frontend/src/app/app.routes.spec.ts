@@ -150,11 +150,48 @@ describe('storefront routes', () => {
 
   // The carte is the page a search engine is most likely to land on, so it carries the
   // vendor's card too.
-  it('titles the carte with the vendor, like the storefront', async () => {
+  const PAGES = ['/', '/carte', '/panier', '/comment-ca-marche', '/mentions-legales', '/conditions-generales-de-vente', '/confidentialite', '/commande/saint-antoine/2026-06-18/order-1'];
+
+  async function startWithABasket(): Promise<void> {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+  }
+
+  it('gives each of the eight pages of a stall a title of its own, naming the stall', async () => {
+    await startWithABasket();
+    const titles: string[] = [];
+
+    for (const page of PAGES) {
+      await navigateTo(page);
+      titles.push(TestBed.inject(Title).getTitle());
+    }
+
+    expect(new Set(titles).size).toBe(PAGES.length);
+    expect(titles.filter((title) => title.includes('Acme Bakery'))).toHaveLength(PAGES.length);
+  });
+
+  it('keeps the stall’s name alone as the title of the card a shared link shows, on every page', async () => {
+    await startWithABasket();
+    const cardTitles: (string | null)[] = [];
+
+    for (const page of PAGES) {
+      await navigateTo(page);
+      cardTitles.push(metaContent('property="og:title"'), metaContent('name="twitter:title"'));
+    }
+
+    expect(new Set(cardTitles)).toEqual(new Set(['Acme Bakery']));
+  });
+
+  it('opens a page to search engines again when the visitor reaches it from one kept out, without a reload', async () => {
     await start();
+    await navigateTo('/mentions-legales');
+    const keptOut = metaContent('name="robots"');
+
     await navigateTo('/carte');
 
-    expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
+    expect(keptOut).toBe('noindex');
+    expect(metaContent('name="robots"')).toBeNull();
   });
 
   it('titles a storefront coming soon with its name', async () => {
