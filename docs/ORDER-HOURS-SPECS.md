@@ -37,6 +37,10 @@ vendor packing up wants no new orders while the ones in hand are collected.
 - "to the end of the market" is a pause length of its own, beside "for minutes" and "until resumed": the server, which
   knows the market's end, works out the instant. Rejected: minutes counted by the phone
 - the by-hand banner reads *Ouverture manuelle*, shortened from the first wording for its width
+- found while building: the vendor's banner can only tell a late opening from a pause, once the market is open, by
+  when the pause was set, so the day's pause answers `since`; Market Days' live day answers `opensAt`; a day shut by
+  hand has no menu, so no late opening to offer there
+- built 2026-12-31 on the branch, every spec green; it waits for the owner's word to land
 
 ## Specs
 
