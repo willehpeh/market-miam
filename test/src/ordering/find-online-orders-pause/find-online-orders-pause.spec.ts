@@ -29,6 +29,15 @@ describe('Find Online Orders Pause', () => {
     expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'until-resumed' });
   });
 
+  it.each([
+    ['a timed pause', pausedUntil('2026-11-21T10:20:00.000Z')],
+    ['a pause until resumed', pausedUntilResumed()],
+  ])('answers %s with the instant it was set', async (_, paused) => {
+    given(paused);
+
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toMatchObject({ since: '2026-11-21T10:00:00.000Z' });
+  });
+
   it('answers no pause once a timed pause has run out', async () => {
     given(pausedUntil('2026-11-21T10:20:00.000Z'));
 
