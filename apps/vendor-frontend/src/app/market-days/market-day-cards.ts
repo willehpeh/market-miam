@@ -81,7 +81,7 @@ export class MarketDayCards {
     const aMarketRunsToday = todays.some(today => !today.isClosed());
     return [
       ...todays.map(today => this.cardFor("Aujourd'hui", today, 'btn-link')),
-      ...(next ? [this.cardFor('Prochain marché', next, aMarketRunsToday ? 'quiet no-underline' : 'btn-link')] : []),
+      ...(next ? [this.cardFor('Prochain marché', next, aMarketRunsToday ? 'btn-link-alt' : 'btn-link')] : []),
     ];
   });
 
