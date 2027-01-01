@@ -1,5 +1,8 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { CapturesPayments, InMemoryPayments, PaymentsUnreachableError } from '@market-miam/ordering';
+import { Instant, StubClock } from '@market-miam/common';
+import { CapturesPayments, InMemoryPayments, OrderBooks, PaymentsUnreachableError, RecordCaptureRefused, RecordCaptureRefusedHandler } from '@market-miam/ordering';
+import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { FakeCommandGateway } from '../../fake-command-gateway';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
@@ -11,7 +14,9 @@ describe('Captures Payments', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
-    subscription = processorSubscription(store, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
+    const commands = new FakeCommandGateway().handling(RecordCaptureRefused, new RecordCaptureRefusedHandler(new OrderBooks(new VendorScopedEvents(store))));
+    const clock = new StubClock(() => new Instant('2026-11-21T11:45:07.000Z'));
+    subscription = processorSubscription(store, new CapturesPayments(payments, clock), new InMemoryCheckpoint('captures-payments'), { commands });
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
@@ -33,5 +38,19 @@ describe('Captures Payments', () => {
     await subscription.poll();
 
     expect(payments.capturedPayments()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
+  it('leaves unpaid the accepted order whose capture the bank declines, and captures the other accepted beside it', async () => {
+    const another = { orderId: 'another-order-id', paymentId: 'pi_test_another' };
+    given(orderPlaced(), orderAccepted(), orderPlaced(another), orderAccepted(another));
+    payments.declineCapturesOf('pi_test_1');
+
+    await subscription.poll();
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'CaptureRefused', payload: expect.objectContaining({ orderId: 'order-id', refusedAt: '2026-11-21T11:45:07.000Z' }) }),
+      expect.objectContaining({ type: 'OrderLeftUnpaid', payload: expect.objectContaining({ orderId: 'order-id' }) }),
+    ]);
+    expect(payments.capturedPayments()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_another' }]);
   });
 });

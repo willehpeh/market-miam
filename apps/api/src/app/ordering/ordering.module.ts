@@ -234,7 +234,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     UnansweredOrdersSweep,
     EndUncollectedOrdersHandler,
     UncollectedOrdersSweep,
-    { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
+    { provide: CapturesPayments, useFactory: (payments: Payments, clock: Clock) => new CapturesPayments(payments, clock), inject: [Payments, Clock] },
     { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
       provide: RefundsPaymentsCapturedByHand,

@@ -3,6 +3,7 @@ import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
   Amount,
+  Capture,
   CaptureRefusedError,
   Checkout,
   CheckoutId,
@@ -62,13 +63,14 @@ export class StripePayments implements Payments {
     return new Url(url);
   }
 
-  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Capture> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, {
       form: new StripeForm(),
       idempotencyKey: this.keyOfThisTry('capture', paymentId),
       account: accountId.value(),
     });
     await this.throwUnlessDone(response, (refusal) => refusal.foundThePayment(CAPTURED), (code) => new CaptureRefusedError(paymentId, code));
+    return 'captured';
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
