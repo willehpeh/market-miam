@@ -8,7 +8,7 @@ import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { priced } from '../market-prices-view/priced-items';
 import { ScheduledDay, scheduledDayAt } from '../market-schedule-view/scheduled-days';
-import { endsAt, standingOf } from '../market-schedule-view/market-day-clock';
+import { endsAt, standingOf, startsAt } from '../market-schedule-view/market-day-clock';
 import { FindLiveMarketDay } from './find-live-market-day';
 import { LiveMarketDay } from './live-market-day';
 import { Stand } from './stand';
@@ -40,7 +40,10 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     const stand = new Stand();
     events.forEach(event => stand.apply(event));
     const pricesAtMarket = marketPrices.find(market => market.marketId === marketId)?.prices ?? {};
-    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, Instant.fromParis(endsAt(scheduled)).value());
+    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, {
+      opensAt: Instant.fromParis(startsAt(scheduled)).value(),
+      endsAt: Instant.fromParis(endsAt(scheduled)).value(),
+    });
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {

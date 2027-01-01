@@ -39,6 +39,7 @@ const trading: LiveMarketDay = {
   closed: false,
   phase: 'trading',
   usualVatRateSet: true,
+  opensAt: `${DATE}T07:00:00.000Z`,
   endsAt: `${DATE}T13:00:00.000Z`,
 };
 

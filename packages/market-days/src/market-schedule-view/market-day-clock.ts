@@ -26,6 +26,10 @@ export function calledOff(day: Timed, closedAt?: string): boolean {
   return closure.calledOff(hoursOf(day));
 }
 
+export function startsAt(day: Timed): LocalDateTime {
+  return wallClockOn(day, hoursOf(day).opening());
+}
+
 export function endsAt(day: Timed): LocalDateTime {
   return wallClockOn(day, hoursOf(day).closing());
 }
