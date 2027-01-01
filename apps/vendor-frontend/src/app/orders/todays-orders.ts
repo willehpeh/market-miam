@@ -16,7 +16,7 @@ import { RequestTicket } from './request-ticket';
     @if (listedOrders().length) {
       @if (requests().length) {
         <section aria-labelledby="requests-heading" class="flex flex-col gap-3">
-          <h2 id="requests-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Demandes · {{ requestsToAnswer() }}</h2>
+          <h2 id="requests-heading" class="mt-2 text-sm font-bold tracking-wide text-ink uppercase">Demandes · {{ requestsToAnswer() }}</h2>
           @for (order of requests(); track order.orderId()) {
             <mm-request-ticket [marketId]="marketId()" [order]="order" />
           }
@@ -24,7 +24,7 @@ import { RequestTicket } from './request-ticket';
       }
       @if (preparation().tickets().length) {
         <section aria-labelledby="to-prepare-heading" class="mt-4 flex flex-col gap-3">
-          <h2 id="to-prepare-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
+          <h2 id="to-prepare-heading" class="mt-2 text-sm font-bold tracking-wide text-ink uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
           @for (order of preparation().tickets(); track order.orderId()) {
             <mm-order-ticket [marketId]="marketId()" [order]="order" />
           }
@@ -32,7 +32,7 @@ import { RequestTicket } from './request-ticket';
       }
       @if (preparation().readyOrders().length) {
         <section aria-labelledby="ready-heading" class="mt-4 flex flex-col gap-3">
-          <h2 id="ready-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Prêtes · {{ preparation().readyOrders().length }} · en attente du client</h2>
+          <h2 id="ready-heading" class="mt-2 text-sm font-bold tracking-wide text-ink uppercase">Prêtes · {{ preparation().readyOrders().length }} <span class="font-sans font-normal tracking-normal text-muted normal-case">· en attente du client</span></h2>
           @for (order of preparation().readyOrders(); track order.orderId()) {
             <mm-ready-order [marketId]="marketId()" [order]="order" />
           }
