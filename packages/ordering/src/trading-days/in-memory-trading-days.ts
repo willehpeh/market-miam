@@ -31,6 +31,7 @@ export class InMemoryTradingDays implements TradingDays {
   private vatRegime: string | undefined = 'assujetti';
   private usualVatRateSet = true;
   private endsAt?: Instant;
+  private opensAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
     this.dishes.set(dishId, new OfferedDish(name, unitPrice, [], vatRate));
@@ -72,6 +73,11 @@ export class InMemoryTradingDays implements TradingDays {
   }
 
   beforeOpening(): void {
+    this.stand.opened = false;
+  }
+
+  openAt(instant: string): void {
+    this.opensAt = new Instant(instant);
     this.stand.opened = false;
   }
 
