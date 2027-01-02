@@ -103,12 +103,6 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
     return this.postalCodeField();
   }
 
-  // The frequency
-
-  oneOffButton(): HTMLElement {
-    return screen.getByRole('button', { name: /une seule fois/i });
-  }
-
   // The days and their hours. A day is named as the vendor reads it on its button, 'mardi',
   // and its two time fields carry that name after "Début" and "Fin".
 

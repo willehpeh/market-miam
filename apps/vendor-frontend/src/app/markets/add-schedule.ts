@@ -8,6 +8,7 @@ import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { SaveOnceClear } from './save-once-clear';
 import { MarketScheduleView } from './market-schedules';
+import { Cadence } from './cadence';
 
 type DayEntry = { day: string; startTime: string; endTime: string };
 // Named for the same reason as the dish form's: the model is a linkedSignal whose
@@ -38,27 +39,6 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
           <a routerLink="/dashboard/markets" class="text-sm font-bold text-brand no-underline">Annuler</a>
         </div>
         <p class="mt-2 text-sm text-ink-soft">Ces informations disent à vos clients où vous retrouver.</p>
-
-        <div class="mt-5">
-          <p class="field-label">Fréquence</p>
-          <div class="mt-1 flex gap-2">
-            <button
-              type="button"
-              aria-pressed="true"
-              class="flex-1 rounded-field border border-brand bg-brand-soft px-3 py-2 font-bold text-brand"
-            >
-              <i class="fa-solid fa-calendar-days mr-2" aria-hidden="true"></i>Chaque semaine
-            </button>
-            <button
-              type="button"
-              disabled
-              class="flex-1 rounded-field border border-line bg-transparent px-3 py-2 text-muted opacity-60"
-            >
-              <i class="fa-solid fa-location-dot mr-2" aria-hidden="true"></i>Une seule fois
-            </button>
-          </div>
-          <p class="mt-1 text-xs text-muted">Le marché reviendra automatiquement chaque semaine à ce jour.</p>
-        </div>
 
         <div class="mt-5 space-y-4">
           <div>
@@ -141,6 +121,7 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
               </button>
             }
           </div>
+          <p class="mt-2 text-xs text-muted">Le marché revient {{ cadence().label() }}, ces jours-là.</p>
           @if (noDayFlagged()) {
             <p role="alert" class="mt-1 text-xs text-danger">Choisissez au moins un jour.</p>
           }
@@ -221,6 +202,10 @@ export class AddSchedule {
   private readonly routeScheduleId = this.route.snapshot.paramMap.get('scheduleId');
   protected readonly isEditing = this.routeScheduleId !== null;
 
+  protected readonly cadence = computed(() => {
+    const frequency = this.editing()?.frequency;
+    return frequency ? new Cadence(frequency.weeks) : Cadence.weekly;
+  });
   protected readonly editing = computed(() =>
     this.routeScheduleId === null
       ? undefined

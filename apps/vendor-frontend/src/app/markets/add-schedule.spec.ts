@@ -12,12 +12,6 @@ describe('AddSchedule', () => {
     expect(page.cancelLink()).toHaveAttribute('href', '/dashboard/markets');
   });
 
-  it('disables the one-off frequency for now', async () => {
-    const page = await AddSchedulePageObject.render();
-
-    expect(page.oneOffButton()).toBeDisabled();
-  });
-
   it('lets the vendor press Ajouter before the market is complete, saying nothing under it', async () => {
     const page = await AddSchedulePageObject.render();
 
