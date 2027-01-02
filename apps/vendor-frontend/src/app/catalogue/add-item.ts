@@ -312,7 +312,7 @@ type ItemModel = { name: string; price: string; description: string; variants: F
           <p class="mt-1 text-xs text-muted">Cochez ceux que contient ce plat, tous formats confondus.</p>
           <div class="mt-2 grid grid-cols-1 sm:grid-cols-2">
             @for (allergen of allergenChoices; track allergen.code) {
-              <label class="flex min-h-11 items-center gap-3 text-base text-ink">
+              <label class="flex min-h-11 items-center gap-3 py-2.5 text-base leading-6 text-ink">
                 <input
                   type="checkbox"
                   class="size-[1.375rem] shrink-0 accent-ink"
