@@ -310,12 +310,12 @@ type ItemModel = { name: string; price: string; description: string; variants: F
         <fieldset class="mt-6" [attr.aria-describedby]="allergensFlagged() ? 'allergens-error' : null">
           <legend class="field-label">Allergènes</legend>
           <p class="mt-1 text-xs text-muted">Cochez ceux que contient ce plat, tous formats confondus.</p>
-          <div class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          <div class="mt-2 grid grid-cols-1 sm:grid-cols-2">
             @for (allergen of allergenChoices; track allergen.code) {
-              <label class="flex items-start gap-2 text-sm text-ink">
+              <label class="flex min-h-11 items-center gap-3 text-base text-ink">
                 <input
                   type="checkbox"
-                  class="mt-0.5"
+                  class="size-[1.375rem] shrink-0 accent-ink"
                   [checked]="allergens()?.includes(allergen.code) ?? false"
                   (change)="toggleAllergen(allergen.code)"
                 />
@@ -323,8 +323,8 @@ type ItemModel = { name: string; price: string; description: string; variants: F
               </label>
             }
           </div>
-          <label class="mt-3 flex items-start gap-2 border-t border-line pt-3 text-sm font-bold text-ink">
-            <input type="checkbox" class="mt-0.5" [checked]="declaresNone()" (change)="toggleNone()" />
+          <label class="mt-3 flex min-h-11 items-center gap-3 border-t border-line pt-3 text-base font-bold text-ink">
+            <input type="checkbox" class="size-[1.375rem] shrink-0 accent-ink" [checked]="declaresNone()" (change)="toggleNone()" />
             <span>Aucun de ces 14 allergènes</span>
           </label>
           @if (allergensFlagged()) {

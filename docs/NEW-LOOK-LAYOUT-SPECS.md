@@ -31,8 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: the catalogue's list and the
-  form that adds a dish; the markets' list and the form that adds a schedule; the menu editor, the bilan and the
+- Vendor app, left to grill: the markets' list and the form that adds a schedule; the menu editor, the bilan and the
   closed notice of a market day; the price editor; the storefront's form; the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
   handed-over orders, and marking a dish as run out from a request.
@@ -132,10 +131,14 @@ filled must be found, an ink outline is a real alternative, a grey outline is mi
 design system's README. Rejected: a green outline for a lesser action (green would mean two things; the faintest of
 the lot on a phone); an accent hue (a fourth hue on the live screen; terracotta too close to the danger red).
 
-## The catalogue: decisions so far (2027-01-02)
+## The catalogue: decisions (2027-01-02)
 
 1. **On a dish that has a photo, *Reprendre* is an ink outline** like *Choisir une photo*; a dish without one keeps
    its green *Prendre en photo*, the photo being that screen's first step.
+2. **The allergens in rows 44 px tall with 22 px boxes**, ticked in ink. Rejected: pills (harder to scan in order,
+   an awkward pill for the sulphites, unselected ones in the grey outline).
+
+The list, the formats and the screen that changes the order were looked at and left as they are.
 
 ## Where the build stands
 
