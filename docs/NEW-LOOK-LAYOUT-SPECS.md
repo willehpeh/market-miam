@@ -143,9 +143,8 @@ The list, the formats and the screen that changes the order were looked at and l
 ## The markets: decisions (2027-01-02)
 
 1. **The frequency choice goes from the market's form** until other cadences exist: it offered *Chaque semaine*,
-   always chosen, and *Une seule fois*, always disabled. A line under the days says how often the market comes
-   back, every two weeks for a market kept at that cadence. The line's wording is a proposal. Rejected: keeping
-   the control, restyled as the dish form's.
+   always chosen, and *Une seule fois*, always disabled. Nothing replaces it: the days say enough. Rejected:
+   keeping the control, restyled as the dish form's; a line under the days saying the market comes back weekly.
 
 The list was looked at and left as it is. The time rows ran past the card in an English browser; on a French phone
 they were not checked.
