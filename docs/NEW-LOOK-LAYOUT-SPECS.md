@@ -31,7 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: the markets' list and the form that adds a schedule; the menu editor, the bilan and the
+- Vendor app, left to grill: the menu editor, the bilan and the
   closed notice of a market day; the price editor; the storefront's form; the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
   handed-over orders, and marking a dish as run out from a request.
@@ -139,6 +139,16 @@ the lot on a phone); an accent hue (a fourth hue on the live screen; terracotta 
    an awkward pill for the sulphites, unselected ones in the grey outline).
 
 The list, the formats and the screen that changes the order were looked at and left as they are.
+
+## The markets: decisions (2027-01-02)
+
+1. **The frequency choice goes from the market's form** until other cadences exist: it offered *Chaque semaine*,
+   always chosen, and *Une seule fois*, always disabled. A line under the days says how often the market comes
+   back, every two weeks for a market kept at that cadence. The line's wording is a proposal. Rejected: keeping
+   the control, restyled as the dish form's.
+
+The list was looked at and left as it is. The time rows ran past the card in an English browser; on a French phone
+they were not checked.
 
 ## Where the build stands
 

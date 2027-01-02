@@ -10,6 +10,8 @@ import { MarketScheduleFacade } from './market-schedule.facade';
 type DayLine = { day: string; label: string; time: string };
 type ScheduleCard = { scheduleId: string; marketId: string; marketName: string; cadence: string; days: DayLine[] };
 
+import { Cadence } from './cadence';
+
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, Card, Spinner],
@@ -78,7 +80,7 @@ export class MarketsList {
       scheduleId: schedule.scheduleId,
       marketId: schedule.marketId,
       marketName: schedule.market.name,
-      cadence: cadenceLabel(schedule.frequency.weeks),
+      cadence: new Cadence(schedule.frequency.weeks).label(),
       days: Weekday.all().flatMap((weekday) =>
         schedule.days
           .filter((day) => weekday.is(day.day))
@@ -93,8 +95,3 @@ export class MarketsList {
     this.feeds.load();
   }
 }
-
-function cadenceLabel(weeks: number): string {
-  return weeks === 1 ? 'chaque semaine' : `toutes les ${weeks} semaines`;
-}
-
