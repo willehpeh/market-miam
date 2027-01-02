@@ -144,7 +144,7 @@
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-link-alt {
-    @apply inline-flex items-center justify-center gap-2 rounded-button border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-button border border-brand bg-transparent px-4 py-3 text-sm font-bold text-brand no-underline shadow-none transition-colors;
     @apply hover:bg-brand-soft active:bg-brand-soft active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
