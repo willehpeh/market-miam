@@ -145,7 +145,7 @@ In priority order (ranked 2026-12-31; the operator's alarms moved last 2027-01-0
    screen's next action and nothing else. The vendor's live screen is grilled and its seven
    slices and the dashboard's four are live since 2027-01-01; onboarding's welcome is
    removed; the catalogue, the markets and a market day's screens and
-   the price editor are grilled and built; the storefront's form is next. The rest of the vendor app, then the storefront, are
+   the price editor and the storefront's form are grilled and built; the legal identity's form is next. The rest of the vendor app, then the storefront, are
    grilled in the same way, each screen rendered as it is live before anything is proposed: neither has been looked
    at since the palette changed. A change of colour is seen on the owner's phone before the next is built on it. The
    website keeps the current look: its own item once this one is scoped
