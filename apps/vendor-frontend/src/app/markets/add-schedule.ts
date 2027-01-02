@@ -8,7 +8,6 @@ import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { SaveOnceClear } from './save-once-clear';
 import { MarketScheduleView } from './market-schedules';
-import { Cadence } from './cadence';
 
 type DayEntry = { day: string; startTime: string; endTime: string };
 // Named for the same reason as the dish form's: the model is a linkedSignal whose
@@ -121,7 +120,6 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
               </button>
             }
           </div>
-          <p class="mt-2 text-xs text-muted">Le marché revient {{ cadence().label() }}, ces jours-là.</p>
           @if (noDayFlagged()) {
             <p role="alert" class="mt-1 text-xs text-danger">Choisissez au moins un jour.</p>
           }
@@ -202,10 +200,6 @@ export class AddSchedule {
   private readonly routeScheduleId = this.route.snapshot.paramMap.get('scheduleId');
   protected readonly isEditing = this.routeScheduleId !== null;
 
-  protected readonly cadence = computed(() => {
-    const frequency = this.editing()?.frequency;
-    return frequency ? new Cadence(frequency.weeks) : Cadence.weekly;
-  });
   protected readonly editing = computed(() =>
     this.routeScheduleId === null
       ? undefined
