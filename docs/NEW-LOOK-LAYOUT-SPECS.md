@@ -31,7 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: the price editor; the storefront's form; the legal identity's form; the two Stripe
+- Vendor app, left to grill: the storefront's form; the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
   handed-over orders, and marking a dish as run out from a request.
 - Storefront, left to grill: the home page with a menu and its live status; the carte; a dish's sheet; the basket's
@@ -155,6 +155,13 @@ they were not checked.
    a vendor who closed on purpose).
 
 The menu editor and the bilan were looked at and left as they are.
+
+## The price editor: decisions (2027-01-02)
+
+1. **Every dish is named in the heading's style**, with formats or without; the capitals label is for a format
+   alone. Rejected: leaving a one-price dish named by its field's label.
+
+An empty field does not say that blank means the carte's price; the carte's price beside it was judged enough.
 
 ## Where the build stands
 

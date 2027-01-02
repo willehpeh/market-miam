@@ -56,7 +56,7 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
                 >
                   <!-- pr-24 holds the corner open: the cue is out of the flow, so nothing
                        else stops an uppercase variant label running underneath it. -->
-                  <label [attr.for]="'price-' + d + '-' + r" class="field-label block pr-24">
+                  <label [attr.for]="'price-' + d + '-' + r" class="block pr-24" [class]="dish.rows.length > 1 ? 'field-label' : 'font-display text-base font-bold tracking-tight text-ink'">
                     {{ row.label().value() }}
                   </label>
                   @if (row.stored().value()) {
