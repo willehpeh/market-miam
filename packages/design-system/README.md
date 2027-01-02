@@ -29,7 +29,7 @@ In the vendor app a control's weight says how much it asks for attention, and no
 |---|---|---|
 | Green, filled | the screen's next action, one a screen | a plain `<button>`, or `.btn-link` on a link |
 | Ink, filled | an action that must be found without being next (*Saisir un code*, *Reprendre* a pause) | `.neutral` |
-| Ink outline | a real alternative (*Changer l'ordre*, the next market's menu) | `.btn-link-alt` |
+| Ink outline | a real alternative (*Changer l'ordre*, the next market's menu, *Rouvrir le stand*) | `.btn-link-alt`, on a link or a button |
 | Grey outline | a minor action or a way out (*Fermer*, *Plat épuisé*) | `.quiet` |
 
 The grey outline read as disabled on a phone where it stood alone as a card's only button: it needs a stronger

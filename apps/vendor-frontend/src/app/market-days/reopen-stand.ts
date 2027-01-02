@@ -8,7 +8,7 @@ import { ChangeDetectionStrategy, Component, output } from '@angular/core';
   selector: 'mm-reopen-stand',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="quiet mt-8 flex w-full max-w-xs mx-auto justify-center" (click)="reopen.emit()">
+    <button type="button" class="btn-link-alt mt-8 flex w-full max-w-xs mx-auto justify-center" (click)="reopen.emit()">
       Rouvrir le stand
     </button>
   `,
