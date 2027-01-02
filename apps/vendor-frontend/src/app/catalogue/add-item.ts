@@ -138,7 +138,7 @@ type ItemModel = { name: string; price: string; description: string; variants: F
           <!-- Two buttons, not one: the camera stays a single tap away for a vendor standing at
                their stall, and the other is the only way to reach the photo roll. -->
           <div class="flex justify-center gap-2 p-3">
-            <mm-photo-button camera [disabled]="uploading()" (picked)="uploadPhoto($event)">
+            <mm-photo-button camera [outlined]="!!previewRef()" [disabled]="uploading()" (picked)="uploadPhoto($event)">
               <i class="fa-solid fa-camera" aria-hidden="true"></i>
               {{ previewRef() ? 'Reprendre' : 'Prendre en photo' }}
             </mm-photo-button>

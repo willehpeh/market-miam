@@ -21,6 +21,21 @@ stand the brand is ink and only the action is green. `tools/design-system/contra
 holds each palette's text to 4.5:1 on every background it is set on: a new pairing of text and
 background joins its list.
 
+## Buttons, in four weights
+
+In the vendor app a control's weight says how much it asks for attention, and no hue is spent on it but the first:
+
+| Weight | For | How |
+|---|---|---|
+| Green, filled | the screen's next action, one a screen | a plain `<button>`, or `.btn-link` on a link |
+| Ink, filled | an action that must be found without being next (*Saisir un code*, *Reprendre* a pause) | `.neutral` |
+| Ink outline | a real alternative (*Changer l'ordre*, the next market's menu) | `.btn-link-alt` |
+| Grey outline | a minor action or a way out (*Fermer*, *Plat épuisé*) | `.quiet` |
+
+The grey outline read as disabled on a phone where it stood alone as a card's only button: it needs a stronger
+neighbour. No accent colour was added for the second weight (decided 2027-01-02): a fourth hue competes with green,
+yellow and red on the live screen, and terracotta sits too close to the danger red to be a control.
+
 ## Fonts
 
 `fonts/` holds the three typefaces as `woff2`. They are **self-hosted, not linked from
