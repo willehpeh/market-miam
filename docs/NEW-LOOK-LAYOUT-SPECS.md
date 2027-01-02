@@ -31,7 +31,7 @@ is checked or marked as recalled: "capitals are slower to read" was overstated, 
 before anything is proposed. Neither has been looked at since the accents turned ink (vendor app) or the heading font
 and radii changed (both).
 
-- Vendor app, left to grill: the storefront's form; the legal identity's form; the two Stripe
+- Vendor app, left to grill: the legal identity's form; the two Stripe
   screens; the QR code's screen; the VAT rates' screen; the landing page; on the live screen, the ready card, the
   handed-over orders, and marking a dish as run out from a request.
 - Storefront, left to grill: the home page with a menu and its live status; the carte; a dish's sheet; the basket's
@@ -164,6 +164,11 @@ The menu editor and the bilan were looked at and left as they are.
    pale terracotta, a cold grey box in this one. Rejected: a yellow tint (a saved price waits for nothing).
 
 An empty field does not say that blank means the carte's price; the carte's price beside it was judged enough.
+
+## The storefront's form (2027-01-02)
+
+No new decision. *Changer la photo* is an ink outline once the storefront has a photo, as *Reprendre* is on a dish;
+the description's box is a line taller, its example having been cut off.
 
 ## Where the build stands
 

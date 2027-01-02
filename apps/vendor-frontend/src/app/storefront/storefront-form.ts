@@ -47,7 +47,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
             <p class="mt-2 font-bold text-ink">Image de votre stand</p>
             <p class="text-sm text-muted">Une photo de votre activité ou votre logo</p>
             <div class="mt-3 flex justify-center gap-2">
-              <mm-photo-button [disabled]="uploading()" (picked)="uploadPhoto($event)">
+              <mm-photo-button [outlined]="!!view()?.imageReference" [disabled]="uploading()" (picked)="uploadPhoto($event)">
                 {{ view()?.imageReference ? 'Changer la photo' : 'Ajouter image' }}
               </mm-photo-button>
             </div>
@@ -79,7 +79,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
               <label for="description" class="field-label">Description · optionnel</label>
               <textarea
                 id="description"
-                rows="3"
+                rows="4"
                 class="mt-1"
                 [formField]="fields.description"
                 placeholder="ex. Cuisine de marché mijotée maison, à base de produits locaux et de saison. Plats à emporter et sur commande."
