@@ -160,6 +160,8 @@ The menu editor and the bilan were looked at and left as they are.
 
 1. **Every dish is named in the heading's style**, with formats or without; the capitals label is for a format
    alone. Rejected: leaving a one-price dish named by its field's label.
+2. **A dish priced for the market loses its tint** and keeps its *Tarif marché* tag: the tint was the old palette's
+   pale terracotta, a cold grey box in this one. Rejected: a yellow tint (a saved price waits for nothing).
 
 An empty field does not say that blank means the carte's price; the carte's price beside it was judged enough.
 

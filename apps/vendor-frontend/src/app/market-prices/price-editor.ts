@@ -50,7 +50,6 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
                 <div
                   class="relative rounded-card border-l-4 p-2"
                   [class.mt-3]="r > 0"
-                  [class.bg-brand-soft]="row.stored().value()"
                   [class.border-transparent]="row.price().value() === row.stored().value()"
                   [class.border-brand]="row.price().value() !== row.stored().value()"
                 >
