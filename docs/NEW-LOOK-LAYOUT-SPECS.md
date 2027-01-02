@@ -125,6 +125,18 @@ product: nothing on ordering, a promise of ten minutes that was never measured. 
 the dashboard. Rejected: rewriting its copy, or keeping it with ink icons. An old link to `/onboarding` meets the
 app's handling of an unknown address, which was not checked.
 
+## Four weights of button, no accent colour (2027-01-02)
+
+Asked whether the design lacks an accent colour, the owner settled on none: green filled is the next action, ink
+filled must be found, an ink outline is a real alternative, a grey outline is minor or a way out. The table is in the
+design system's README. Rejected: a green outline for a lesser action (green would mean two things; the faintest of
+the lot on a phone); an accent hue (a fourth hue on the live screen; terracotta too close to the danger red).
+
+## The catalogue: decisions so far (2027-01-02)
+
+1. **On a dish that has a photo, *Reprendre* is an ink outline** like *Choisir une photo*; a dish without one keeps
+   its green *Prendre en photo*, the photo being that screen's first step.
+
 ## Where the build stands
 
 All seven slices are live since 2027-01-01. The pictures were assembled
